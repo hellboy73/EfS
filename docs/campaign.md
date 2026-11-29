@@ -73,9 +73,9 @@ the gate is the ordinary `MS_ROCKS` on the largest class - the only check is tha
 
 | sector | zone | what happens | mission | working title |
 |---|---|---|---|---|
-| 2-1 | void | **First visit, by accident, to reconnoitre.** Fly under the force field and see what is inside: big rocks with spiders. Break the rocks in the field. A gate opens — outside the field, with UFOs round it. | break the field's rocks | UNDER THE FIELD |
+| 2-1 | void | **First visit, by accident: a discovery.** Fly under the force field and see what is inside: big rocks with spiders, and a **tower** (tower A). **The EMP is won here, first**: EMP mines lie in the open outside the field, and the player takes the technology from them before flying under it. The tower can then be **switched off with the EMP** - the first lesson of how it works; **switching it off is the mission, and the gate opens** (outside the field, with UFOs round it). Destroying it is not asked and not explained. | break the field's rocks | UNDER THE FIELD |
 | 2-2 | outer | The aliens on the board are asleep too (ghosts) and wake **gradually as the others are killed**. Destroy all of them; **get the laser** (the first pulsars), try it, break the ghost rocks. | foes (+ ghost rocks) | WAKING |
-| 2-3 | inner | **Hand in the report and the samples at the base.** A lone UFO near the base, and pulsars. No abduction scene: the report, plus **fragments of the pilots' SOS signals** that, read together, place them in a tower in the void - so we must fly **back for the rescue capsules**. | foes, then the scripted turn | DEBRIEF |
+| 2-3 | inner | **Hand in the report and the samples at the base.** A lone UFO near the base, and pulsars. The report ends with a **distress signal from a single rescue capsule** that has reached us: it can be followed. | foes, then the scripted turn | DEBRIEF |
 
 Needs: the field and the spiders on rocks (built); progressive waking
 (F10 `A_WAKE g` — a *chain* "wake the next when one dies" is the user's rule and
@@ -88,13 +88,13 @@ the scripted turn at 2-3 (Open 4).
 
 | sector | zone | what happens | mission | working title |
 |---|---|---|---|---|
-| 3-1 | outer | Clear the in-between sector of enemies. **The first mines.** Win the **EMP** and be made to try it. | foes, EMP pickup | MINES |
-| 3-2 | void | **Second visit: a rescue** (a kidnapped pilot, or pilots lost in space). Destroy or switch off the **tower with the EMP**; the tower gives up the capsules. Then go back. Inside there must be **rocks enough that the Saturnium pays for the EMP and the teleport out of the field**. | tower, capsules | THE TOWER |
+| 3-1 | outer | Clear the in-between sector of enemies. The mines are now used against us (the EMP is already in hand from 2-1); no new weapon here. (3-1's picture: a UFO takes the capsule and another flees through the wormhole.) | foes, EMP pickup | MINES |
+| 3-2 | void | **Second visit: a rescue** (the same tower), reached by **following the signal of the capsule**. Switch off the **tower with the EMP**; the tower gives up the pilots - as many as lives lacking, at least one. Then go back. Inside there must be **rocks enough that the Saturnium pays for the EMP and the teleport out of the field** - and note the tension: clear the rocks and the EMP switches the tower off for good, but the Saturnium is gone. | tower, the capsule | THE TOWER |
 | 3-3 | outer | **The fight on the way back.** Aliens come in waves; each one killed is replaced by a new one (perhaps another kind), waking from sleep and camouflage. **Every enemy type is here now.** | foes (waves) | THE WAY BACK |
 
 Needs: mines (built, `empmine.s`); the EMP and the tower that only it takes
-down (built, `emp.s`, `ffield.s`); capsules caught and returned (the tunnel's
-lifepod and `capsule.s` exist — what is *new* is a capsule held by a tower);
+down (built, `emp.s`, `ffield.s`); the capsule caught and returned (the tunnel's
+lifepod and `capsule.s` exist — what is *new* is a capsule held by a tower, and a signal to follow);
 replacement waves (F9 "the previous entry is dead" chain, not built);
 Saturnium accounting inside the field so the player cannot be stuck (a level
 design check, not code).
@@ -107,7 +107,7 @@ design check, not code).
 |---|---|---|---|---|
 | 4-1 | inner | **The aliens attack our base and we defend it.** Some flee through the gate. UFOs and pulsars here. | defend / foes | SIEGE |
 | 4-2 | outer | The way back, again: waves, each kill replaced, enemies waking from camouflage. | foes (waves) | OPEN GROUND |
-| 4-3 | void | **Third visit: strike at the source.** Mines round the field and many enemies. **Destroy the tower with the EMP, but first remove the rocks from inside** — there are spiders on them. **An artefact falls from the tower** (the plans of the aliens' bases). | tower, artefact | GROUND ZERO |
+| 4-3 | void | **Third visit (tower C): the attempt to beat them at the source.** Mines round the field and many enemies. **Destroy the tower with the EMP, but first remove the rocks from inside** (so the EMP puts it off for good, and it can be shot) — there are spiders on them. **An artefact falls from the tower**: the map. It shows the aliens' numbers far beyond anything we can fight, so the war is lost and the only way is out. | tower dead, then the map picked up (the gate stays shut without it) | GROUND ZERO |
 
 Needs: the base's scripted fall (A_KILLBASE) or defended-for-N-seconds
 (F10 `A_CLOCK`); enemies that flee through the visible gate (Open 5);
@@ -140,37 +140,44 @@ joins them, **offered, not decided**:
    camouflage (ghosts). Mining it tears the veil — the cause of the lying
    instruments and the lost ships.
 2. **The void is where they mine, and the tower is the heart of each field.**
-   The field keeps us out; only the EMP (from 3-1) and a teleport (Saturnium)
-   get through. Hence: each void visit is a bigger reason to be there.
-3. **Lost pilots are capsules, and capsules are lives (decided, 2026-11-27).** The
-   aliens picked up some of the capsules drifting in the wormhole - the tunnel -
-   and hold two or three pilots in the tower. Destroying a tower is hard, so
-   **each pilot rescued from it adds a life** - the reward. Capsules caught in
-   the tunnel itself already bring a crew back (11.45); the tower is a second
-   source of the same thing.
+   The field keeps us out; only a teleport (Saturnium) gets in, and the EMP
+   switches the tower off. **Three visits (decided 2026-11-29):** 2-1 a chance
+   discovery, showing the tower can be switched off for a moment; 3-2 a rescue,
+   found by following a capsule's signal; 4-3 the attempt to defeat them at the
+   source. **One and the same tower; A and B need only be switched off, C must be
+   destroyed** (J below; destroying it earlier is a loophole that scores points).
+3. **The tower holds as many pilots as we lack (decided 2026-11-29, replacing
+   "two or three" and then "one").** The aliens took a rescue capsule drifting in
+   the wormhole (the picture shows one); its distress signal is followed to the
+   tower. **The number rescued in 3-2 = the lives short of the starting 5 at the
+   start of 3-1, and never fewer than one.** 3-1's opening text explains the
+   picture: the tower may hold one pilot or more. So 3-2 is the chance to
+   restore strength before the second half. A player so good that he lost no
+   pilot (or picked every lost one up in the tunnel) still gets **one**; and a
+   player who has *more* than 5 (extra ships are won for points) also gets one.
+   Capsules caught in the tunnel (11.45) are a second source of the same thing.
 4. **The tower is not the end (decided).** We go home believing the aliens are
    beaten with their base. It is **one of hundreds** of such towers round
-   Saturn. This has to be told in the pictures and texts between sectors: the
-   debrief after 3-2 and 4-3 says "it is over", and the next brief (or the
-   radar, or the radio) quietly shows it is not - the chapter 4 siege and the
-   chapter 5 ruins are the answer to that.
+   Saturn. It is learned in **two false victories**: after 3-2 we think we won
+   (4-1 shows they strike back); after 4-3 we think we hit the source (5-1's
+   console shows the map of hundreds of towers, read from the artefact).
 5. **The motive** from story.md (they want to stay hidden, so they destroy what
    is known about them): the siege (4-1) and the ruins (5-2) *are* that
    motive acting — the base is a record, and they wipe records. The tower
    (4-3) is the last place the record could be undone.
 6. **"Get out with what is known"** (story.md's goal) is the artefact from
-   the 4-3 tower (plans of the aliens' bases), carried through 5-1..5-3.
+   tower C: the map of the aliens' bases, and so of how many they are. It is
+   proof the war cannot be won - and so the reason to flee, carried through 5-1..5-3.
 
 ---
 
 ## Open questions this raises
 
-1. ~~The capsules and the lives~~ **Decided:** each pilot rescued from the
-   tower adds a life; the tower holds two or three, **and rescuing them is the
-   sector's goal** - they are what makes the escape possible, whatever the lives
-   counter says. The game has a cap today, `LIVES_MAX = 9` (`hud_game.s`: LIVES is
-   one digit; extra ships and tunnel pods stop there). Whether pilots beyond the
-   cap still count as rescued (the mission needs them, the counter stays at 9) and
+1. ~~The capsules and the lives~~ **Decided:** the pilot rescued from
+   tower B adds a life (**as many as are lacking from 5, at least one**, 2026-11-29), **and the rescue is the
+   sector's goal** - whatever the lives counter says. The game has a cap today, `LIVES_MAX = 9` (`hud_game.s`: LIVES is
+   one digit; extra ships and tunnel pods stop there). Whether a pilot beyond the
+   cap still counts as rescued (the mission needs it, the counter stays at 9) and
    whether the cap stays 9 is settled **at the end, in testing** (user, 2026-11-27).
 2. ~~What is carried out in chapter 5?~~ **Decided (2026-11-27): an artefact falls
    from the 4-3 tower - perhaps the plans of the aliens' bases.** That fits
@@ -193,102 +200,155 @@ joins them, **offered, not decided**:
    outline. Suggest the escalation be explicit in the table: the pool size, the
    cap, the kinds, mines or none, how fast the dead are replaced.
 7. ~~Chapter 1 and chapter 5 never meet the void~~ **Intended (user, 2026-11-27):** the story ends in the rings, not at a tower.
-8. **Briefing pictures** (`level_design.md`): which sectors have a
-   distinctive picture. Candidates from here: 1-3 (the false rock), 2-1
-   (under the field), 3-2 (the tower and the capsules), 4-1 (the siege),
-   5-2 (the ruins), 5-3 (the exit). The rest are neutral.
+8. ~~Briefing pictures~~ **Done (2026-11-29):** all fifteen sector pictures and the
+   win screen are drawn (`assets/png/bitmaps/`); see the pictures section.
 
 ---
-
-## Where this goes next
-
-1. The user fixes the chapter names and the answers above.
-2. `level_design.md`'s rows are filled from the tables here (mission, station,
-   population, script).
-3. `story_levels.md` / `story_full.md` — the author's own — are rewritten to
-   five chapters; this file is the outline they follow.
-4. Each sector is built in `tools/level_editor.py`; what has no code yet
-   (waves, flee, the named rock, the base ruin) is listed under "Needs" above
-   and goes to `open_questions.md` F9/F10 when it is picked up.
 
 ---
 
 ## Between the sectors (decided 2026-11-27)
 
-* **The tower is one of hundreds.** After 3-2 we come home believing we beat them
-  by destroying their base; the picture before 4-1 shows we did not (P10 below).
-  This is the main job of the pictures in `level_design.md`.
+* **The tower is one of hundreds.** Told by the pictures: 4-1 (they strike back)
+  and above all 5-1 (the map of the towers), see the pictures section below.
 * **Any chapter can be started from its beginning.** A chapter select, not
   codes (codes may come later). What the chapter then starts with - score,
   ships, Saturnium, weapons the story had given by then (the laser from
-  2-2, the EMP from 3-1) - is a fixed loadout per chapter, to be written in
+  2-2, the EMP from 2-1) - is a fixed loadout per chapter, to be written in
   the table for each chapter. Chapter 1 starts bare; 3 starts with the laser.
 
 ---
 
-## The story as it plays, and the pictures it needs
+## The pictures (drawn, 2026-11-29)
 
-One picture **before** each sector (`level_design.md`): it is the debrief of the
-sector just played and the brief of the next, about 300 x 300 px, short text.
-Below, each picture is one row: what it shows, the beat the text carries, and
-what it can be drawn from (`ship_ref/` already has renders of the tower, the
-lifepod, the mine, the pulsar and others). **All text here is a sketch of the
-beat, not the wording** - that is the author's. "Story" pictures are distinct;
-"neutral" ones can be a reused space scene (their count is the saving).
+One picture at the start of every sector, `assets/png/bitmaps/<sector>.png`,
+about 300 x 300, one bit; plus `efs_win.png` after the last sector. It serves as
+debrief of what just happened and brief of what is about to. There is no picture
+for the lost ending (decided): GAME OVER and back to the title.
 
-| id | before | shows | the beat | kind |
-|---|---|---|---|---|
-| P1 | 1-1 | Titan base, the five SRV ships on the pad, Saturn's rings above | routine: clear the rocks round the base (the intro's hook, `story_intro.md`) | story |
-| P2 | 1-2 | the base perimeter clear, freighters coming in along a lane | the field is ready for the transports; a jump needs Saturnium | story (reused for P1's art, new freighters) |
-| P3 | 1-3 | a radar scope: a contact that is gone on the next sweep, a lost freighter | a transport lost with no collision; Control says "sensor fault"; scout the source | story |
-| P4 | 2-1 | a sample canister and, behind it, the flicker of a hull that is not there | the sample proves it: the rock was a ghost, so something hides in the Saturnium. By accident the way out leads under a dome of shimmering light | story |
-| P5 | 2-2 | the dome seen from inside: spider-rocks, a gate beyond the field ringed by UFOs | inside the field there are mining rocks with spiders; the gate opened *outside* | story |
-| P6 | 2-3 | the pulsar laser on the ship's hardpoint / a lab bench with the samples | the UFOs wake as others die; we have a weapon; take the report and samples home | neutral possible |
-| P7 | 3-1 | the base's command room; the SOS traces on a screen, the pieces fitted to one point | the report is in; the **remains of three pilots' SOS signals** place them in a tower in the void; the way in is the EMP; sweep the middle sector for it | story |
-| P8 | 3-2 | the tower (`alien_tower`) in the field's centre, our ship small beside it | second visit: the rescue; rocks inside pay for the EMP and the jump out | story |
-| P9 | 3-3 | a lifepod with a pilot, the tower dark behind | the tower is down, **two or three pilots aboard** (lives); we think it is over; home - through what is waking | story |
-| **P10** | 4-1 | **Saturn from far away, the rings dotted with hundreds of faint towers** | **the turn:** the base celebrates, the pilots' logs / the scope show the tower was one of hundreds. They know we know | story - the key picture |
-| P11 | 4-2 | the base burning, UFOs escaping through the gate | the siege held, some got out through the gate; they must be followed to the source | story |
-| P12 | 4-3 | a second tower ringed with mines | third visit: strike the source - rocks out of the field first, spiders on them, then the EMP | story (tower art of P8, mines added) |
-| P13 | 5-1 | the **artefact**: a hologram / plate of the aliens' bases | it fell from the tower: the plans of their bases, the proof; it must reach Titan | story |
-| P14 | 5-2 | a silent beacon at the base, no answer | the way home is by the inner zone | neutral possible |
-| P15 | 5-3 | the rings, the exit marked, the swarm | the last way out; everything they have | neutral possible |
-| E1 | ending won | Titan, the ship landing with the artefact | out with what is known: the game is *not* beating them, it is getting this out | story |
-| E2 | ending lost | **no picture (decided 2026-11-27):** a plain GAME OVER and back to the title. The player can die at any time, even before meeting the aliens, so no one picture fits. Per-chapter lost pictures are possible later, but the lean is no | none |
+| sector | shows | what it tells the player |
+|---|---|---|
+| 1-1 | the base | home ground; the job is the rocks round it |
+| 1-2 | transports (freighters) | the field is for them; clear their lane |
+| 1-3 | the ship, and a ghost rock facing it | the thing that is not on the scan: find it |
+| 2-1 | the tower | the first sight of the void's heart, which we cannot touch yet |
+| 2-2 | a pulsar firing at rocks, two UFOs behind | they are awake and armed; the pulsar is where the laser comes from |
+| 2-3 | the base, a ship fighting a UFO behind it | they are at the base already |
+| 3-1 | a UFO takes a capsule up in its beam; a second UFO flees through an open tunnel | the pilots are taken; they travel by the wormhole |
+| 3-2 | a spider on a rock, the tower behind | the rescue: the field's guards, and the tower |
+| 3-3 | one pilot takes another from a capsule | the rescue worked; the pilots are out |
+| 4-1 | a pulsar's laser destroys a transport | it is not over: they strike our people |
+| 4-2 | our ship's laser kills a spider sitting on a rock | now we hit back, and spiders sit on rocks outside the void too |
+| 4-3 | two EMP mines, our ship and Saturn behind | the source is ringed with mines |
+| 5-1 | a console: Saturn, the ring marked with towers, one tower enlarged | the artefact's map: **hundreds** of towers |
+| 5-2 | the base destroyed, one segment split, gas escaping | nothing to return to |
+| 5-3 | eight UFOs in battle formation over the rings | everything they have, between us and the exit |
+| win | the ship leaves the tunnel, Titan behind | out, with what is known |
 
-Note on 5-2: the player finds the bases and transports destroyed *in the
-sector* (the discovery is the gameplay), so P14 must not show the ruin - it is
-the one picture that hides what the sector then reveals.
+### What this changes in the outline above
 
-**The aliens erase everything (user, 2026-11-27) - background only.** Their aim
-is to wipe out every trace, so they do not stop at killing: in the fiction what
-they destroy they also cloak, as they do their own units. This explains 5-2:
-the base and the freighters were destroyed while we were away (in 4-3), and the
-discovery is what brings the aliens out. **It is not in the game and will not
-be:** the engine cannot cloak a destroyed base, so 5-2 simply shows the wrecks
-and mines, and the cloaking stays in the story's text and pictures (the
-aliens' work is seen as an absence: a silent beacon P14, a freighter that never
-arrived). P11 (the burning base in 4-1) is the visible half of the same act.
+* **The reveal moved.** I had put "one of hundreds" before 4-1. The pictures put it
+  at **5-1**, and it comes from the artefact: the plans *are* the map. Two
+  decisions become one. The story is now: win at 3-2 -> 4-1 shows it is not
+  over -> win at 4-3 -> 5-1 shows how far from over.
+* **3-1 shows the abduction** - one capsule, one UFO - and that is now the plan
+  (2026-11-29): the picture is the event, and it is **only a picture** - the game
+  never plays an abduction.
+* **5-2 shows the wreck before the sector**, so the sector does not *discover*
+  it; the aliens appear on arrival. `story_full.md`'s "ruins hidden, found by
+  the pilot" has to follow the picture.
+* **A pulsar is an enemy ship** (a spinning bar firing a laser both ways); the
+  player's laser is the drop from the first one killed (design_technical 11,
+  `pulsar.s`). Wherever this file made the laser a pickup of its own, read this.
 
-**Count:** 15 + 1 new ending picture (the won ending only). Candidates to reuse/neutralise, if the
-budget needs it (two banks each, `story.md`'s budget note): P2 (P1's art), P6,
-P14, P15, P12 (P8's tower). That leaves about **11 distinct** drawn scenes, of
-which the must-haves are P1, P3, P5, P8, **P10**, P11, P13, E1.
+## Does the story hold together?
 
-### Art subjects, as a list for the artist
+**It holds, and some things lock better than we planned.**
 
-Titan base and the five SRV ships · a freighter · a radar scope with a ghost
-contact · the dome (force field) from outside and inside · spider-rocks · the
-gate ringed by UFOs · the pulsar laser · the command room with SOS traces · the
-tower · a lifepod with a pilot · Saturn with hundreds of towers · the base
-burning · a tower ringed by mines · the artefact · a silent beacon · the rings
-and the exit · the landing on Titan.
+* The freighters lost in chapter 1 "with no collision" were hitting **ghost rocks**,
+  rock that is not on the scan: 1-3's picture is exactly the cause.
+* **The wormhole is one thing.** The gate and the tunnel between sectors, the way
+  the UFO escapes in 3-1, the way the attackers flee in 4-1, the way the ship
+  leaves in the win screen. The human jump runs on Saturnium too; the aliens'
+  hundreds of towers can be one network of it.
+* **The tower in 2-1 can be switched off, but only for a moment**: the engine
+  already does exactly that (the EMP puts it down for 3 s while rocks are inside the
+  field, for good when there are none - 11.52). The first picture is the
+  foreshadowing; 3-2 is another tower and the payoff.
+* The laser's path is clean: from a pulsar (2-2), turned on us (4-1), turned on
+  their guards (4-2).
+* Ghost rocks and a spider that works in its camouflage already exist in the
+  engine, so 4-2's spider outside the void costs nothing new.
 
-### What the pictures settle in the story
+**Settled by the user, 2026-11-29:**
 
-1. The tower is *not* the only one; P10 is where the player learns it, and
-   chapter 4-5 are the response (they attack, we retaliate, we flee).
-2. The pilots are found by their SOS remains (P7), not shown abducted.
-3. The artefact (P13) is the thing the ending (E1) delivers.
-4. The aliens' motive (stay hidden) is only ever *implied*: they burn the base
-   (P11) and the ruins (5-2) - never said, as story.md requires.
+A. **The third visit** is the attempt to beat them at the source - not a chase of
+   the UFOs from 4-1 (they may still flee through the gate, as colour).
+B. **The abduction in 3-1 is shown only on the picture** (one capsule, one UFO, a
+   second UFO fleeing by the wormhole), **never in play** - no scene, so no extra
+   code. The capsule's signal is what the base follows.
+C. **Towers A and B need not be destroyed; C must be** (2026-11-29). How many
+   towers there are is open: J.
+E. **The artefact is the map**, and what it shows - far more aliens than we can
+   fight - turns the story from a war into an escape.
+
+F2. **Why the pilot carries the map** (2026-11-29): the link with Titan is poor
+   (Saturnium's interference), so a map this size cannot be sent; the ship has
+   to bring it.
+G2. **The map is a hard condition of 4-3** (2026-11-29): it falls from tower C and
+   **has to be picked up - without it the exit does not open**, so the campaign
+   cannot go on. Picking it up sets a mission-state flag kept to the win screen:
+   after that it is not an object, and losing a ship does not lose it. (Where the flag lives - the sector carry-over of gameover.s - is to be
+   settled when it is built.)
+
+**Still to decide:**
+
+I. ~~How does the player switch tower A off in 2-1?~~ **Settled (2026-11-29, the
+   user corrects a typo: the EMP must be in hand before the *first* force field,
+   which is 2-1):** the player arrives at 2-1 already carrying the EMP. So the
+   first EMP mines cannot be in 3-1 as the outline had them - see K.
+J. ~~One tower or three?~~ **One tower, and every visit may destroy it (2026-11-29).**
+   The same tower in 2-1, 3-2 and 4-3. The first two missions only ask to
+   **switch it off, and the gate opens**; the third **requires destroying it
+   and the briefing says how**. **The engine already works so; nothing is forbidden:**
+   the tower loses HP only while it is disabled, and with rocks near it is off
+   for a very short time; off for long (field cleared) any tower can be
+   destroyed - but not every player knows. A player who does gets **points for the
+   kill**, and the scenario does not change: the tower is whole again in the next
+   visit. **A conscious loophole, left as it is** (the user). No flag, no code,
+   and no reason needed in the fiction for why A and B "cannot" be destroyed:
+   they simply are not asked to be. The three visits teach the mechanism one step
+   at a time; the aliens are seen to fortify it (4-3's mines and crowd); and 5-1's
+   map of hundreds lands harder.
+K. ~~Where is the EMP won?~~ **In 2-1, the sector of the first tower (the user, 2026-11-29):** mines outside the field, then the field. So 2-1 has two
+   parts (take the EMP, then use it on the tower) and 3-1 is no longer where the
+   EMP is won; the 3-1 picture and every other picture stay as drawn - the
+   mines can be an illustration later.
+L. **Two new mission kinds** the sectors need (not built): *tower down* for 2-1
+   and 3-2 (`gate_check` reading the tower's `TWST`; the gate opens the first
+   frame it is not 0, and stays open when the tower comes back) and *tower dead*
+   then *the map picked up* for 4-3 (the gate waits for the pickup, not for the kill);
+   and 3-2 also needs *the capsule caught* (its pilot count set from the lives lost - a mission-start rule). `MS_ROCKS`/`MS_FOES`
+   are all there is today. Each is a few bytes in `gate.s`; the F10 rule list
+   (`C_*`) is where they would go if F10 is built.
+F. **Who is the second pilot in 3-3?** The picture shows the rescued helping one
+   another; no change needed unless it should show the player's own ship.
+G. **A theme the author may want:** every jump and every EMP is paid in Saturnium
+   - we tear their cloak open with every use. It is already true in play and
+   costs nothing to say in a line.
+H. **The plans are never shown arriving at Titan.** The win screen is the ship
+   out of the tunnel with Titan behind; fine, unless the ending text should say
+   it.
+
+## Where this goes next
+
+1. Nothing is open in the scenario's skeleton except J's reason (why the first
+   two towers cannot be destroyed) and the order of the text work below.
+2. `story_full.md` revised to the pictures (the reveal at 5-1, the wreck shown in
+   5-2, the abduction in 3-1) - not done yet.
+3. `level_design.md`'s rows are filled from the tables here (mission, station,
+   population, script); each picture is one sector's briefing.
+4. `story_levels.md` (the briefing text) rewritten to five chapters, over these
+   pictures.
+5. What has no code yet (waves, flee, the base ruin) goes to `open_questions.md`
+   F9/F10 when it is picked up.
