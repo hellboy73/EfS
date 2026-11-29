@@ -81,14 +81,14 @@ Control still calls it a sensor fault.
 The sample is not rock.
 
 The pilot is sent back out on a course that does not match the charts, and passes
-by accident under a shimmering dome of light: a force field. Before it, in the open,
-lie mines of a kind nobody has seen. They are alien, and they work: they can switch
-things off. The pilot takes the technology, an **EMP**.
+by accident under a shimmering dome of light: a force field. Only a jump gets a ship
+through it. Inside are vast rocks alive with spiders, and a **tower**, plain on the
+radar. Nothing the ship carries can touch it. (2-1, the tower)
 
-Inside the field are vast rocks alive with spiders, and a **tower**. The EMP brings
-it down, for a moment. A gate opens beyond the dome, circled by alien ships. It is
-the first look at the void, and the first sign that the tower can be beaten.
-(2-1, the tower)
+The moment the tower is seen, ships that were not there stir outside the field. The
+pilot fights them, and when the last falls a gate opens beyond the dome, circled by
+alien ships. It is the first look at the void, and the first sign of how much there
+is to fear in it.
 
 Back in the outer rings the ships that were ghosts are ghosts no longer. They wake
 one after another as the others fall. This time they fight. This time they stay
@@ -112,15 +112,16 @@ The signal comes from a capsule that drifted out of the wormhole the jump opens.
 UFO takes it in its beam; a second slips away through an open tunnel. (3-1: the
 picture; the abduction itself is never played.)
 
-The aliens use the mines against us now. The pilot clears the way through the outer
-rings, and the briefing says what the signal means: there may be one pilot in the
-tower, or more, as many as we have lost. (3-1)
+In the open lie mines of a kind nobody has seen. They are alien, and they work: they
+switch things off. The pilot takes the technology, an **EMP**, and is made to try it.
+The aliens use the mines against us too. The briefing says what the signal means:
+there may be one pilot in the tower, or more, as many as we have lost. (3-1)
 
 The second visit to the void is a rescue. Following the signal, the pilot reaches
 the same tower. It is the heart of their mining field, and it holds the pilots. A
 spider crouches on a rock below it. (3-2, the spider and the tower)
 
-The EMP brings the tower down, and the pilots come out in capsules. Each one is a
+For the first time the EMP brings the tower down, and the pilots come out in capsules. Each one is a
 life: as many as the base has lost, and never fewer than one. There is just enough
 Saturnium in the rocks of the field to pay for the EMP and for the jump out
 through the shield.

@@ -73,7 +73,7 @@ the gate is the ordinary `MS_ROCKS` on the largest class - the only check is tha
 
 | sector | zone | what happens | mission | working title |
 |---|---|---|---|---|
-| 2-1 | void | **First visit, by accident: a discovery.** Fly under the force field and see what is inside: big rocks with spiders, and a **tower** (tower A). **The EMP is won here, first**: EMP mines lie in the open outside the field, and the player takes the technology from them before flying under it. The tower can then be **switched off with the EMP** - the first lesson of how it works; **switching it off is the mission, and the gate opens** (outside the field, with UFOs round it). Destroying it is not asked and not explained. | break the field's rocks | UNDER THE FIELD |
+| 2-1 | void | **First visit, by accident: a look, and nothing more.** The player teleports under the force field (the only way in) and sees what is inside: big rocks with spiders, and the **tower**, which shows on the radar. **There is no EMP yet, so the tower cannot be touched** (no switching it off, so no way to shoot it either). The player may shoot spiders on the rocks and collect Saturnium for the jump back out. **The mission is to see the tower:** that wakes enemies **outside the field**, and **when they are destroyed the gate opens** (outside the field, with UFOs round it). | tower seen, then foes | UNDER THE FIELD |
 | 2-2 | outer | The aliens on the board are asleep too (ghosts) and wake **gradually as the others are killed**. Destroy all of them; **get the laser** (the first pulsars), try it, break the ghost rocks. | foes (+ ghost rocks) | WAKING |
 | 2-3 | inner | **Hand in the report and the samples at the base.** A lone UFO near the base, and pulsars. The report ends with a **distress signal from a single rescue capsule** that has reached us: it can be followed. | foes, then the scripted turn | DEBRIEF |
 
@@ -88,8 +88,8 @@ the scripted turn at 2-3 (Open 4).
 
 | sector | zone | what happens | mission | working title |
 |---|---|---|---|---|
-| 3-1 | outer | Clear the in-between sector of enemies. The mines are now used against us (the EMP is already in hand from 2-1); no new weapon here. (3-1's picture: a UFO takes the capsule and another flees through the wormhole.) | foes, EMP pickup | MINES |
-| 3-2 | void | **Second visit: a rescue** (the same tower), reached by **following the signal of the capsule**. Switch off the **tower with the EMP**; the tower gives up the pilots - as many as lives lacking, at least one. Then go back. Inside there must be **rocks enough that the Saturnium pays for the EMP and the teleport out of the field** - and note the tension: clear the rocks and the EMP switches the tower off for good, but the Saturnium is gone. | tower, the capsule | THE TOWER |
+| 3-1 | outer | Clear the in-between sector of enemies. **The first EMP mines are here, in the open, before the player is back in the void:** the player takes the technology from them and is made to try it. The mines are also used against us. (3-1's picture: a UFO takes the capsule and another flees through the wormhole.) | foes, EMP pickup | MINES |
+| 3-2 | void | **Second visit: a rescue** (the same tower), reached by **following the signal of the capsule**. Switch off the **tower with the EMP** (the first time the player can); the tower gives up the pilots - as many as lives lacking, at least one. Then go back. Inside there must be **rocks enough that the Saturnium pays for the EMP and the teleport out of the field** - and note the tension: clear the rocks and the EMP switches the tower off for good, but the Saturnium is gone. | tower, the capsule | THE TOWER |
 | 3-3 | outer | **The fight on the way back.** Aliens come in waves; each one killed is replaced by a new one (perhaps another kind), waking from sleep and camouflage. **Every enemy type is here now.** | foes (waves) | THE WAY BACK |
 
 Needs: mines (built, `empmine.s`); the EMP and the tower that only it takes
@@ -140,12 +140,13 @@ joins them, **offered, not decided**:
    camouflage (ghosts). Mining it tears the veil — the cause of the lying
    instruments and the lost ships.
 2. **The void is where they mine, and the tower is the heart of each field.**
-   The field keeps us out; only a teleport (Saturnium) gets in, and the EMP
-   switches the tower off. **Three visits (decided 2026-11-29):** 2-1 a chance
-   discovery, showing the tower can be switched off for a moment; 3-2 a rescue,
-   found by following a capsule's signal; 4-3 the attempt to defeat them at the
-   source. **One and the same tower; A and B need only be switched off, C must be
-   destroyed** (J below; destroying it earlier is a loophole that scores points).
+   The field keeps us out; only a teleport (Saturnium) gets in, and only the EMP
+   switches the tower off. **Three visits (decided 2026-11-29):** 2-1 a look - we
+   see the tower and cannot touch it; 3-2 a rescue, found by following a
+   capsule's signal, the first time the EMP is used on it; 4-3 the attempt to
+   defeat them at the source. **One and the same tower**; in 3-2 it only has to
+   be switched off, in 4-3 it must be destroyed (J below; destroying it in 3-2 is
+   a loophole that scores points).
 3. **The tower holds as many pilots as we lack (decided 2026-11-29, replacing
    "two or three" and then "one").** The aliens took a rescue capsule drifting in
    the wormhole (the picture shows one); its distress signal is followed to the
@@ -214,7 +215,7 @@ joins them, **offered, not decided**:
 * **Any chapter can be started from its beginning.** A chapter select, not
   codes (codes may come later). What the chapter then starts with - score,
   ships, Saturnium, weapons the story had given by then (the laser from
-  2-2, the EMP from 2-1) - is a fixed loadout per chapter, to be written in
+  2-2, the EMP from 3-1) - is a fixed loadout per chapter, to be written in
   the table for each chapter. Chapter 1 starts bare; 3 starts with the laser.
 
 ---
@@ -231,7 +232,7 @@ for the lost ending (decided): GAME OVER and back to the title.
 | 1-1 | the base | home ground; the job is the rocks round it |
 | 1-2 | transports (freighters) | the field is for them; clear their lane |
 | 1-3 | the ship, and a ghost rock facing it | the thing that is not on the scan: find it |
-| 2-1 | the tower | the first sight of the void's heart, which we cannot touch yet |
+| 2-1 | the tower | the first sight of the void's heart, which we cannot touch yet (no EMP) |
 | 2-2 | a pulsar firing at rocks, two UFOs behind | they are awake and armed; the pulsar is where the laser comes from |
 | 2-3 | the base, a ship fighting a UFO behind it | they are at the base already |
 | 3-1 | a UFO takes a capsule up in its beam; a second UFO flees through an open tunnel | the pilots are taken; they travel by the wormhole |
@@ -271,10 +272,10 @@ for the lost ending (decided): GAME OVER and back to the title.
   the UFO escapes in 3-1, the way the attackers flee in 4-1, the way the ship
   leaves in the win screen. The human jump runs on Saturnium too; the aliens'
   hundreds of towers can be one network of it.
-* **The tower in 2-1 can be switched off, but only for a moment**: the engine
-  already does exactly that (the EMP puts it down for 3 s while rocks are inside the
-  field, for good when there are none - 11.52). The first picture is the
-  foreshadowing; 3-2 is another tower and the payoff.
+* **The tower in 2-1 cannot be touched at all**: only the EMP affects it
+  (design_technical 11.52) and the player has none yet. The first picture is the
+  foreshadowing; 3-2 is the first time it can be switched off (for 3 s while rocks
+  are inside the field, for good when there are none) and the payoff.
 * The laser's path is clean: from a pulsar (2-2), turned on us (4-1), turned on
   their guards (4-2).
 * Ghost rocks and a spider that works in its camouflage already exist in the
@@ -303,34 +304,40 @@ G2. **The map is a hard condition of 4-3** (2026-11-29): it falls from tower C a
 
 **Still to decide:**
 
-I. ~~How does the player switch tower A off in 2-1?~~ **Settled (2026-11-29, the
-   user corrects a typo: the EMP must be in hand before the *first* force field,
-   which is 2-1):** the player arrives at 2-1 already carrying the EMP. So the
-   first EMP mines cannot be in 3-1 as the outline had them - see K.
-J. ~~One tower or three?~~ **One tower, and every visit may destroy it (2026-11-29).**
-   The same tower in 2-1, 3-2 and 4-3. The first two missions only ask to
-   **switch it off, and the gate opens**; the third **requires destroying it
-   and the briefing says how**. **The engine already works so; nothing is forbidden:**
-   the tower loses HP only while it is disabled, and with rocks near it is off
-   for a very short time; off for long (field cleared) any tower can be
-   destroyed - but not every player knows. A player who does gets **points for the
-   kill**, and the scenario does not change: the tower is whole again in the next
-   visit. **A conscious loophole, left as it is** (the user). No flag, no code,
-   and no reason needed in the fiction for why A and B "cannot" be destroyed:
-   they simply are not asked to be. The three visits teach the mechanism one step
-   at a time; the aliens are seen to fortify it (4-3's mines and crowd); and 5-1's
-   map of hundreds lands harder.
-K. ~~Where is the EMP won?~~ **In 2-1, the sector of the first tower (the user, 2026-11-29):** mines outside the field, then the field. So 2-1 has two
-   parts (take the EMP, then use it on the tower) and 3-1 is no longer where the
-   EMP is won; the 3-1 picture and every other picture stay as drawn - the
-   mines can be an illustration later.
-L. **Two new mission kinds** the sectors need (not built): *tower down* for 2-1
-   and 3-2 (`gate_check` reading the tower's `TWST`; the gate opens the first
-   frame it is not 0, and stays open when the tower comes back) and *tower dead*
-   then *the map picked up* for 4-3 (the gate waits for the pickup, not for the kill);
-   and 3-2 also needs *the capsule caught* (its pilot count set from the lives lost - a mission-start rule). `MS_ROCKS`/`MS_FOES`
-   are all there is today. Each is a few bytes in `gate.s`; the F10 rule list
-   (`C_*`) is where they would go if F10 is built.
+I. ~~How does the player switch the tower off in 2-1?~~ **Not at all (2026-11-29,
+   reversed twice).** The EMP is first won in 3-1; 2-1 is a look only.
+J. ~~One tower or three?~~ **One tower; a conscious loophole (2026-11-29).**
+   The same tower in 2-1, 3-2 and 4-3. In 2-1 it cannot be touched (no EMP). In 3-2
+   the mission is only to **switch it off, and the gate opens**; the third
+   **requires destroying it and the briefing says how**. **The engine already
+   works so; nothing is forbidden:** the tower loses HP only while it is
+   disabled, and with rocks near it is off for a very short time; off for long
+   (field cleared) it can be destroyed - but not every player knows. A player
+   who does gets **points for the kill**, and the scenario does not change: the
+   tower is whole again in the next visit. No flag, no code, and no reason
+   needed in the fiction: 3-2 simply does not ask for it. The three visits
+   teach the mechanism one step at a time (look, switch off, destroy); the
+   aliens are seen to fortify it (4-3's mines and crowd); and 5-1's map of
+   hundreds lands harder.
+K. ~~Where is the EMP won?~~ **In 3-1, from the first EMP mines in the open
+   (2026-11-29, the final answer).** 2-1 is only a look: teleport in, shoot
+   spiders, collect Saturnium, teleport out. The 3-1 picture (mines) fits.
+   Needs for 2-1: Saturnium **outside** the field to jump in and **inside** to jump
+   out - a level design check, not code.
+M. ~~What counts as "seeing the tower" in 2-1?~~ **The tower on the screen (the
+   user, 2026-11-29).** The tower is on the radar; the trigger is the tower coming
+   into the visible window. It then wakes foes outside the field; the gate opens
+   when they are dead. **A new rule, not built**: `C_SEEN tower` then `A_WAKE`,
+   then `C_FOES` - a fit for the F10 rule list. A cheap fallback with no new code
+   is to put the foes' wake into the tower's own `ff_load` and use `MS_FOES`.
+L. **New mission kinds** the sectors need (not built): *tower seen, then foes* for
+   2-1 (M above); *tower down* for 3-2 (`gate_check` reading the tower's `TWST`;
+   the gate opens the first frame it is not 0, and stays open when the tower
+   comes back) and *the capsule caught* (its pilot count set from the lives lost -
+   a mission-start rule); *tower dead, then the map picked up* for 4-3 (the gate
+   waits for the pickup, not for the kill). `MS_ROCKS`/`MS_FOES` are all there is
+   today. Each is a few bytes in `gate.s`; the F10 rule list (`C_*`) is where
+   they would go if F10 is built.
 F. **Who is the second pilot in 3-3?** The picture shows the rescued helping one
    another; no change needed unless it should show the player's own ship.
 G. **A theme the author may want:** every jump and every EMP is paid in Saturnium
@@ -342,10 +349,9 @@ H. **The plans are never shown arriving at Titan.** The win screen is the ship
 
 ## Where this goes next
 
-1. Nothing is open in the scenario's skeleton except J's reason (why the first
-   two towers cannot be destroyed) and the order of the text work below.
-2. `story_full.md` revised to the pictures (the reveal at 5-1, the wreck shown in
-   5-2, the abduction in 3-1) - not done yet.
+1. Nothing is open in the scenario's skeleton; what is left is the order of the
+   text work below.
+2. `story_full.md` revised to the pictures and these decisions (2026-11-29, done).
 3. `level_design.md`'s rows are filled from the tables here (mission, station,
    population, script); each picture is one sector's briefing.
 4. `story_levels.md` (the briefing text) rewritten to five chapters, over these
