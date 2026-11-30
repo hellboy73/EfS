@@ -78,6 +78,24 @@ ghtest.bin: $(DEPS)
 run-ghtest: ghtest.bin
 	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart ghtest.bin
 
+# THE WRECKS' TEST LEVEL: a new game starts in level 4, WRECK TEST (levels.s) - the
+# human base wrecked (a segment gone, sparking), two wrecked freighters and a live
+# one going by. `make run-wrtest`.
+wrtest.bin: $(DEPS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln wrtest.lbl --asm-define DEMO=0 --asm-define TUNTEST=0 --asm-define WRTEST=1 $(UNITS)
+
+run-wrtest: wrtest.bin
+	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart wrtest.bin
+
+# THE SIEGE'S TEST LEVEL: level 5, SIEGE TEST - three UFOs round the human base go
+# for it while the ship is farther off (base.s bs_think); the ship starts to the
+# south. `make run-sgtest`.
+sgtest.bin: $(DEPS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln sgtest.lbl --asm-define DEMO=0 --asm-define TUNTEST=0 --asm-define SGTEST=1 $(UNITS)
+
+run-sgtest: sgtest.bin
+	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart sgtest.bin
+
 # The tunnel's own bench (tools/tunnel_bench.py): seconds, on the tunnel image.
 tunnel-test: tunnel.bin
 	python tools/tunnel_bench.py

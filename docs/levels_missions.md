@@ -106,7 +106,9 @@ skrypcie (2026-11-30).
 | A | 1 | wszyscy wrogowie | "DEFEND THE BASE, DESTROY ALL ENEMIES" | — |
 
 Baza jest tu nieśmiertelna (jej zniszczenie dzieje się "poza ekranem", gdy jesteśmy
-w innej strefie). UFO atakujące bazę – *Poza silnikiem*, 2.
+w innej strefie). UFO atakujące bazę – **zbudowane 2026-11-30** (`BASE_ON` 3,
+"Under siege", `design_technical.md` 57). **W tym sektorze nie stawiamy
+transporterów** (użytkownik, 2026-11-30): celem UFO może być tylko baza.
 
 ### 4-2 (outer)
 | tor | krok | warunek | komunikat celu | po wykonaniu |
@@ -190,9 +192,14 @@ YOURSELF, DESTROY ALL ENEMIES" (`IM_GOAL1/2` dziś mówią to samo inaczej).
    pokazuje od początku; obudzony (albo pojawiający się) wróg wydaje dźwięk
    teleportu, jak skaczący pulsar. **Problem:** kod ghostów to lokator slotów
    strefy 2, więc w strefach 1 i 3 go nie ma. Reguła "budź następnego, gdy któryś
-   zginie" – raczej parametr sektora w `ghosts.s` niż krok skryptu. *Otwarte.*
-2. **UFO atakujące bazę lub najbliższy frachtowiec (4-1)**, gdy są bliżej niż
-   statek. **Na koniec, jeśli zmieści się w kodzie strefy inner** (2026-11-30).
+   zginie" – raczej parametr sektora w `ghosts.s` niż krok skryptu.
+   **ZBUDOWANE 2026-11-30 – rezerwa (`design_technical.md` 55):** uśpione UFO i
+   pulsary czekają w ROM-ie (w strefie 2 pierwsze 4 jako ghosty), `FCAP` per
+   sektor; gdy żywych jest mniej niż `FCAP`, co ok. sekundę budzi się jeden, z
+   dźwiękiem teleportu, w slocie zabitego. Pająki i miny nigdy nie czekają –
+   liczą się do pułapu. Skrypt misji (A_WAKE) dostanie to samo budzenie.
+2. **UFO atakujące bazę (4-1)**, gdy jest bliżej niż statek – **ZBUDOWANE
+   2026-11-30** (`design_technical.md` 57). Bez transporterów: w 4-1 ich nie ma.
 3. **Znajdźki widoczne w locie** (raport, kapsuła, dane) – preferowane
    (2026-11-30), jeśli się zmieszczą. Dziś znajdźka to pyłek Saturnium z innym
    tagiem (`pickup.s`): rodzi się w miejscu zabicia i jest ściągana **zawsze do

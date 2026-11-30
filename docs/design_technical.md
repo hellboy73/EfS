@@ -2736,3 +2736,101 @@ These are settled and should not be re-opened without a reason:
       ghost rocks round the start beside two ordinary ones, three dormant
       enemies (UFO, pulsar, mine) ahead and a spider on the ghost 192, the gate
       open.
+
+55. **The reserve: enemies wake gradually, in every zone.** Built 2026-11-30
+    (the user's rule; the mechanism F9 asked for, `src/ghosts.s`, open_questions
+    F9). A sector may send far more enemies than it runs live: only the living
+    hold a slot and only they cost CPU and GPU.
+    * **Held back.** A dormant record (KIND + 128, `levels.s`) of a kind that
+      wakes - a UFO or a pulsar (`gh_held`) - is not loaded as an enemy. In the
+      outer zone the first `GH_MAX` go on the ghosts' list (54: a picture);
+      every other one, in any zone, stays in the level's ROM, unseen, counted by
+      `RSVN` with `RSVLO/HI` the walk to the next (run area, the loader writes
+      them). **Spiders and mines are never held** (the user, 2026-11-30): a
+      dormant one loads awake, and they count toward the cap like any enemy.
+    * **The cap.** `FCAP`, one byte a level (`LVL_FCAP`, the editor's "Enemy
+      cap", at most `FOE_MAX`; 0 = nothing ever wakes by itself). About once a
+      second (`FRAME` & 63, `rsv_tick` after `do_foes`, inside the bracket),
+      while fewer than `FCAP` enemies are alive, ONE held enemy wakes: the
+      ghosts' list's last first (`gh_wake1`), then the reserve's next record in
+      the level's order (`rsv_wake`, loader code run in the window through
+      `ld_enter` / `LD_WAKE`). It appears at its record's position - on the
+      screen too (the user: accepted) - with the teleport's sound
+      (`SE_TELEPORT`, as a jumping pulsar). So the first kills wake nothing
+      while more than `FCAP` live, and from then on each kill wakes the next.
+    * **Slots are reused.** `foe_spawn` takes the first dead slot below `NFOE`
+      (`foe_slot`, which clears what a dead tenant left: `FOESLP`, `FOELSR`,
+      `FOEANGF`), or a new one; carry and nothing spawned when all `FOE_MAX`
+      live. The idle UFO (`gameover.s`) and `gh_wake` use the same.
+    * **Missions.** `MS_FOES` is not done while anything is held - in the
+      reserve or a ghost (`gate_check`): "every enemy" includes the sleeping.
+    * **Measured** (`tools/ghosts_bench.py`): `rsv_tick` 14 cycles on the 63
+      frames it does nothing, 2.2 k waking a ghost, 2.7 k a reserve record
+      through the loader. **Bytes:** run area +96 (`rsv_tick`, `foe_slot`, four
+      bytes of state; 94 left), UPPER -1, FIELDRAM +1, bank 8 +116 (the loader).
+    * **The test levels:** 3, GHOST TEST: `FCAP` 3, four ghosts and four reserve
+      records (the mine now awake); 2, FORCE FIELD TEST: one reserve UFO that
+      never wakes (`FCAP` 0), to check the void zone holds it unseen.
+
+56. **Wrecks: the human base and the freighters, destroyed.** Built 2026-11-30
+    (the user; 5-2's ruins). Scenery as before - the same wall, the same radar
+    mark - only what is drawn and what moves differs. No new RAM.
+    * **The wrecked base:** `LVL_BASE_ON` 2 (`BS_WRECK`, the editor's
+      "Wrecked"). `base_load` leaves segment `BS_WRSEG` (0) out of `BSLIVE` - so
+      it has no wall, no disc and no drawing, all of it already keyed on the bit
+      - and freezes the playlist on that step, the one that shrinks it, so every
+      triangle that stands is full size. `do_base` does not step it, and about
+      one frame in 32 at random (`WK_SPKM`, `prng`, ~0.5 s, as the dead tower)
+      puts a blaster's puff (`expl_at`) on the lost segment's centre (`BS_OFF`).
+    * **A wrecked freighter:** KIND `FK_FREIGHT` + 128 (the editor's box on a
+      freighter; `gh_held` never holds it). `frt_add` gives it no speed whatever
+      the record says and sets bit 0 of `FRAN`; `do_freight` draws
+      `EA_TRANSPORTER_DAMAGED` DOTTED (`GBSH` 1, the angle with bit 0 masked off)
+      and, on the same random clock, puts the puff at its torn-off stern
+      (`FR_STERN`, the nozzles' point - the stern now found from `FRAN`, not from
+      the velocity, which a wreck does not have).
+    * **Measured:** slot B (`BSFRAME`) +86 B, 127 left; slot A 0; the loader
+      (bank 8) a few dozen. py65 (a scratch bench over level 4): the base's gap
+      and the docked wreck's stern spark, the wrecks stay put over 300 frames,
+      the live freighter moves; the wrecks' hulls go out as DOT_POLYGONs.
+    * **The test level:** 4, WRECK TEST, ZONE 1 (`make run-wrtest`, `WRTEST=1`):
+      the wrecked base, a docked wreck at its bottom edge, a second wreck, and
+      a live freighter going by.
+
+57. **The siege: UFOs go for the human base.** Built 2026-11-30 (the user;
+    sector 4-1). `LVL_BASE_ON` 3 (`BS_SIEGE`, the editor's "Under siege"). A
+    UFO - nothing else: pulsars and mines behave as ever - that is nearer the
+    base than the ship (the larger high-byte delta, a square) THINKS WITH THE
+    BASE WHERE THE SHIP IS (`bs_think`): the ship's high bytes are put aside in
+    `BP` (do_base's, free while the enemies think), the MIDPOINT of the anchor
+    and the UFO put in their place, `foe_think` run, and the ship put back. The
+    midpoint because the chase holds `FOE_STAND` (160 px) from its target and
+    the wall reaches 178 px from the anchor: aimed at the anchor the UFOs sat
+    on the wall and their shots were never seen (the user, 2026-11-30); aimed
+    at the midpoint they hold about twice that, 14-20 pages out, and their
+    bullets fly the gap. So it sees, chases,
+    circles and fires at the base with no new behaviour, and its bullets end
+    on the triangles (`bs_shot`). **The base is immortal** (the user): its
+    fall happens off-screen, in another zone. When the ship comes nearer than
+    the base, the same test hands the UFO back to it. **A siege sector has no
+    freighters** (the user, 2026-11-30): the base is the only other target.
+    * **The hook is a wall-slot vector, `WS_THINK`** (slots.s): `foe_think_all`
+      calls it in place of `foe_think` for every non-spider, so bank 1 gained
+      nothing; the base's entry is `bs_think`, the field's and the ghosts'
+      jump straight to `foe_think`.
+    * **Fixed on the way:** `WS_GFOE` was two bytes in the base's and the
+      field's tables and three in the ghosts', so every vector after it was a
+      byte off in two zones (the new `WS_LASER` landed on zeros in a base
+      sector). Every entry is three bytes now, and each table's length is
+      asserted.
+    * **Measured** (py65, a scratch bench over level 5): the three UFOs round
+      the base go into pursuit and fire with the ship 80 pages away; the
+      ship's position is never left swapped over 600 frames; they stand 14-20
+      pages from the anchor, and enemy bullets are in flight on 321 of 600
+      frames (24 when they sat on the wall); brought 12 pages from the base,
+      they turn to it. cart_frame at most 188 k cycles there.
+      **Bytes:** slot B, the base's `BSFRAME`, +124 (3 left); the field's
+      `FFFRAME` +4 - it is now FULL (1,208 of 1,208); the ghosts' +3.
+    * **The test level:** 5, SIEGE TEST (`make run-sgtest`, `SGTEST=1`): the
+      besieged base, three UFOs round it, a pulsar, the ship 80 pages south,
+      the gate on every enemy.

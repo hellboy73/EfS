@@ -116,6 +116,17 @@ BS_WIN      = 18                ; pages: a rock or an enemy this far from the
                                 ;   anchor on either axis cannot touch a circle.
                                 ;   The largest reach is a centre 48 units out, the
                                 ;   41 of its circle and a rock's 39
+BS_WRECK    = 2                 ; LVL_BASE_ON: the base is a WRECK (the user,
+                                ;   2026-11-30) - one segment gone, frozen, sparking
+                                ;   where it was, as the dead tower does
+BS_WRSEG    = 0                 ; ...the segment that is gone - and the playlist
+                                ;   step it is frozen at, the one that shrinks it,
+                                ;   so every triangle that stands is full size
+BS_SIEGE    = 3                 ; LVL_BASE_ON: the base is UNDER SIEGE (the user,
+                                ;   2026-11-30, sector 4-1) - a UFO nearer to it
+                                ;   than to the ship goes for the base (bs_think)
+WK_SPKM     = 31                ; a wreck's spark: one frame in 32 at random (prng),
+                                ;   ~0.5 s - the base's and a freighter's
 BS_FOE_R    = 9                 ; an enemy's circle, collision units: the UFO's,
                                 ;   and the spider's and the pulsar's 8 are under it
 BS_TI       = 20 + 2            ; a triangle's INRADIUS - its edges are 20 units from its
@@ -198,14 +209,21 @@ base_load:                              ;   this bank's, read straight; nothing
         sta     BSYL
         lda     LVL_BASE_YH,x
         sta     BSYH
-        lda     #(1 << BS_N) - 1        ; every segment standing
-        sta     BSLIVE
+        lda     LVL_BASE_ON,x           ; every segment standing, step 0 - or
+        eor     #BS_WRECK               ;   a WRECK: one gone, and frozen on the
+        cmp     #$01                    ;   step that shrinks it (carry CLEAR:
+        lda     #(1 << BS_N) - 1        ;   BS_WRECK, nothing else)
+        ldy     #$00
+        bcs     :+
+        lda     #((1 << BS_N) - 1) & ~(1 << BS_WRSEG)
+        ldy     #BS_WRSEG
+:       sta     BSLIVE
+        sty     BSAST
         lda     #BS_CR                  ; ...and the rest of the BODY the wall
         sta     BSCR                    ;   reads: the base's own circles, from
         stz     BSRB                    ;   BS_OFF's first row, standing still
         stz     BSVYL                   ;   (freight.s swaps a freighter in)
         stz     BSVYH
-        stz     BSAST
         lda     #EN_BASE_AHOLD
         sta     BSACD
         rts                             ; (the slots' tenant is the ZONE's: ws_zone)
@@ -220,7 +238,29 @@ do_base:
         lda     BSON
         bne     :+
         rts
-:       dec     BSACD                   ; the playlist, as do_gate steps its own
+:       lsr     a                       ; BSON 1 (carry): standing; BS_WRECK
+        bcs     @play                   ;   (no carry): a wreck - no playlist,
+        jsr     prng                    ;   and now and then a spark where the
+        and     #WK_SPKM                ;   lost segment was
+        bne     @radar
+        ldx     #BS_WRSEG * 4
+        clc
+        lda     BSXL
+        adc     BS_OFF,x
+        sta     EXTXL
+        lda     BSXH
+        adc     BS_OFF+1,x
+        sta     EXTXH
+        clc
+        lda     BSYL
+        adc     BS_OFF+2,x
+        sta     EXTYL
+        lda     BSYH
+        adc     BS_OFF+3,x
+        sta     EXTYH
+        jsr     expl_at                 ; a blaster's puff (shots.s)
+        bra     @radar
+@play:  dec     BSACD                   ; the playlist, as do_gate steps its own
         bne     @radar
         ldy     #EA_BASE
         lda     EN_AHOLD,y
@@ -354,6 +394,72 @@ do_base:
         lda     BSLIVE
         sta     GBMK
         jmp     gb_draw                 ; tail
+
+; -----------------------------------------------------------------------------
+; bs_think - WS_THINK, FEI about to think. A SIEGE (BSON = BS_SIEGE, the user
+; 2026-11-30): a UFO nearer the base than the ship - the larger of the two
+; high-byte deltas, a square - thinks with the base where the ship is: the
+; midpoint of the anchor and itself, so it stands off twice FOE_STAND.
+; It sees it, gives chase, circles and fires as at the ship, and its bullets end
+; on the triangles (bs_shot): the base takes no harm. The ship's own fraction
+; stays; its position is put back the moment the think is done. A siege sector
+; has no freighters (the user), so the base is the only other target.
+; -----------------------------------------------------------------------------
+bs_think:
+        lda     BSON
+        cmp     #BS_SIEGE
+        bne     @go
+        ldx     FEI
+        lda     FOEKIND,x               ; a UFO, nothing else
+        bne     @go
+        lda     SHXH
+        ldy     SHYH
+        jsr     @far
+        sta     T1
+        lda     BSXH
+        ldy     BSYH
+        jsr     @far
+        cmp     T1
+        bcs     @go                     ; the ship is as near: the ship
+        lda     SHXH                    ; the ship's high bytes aside (its low
+        sta     BP                      ;   ones stay: a page is 16 px)...
+        lda     SHYH
+        sta     BP+1
+        lda     FOEXH,x                 ; ...and in their place the MIDPOINT of
+        sec                             ;   the anchor and the UFO, per axis: it
+        sbc     BSXH                    ;   holds FOE_STAND from that, so twice
+        cmp     #$80                    ;   that - 320 px - from the anchor, well
+        ror     a                       ;   clear of the wall (178 px), and its
+        clc                             ;   bullets are seen flying to the base
+        adc     BSXH                    ;   (the user, 2026-11-30: pressed
+        sta     SHXH                    ;   against the wall they were not)
+        lda     FOEYH,x
+        sec
+        sbc     BSYH
+        cmp     #$80
+        ror     a
+        clc
+        adc     BSYH
+        sta     SHYH
+        jsr     foe_think               ; (X is FEI)
+        lda     BP                      ; ...and the ship back
+        sta     SHXH
+        lda     BP+1
+        sta     SHYH
+        rts
+@go:    jmp     foe_think               ; tail
+@far:   sec                             ; A/Y = high bytes -> A = the larger
+        sbc     FOEXH,x                 ;   delta from FEI's
+        jsr     absa
+        sta     T0
+        tya
+        sec
+        sbc     FOEYH,x
+        jsr     absa
+        cmp     T0
+        bcs     :+
+        lda     T0
+:       rts
 
 ; A = a disc's radius at 1:1, half-res px; FX/FY = its centre. The star layers are
 ; kept out of it: shrinking with the zoom, and half-res like the stars are.

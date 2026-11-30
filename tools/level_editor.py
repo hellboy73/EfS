@@ -104,6 +104,8 @@ GHOST = 0x80                            # a rock's TYPE / a foe's KIND bit 7: a 
 
 
 def kind_name(k):
+    if k == GHOST | FREIGHT:
+        return "WRECKED FREIGHTER"
     if k & GHOST:
         return "GHOST " + kind_name(k & 0x7F)
     return KIND_NAMES.get(k, f"kind {k}")
@@ -139,6 +141,7 @@ BASE_COLOR = "#ffd25a"
 FF_COLOR = "#c070ff"                    # the force field (ffield.s)
 FF_R = 16384                            # its radius, world units - ffield.s FF_R
 ZONES = ["1  inner - the human base", "2  outer - ghosts", "3  void - the force field"]
+FREIGHT = 4                             # freight.s FK_FREIGHT: + GHOST = a wreck
 GHOST_KINDS = 4                         # kinds that can be dormant: UFO, spider,
                                         #   pulsar, mine (ghosts.s, FK_N)
 BASE_R_PX = 154                         # the hexagon's own reach, full-res px -
@@ -245,7 +248,7 @@ class Level:
                  shx=0x8000, shy=0x8000, shhd=0, rocks=None, foes=None,
                  misn=0, mpar=0, gtx=0xB000, gty=0x5000,
                  base_on=0, base_x=0x8000, base_y=0x5800,
-                 ff_on=0, ff_x=0x8000, ff_y=0x8000, ff_vis=1, zone=1):
+                 ff_on=0, ff_x=0x8000, ff_y=0x8000, ff_vis=1, zone=1, fcap=0):
         self.name = name
         self.counts = list(counts or [0, 0, 0, 0, 0])   # per size class
         self.seed = seed                                 # the scatter's LFSR word
@@ -263,6 +266,8 @@ class Level:
         self.zone = zone                                  # 1 inner, 2 outer, 3 void:
                                                           #   which wall-slot code
                                                           #   the sector loads (slots.s)
+        self.fcap = fcap                                  # enemies alive before the
+                                                          #   reserve wakes one (ghosts.s)
 
     @property
     def total(self):
@@ -273,7 +278,8 @@ class Level:
                      [dict(r) for r in self.rocks], [dict(f) for f in self.foes],
                      self.misn, self.mpar, self.gtx, self.gty,
                      self.base_on, self.base_x, self.base_y,
-                     self.ff_on, self.ff_x, self.ff_y, self.ff_vis, self.zone)
+                     self.ff_on, self.ff_x, self.ff_y, self.ff_vis, self.zone,
+                     self.fcap)
 
     def scatter(self, type_pick):
         """Exactly what load_level's first pass produces, in its own order:
@@ -352,7 +358,8 @@ class Model:
                 k(i, "BASE_ON", 0), k(i, "BASE_X", 0x8000), k(i, "BASE_Y", 0x5800),
                 k(i, "FF_ON", 0), k(i, "FF_X", 0x8000), k(i, "FF_Y", 0x8000),
                 k(i, "FF_VIS", 1),
-                k(i, "ZONE", 0) or (2 if k(i, "GH_ON") else 3 if k(i, "FF_ON") else 1)))
+                k(i, "ZONE", 0) or (2 if k(i, "GH_ON") else 3 if k(i, "FF_ON") else 1),
+                k(i, "FCAP", 0)))
         return cls(levels)
 
 
@@ -411,6 +418,9 @@ def render_generated(model):
     out.append(";         TYPE +128 is a ghost rock, a foe's KIND +128 a dormant one, and")
     out.append(";         anywhere else they load as ordinary ones; 3 = VOID, the aliens' own")
     out.append(";         sectors - the force field may be there")
+    out.append(";   FCAP     the enemy cap (ghosts.s, the RESERVE): while fewer than this")
+    out.append(";         are alive, one held enemy wakes about once a second - a ghost,")
+    out.append(";         or a dormant record (KIND +128) left in ROM. 0 = never")
     out.append("; -----------------------------------------------------------------------------")
     for i, l in enumerate(lv):
         out.append(f'; level {i} - "{l.name}"')
@@ -434,6 +444,7 @@ def render_generated(model):
         out.append(const("FF_Y", f"${l.ff_y:04X}"))
         out.append(const("FF_VIS", l.ff_vis))
         out.append(const("ZONE", l.zone))
+        out.append(const("FCAP", l.fcap))
         out.append("")
 
     out.append("; The hand-placed blocks, and the counts DERIVED from their own length - so a")
@@ -503,6 +514,7 @@ def render_generated(model):
     out.append(_row("LVL_FF_YH", [f">L{i}_FF_Y" for i in range(n)]))
     out.append(_row("LVL_FF_VIS", [f"L{i}_FF_VIS" for i in range(n)]))
     out.append(_row("LVL_ZONE", [f"L{i}_ZONE" for i in range(n)]))
+    out.append(_row("LVL_FCAP", [f"L{i}_FCAP" for i in range(n)]))
     out.append("")
     out.append(_row("LVL_ROCKN", [f"L{i}_ROCKN" for i in range(n)]))
     out.append(_row("LVL_ROCKLO", [f"<LVL{i}_ROCKS" for i in range(n)]))
@@ -523,6 +535,8 @@ def render_generated(model):
                    f'"level {i} ({l.name}) has the base outside the inner zone (ZONE 1)"')
         out.append(f'        .assert (!L{i}_FF_ON) || (L{i}_ZONE = 3), error, '
                    f'"level {i} ({l.name}) has the force field outside the void (ZONE 3)"')
+        out.append(f'        .assert L{i}_FCAP <= FOE_MAX, error, '
+                   f'"level {i} ({l.name}): FCAP is more than FOE_MAX enemy slots"')
     return "\n".join(out)
 
 
@@ -728,7 +742,8 @@ class LevelEditor(tk.Tk):
         f = self._section(side, "Exit gate")
         self.gate_vars = {}
         for i, (k, lab) in enumerate([("gtx", "World X"), ("gty", "World Y"),
-                                       ("mpar", "Param (class)")]):
+                                       ("mpar", "Param (class)"),
+                                       ("fcap", "Enemy cap")]):
             tk.Label(f, text=lab, bg=BG, fg=TEXT, width=14,
                       anchor="w").grid(row=i, column=0, sticky="w", pady=1)
             v = tk.StringVar()
@@ -738,11 +753,11 @@ class LevelEditor(tk.Tk):
             e.bind("<FocusOut>", lambda ev, k=k: self._commit_gate(k))
             self.gate_vars[k] = v
         tk.Label(f, text="Mission", bg=BG, fg=TEXT, width=14,
-                  anchor="w").grid(row=3, column=0, sticky="w", pady=1)
+                  anchor="w").grid(row=4, column=0, sticky="w", pady=1)
         self.misn_var = tk.StringVar(value=MISSIONS[0])
         m = ttk.Combobox(f, textvariable=self.misn_var, values=MISSIONS,
                          state="readonly", width=14)
-        m.grid(row=3, column=1, padx=4)
+        m.grid(row=4, column=1, padx=4)
         m.bind("<<ComboboxSelected>>", lambda ev: self._commit_misn())
 
     def _commit_gate(self, k):
@@ -752,7 +767,8 @@ class LevelEditor(tk.Tk):
         except ValueError:
             self.gate_vars[k].set(str(getattr(lv, k)))
             return
-        v = max(0, min(4, v)) if k == "mpar" else v & 0xFFFF
+        v = (max(0, min(4, v)) if k == "mpar" else max(0, min(16, v)) if k == "fcap"
+             else v & 0xFFFF)
         setattr(lv, k, v)
         self.gate_vars[k].set(str(v))
         self._touch()
@@ -776,8 +792,7 @@ class LevelEditor(tk.Tk):
 
     @staticmethod
     def _ghosts(lv):
-        return (sum(1 for r in lv.rocks if r["type"] & GHOST)
-                + sum(1 for f in lv.foes if f["kind"] & GHOST))
+        return sum(1 for r in lv.rocks if r["type"] & GHOST)
 
     def _commit_zone(self):
         lv = self._lvl()
@@ -786,16 +801,15 @@ class LevelEditor(tk.Tk):
             return
         n = self._ghosts(lv)
         if z != 2 and n and not messagebox.askyesno(
-                "Ghosts", f"This level has {n} ghost(s), and only the outer zone has "
-                          f"ghosts. Make them ordinary rocks and enemies?"):
+                "Ghosts", f"This level has {n} ghost rock(s), and only the outer zone "
+                          f"has them. Make them ordinary rocks? (Dormant enemies stay: "
+                          f"elsewhere they are the unseen reserve.)"):
             self.zone_var.set(lv.zone)
             return
         lv.zone = z
         if z != 2:
             for r in lv.rocks:
                 r["type"] &= ~GHOST & 0xFF
-            for f in lv.foes:
-                f["kind"] &= ~GHOST & 0xFF
         if z != 1:
             lv.base_on = 0
         if z != 3:
@@ -809,11 +823,12 @@ class LevelEditor(tk.Tk):
         """Each zone's own controls on, the others' greyed out."""
         z = self._lvl().zone
         self.base_on_cb.configure(state="normal" if z == 1 else "disabled")
+        self.base_wreck_cb.configure(state="normal" if z == 1 else "disabled")
+        self.base_siege_cb.configure(state="normal" if z == 1 else "disabled")
         for cb in self.ff_cbs:
             cb.configure(state="normal" if z == 3 else "disabled")
-        st = "normal" if z == 2 else "disabled"
-        self.new_ghost_cb.configure(state=st)
-        self.sel_ghost_cb.configure(state=st)
+        # the checkboxes stay on: a dormant enemy is the reserve in any zone; a
+        #   ghost ROCK is ignored outside the outer zone (_add_at, _commit_sel)
 
     def _build_base_panel(self, side):
         """The human base (src/base.s): optional, one per level - the checkbox
@@ -826,6 +841,17 @@ class LevelEditor(tk.Tk):
                                          bg=BG, fg=TEXT, selectcolor="#333",
                                          activebackground=BG, command=self._commit_base_on)
         self.base_on_cb.grid(row=0, column=0, columnspan=2, sticky="w")
+        self.base_wreck_var = tk.BooleanVar()       # BASE_ON 2 (base.s BS_WRECK):
+        self.base_wreck_cb = tk.Checkbutton(        #   a segment gone, frozen, sparking
+            f, text="Wrecked", variable=self.base_wreck_var, bg=BG, fg=TEXT,
+            selectcolor="#333", activebackground=BG, command=self._commit_base_on)
+        self.base_wreck_cb.grid(row=3, column=0, columnspan=2, sticky="w")
+        self.base_siege_var = tk.BooleanVar()       # BASE_ON 3 (base.s BS_SIEGE): a
+        self.base_siege_cb = tk.Checkbutton(        #   UFO nearer it than the ship goes
+            f, text="Under siege (no freighters!)", variable=self.base_siege_var,
+            bg=BG, fg=TEXT, selectcolor="#333", activebackground=BG,
+            command=lambda: self._commit_base_on(siege=True))
+        self.base_siege_cb.grid(row=4, column=0, columnspan=2, sticky="w")
         self.base_vars = {}
         for i, (k, lab) in enumerate([("base_x", "World X"), ("base_y", "World Y")], 1):
             tk.Label(f, text=lab, bg=BG, fg=TEXT, width=14,
@@ -837,9 +863,14 @@ class LevelEditor(tk.Tk):
             e.bind("<FocusOut>", lambda ev, k=k: self._commit_base(k))
             self.base_vars[k] = v
 
-    def _commit_base_on(self):
+    def _commit_base_on(self, siege=False):
         lv = self._lvl()
-        lv.base_on = 1 if self.base_on_var.get() else 0
+        if siege and self.base_siege_var.get():         # wrecked and besieged are
+            self.base_wreck_var.set(False)              #   one byte: one or the other
+        elif self.base_wreck_var.get():
+            self.base_siege_var.set(False)
+        lv.base_on = ((2 if self.base_wreck_var.get() else 3 if self.base_siege_var.get() else 1)
+                      if self.base_on_var.get() else 0)
         if lv.base_on and lv.ff_on:
             lv.ff_on = 0
             self.ff_on_var.set(False)
@@ -957,7 +988,7 @@ class LevelEditor(tk.Tk):
 
         self.new_ghost = tk.BooleanVar()
         self.new_ghost_cb = tk.Checkbutton(
-            f, text="Ghost - camouflaged (outer zone only)", variable=self.new_ghost,
+            f, text="Ghost / dormant / freighter: wreck (rock: outer zone)", variable=self.new_ghost,
             bg=BG, fg=TEXT, selectcolor="#333", activebackground=BG)
         self.new_ghost_cb.pack(anchor="w", pady=(4, 0))
         tk.Button(f, text="+ Add at view centre", command=self._add_at_centre
@@ -987,7 +1018,7 @@ class LevelEditor(tk.Tk):
             except ValueError:
                 hd, spd = 0, 0
             k = self.new_kind.current()
-            g = GHOST if self.new_ghost.get() and lv.zone == 2 and k < GHOST_KINDS else 0
+            g = GHOST if self.new_ghost.get() and (k < GHOST_KINDS or k == FREIGHT) else 0
             lv.foes.append({"x": wx, "y": wy, "kind": k | g,
                             "hd": hd, "spd": spd})
             self.sel = ("foe", len(lv.foes) - 1)
@@ -1106,11 +1137,13 @@ class LevelEditor(tk.Tk):
         self.ship_vars["shx"].set(str(lv.shx))
         self.ship_vars["shy"].set(str(lv.shy))
         self.ship_vars["shhd"].set(str(lv.shhd))
-        for k in ("gtx", "gty", "mpar"):
+        for k in ("gtx", "gty", "mpar", "fcap"):
             self.gate_vars[k].set(str(getattr(lv, k)))
         self.misn_var.set(MISSIONS[min(lv.misn, len(MISSIONS) - 1)])
         self.zone_var.set(lv.zone)
         self.base_on_var.set(bool(lv.base_on))
+        self.base_wreck_var.set(lv.base_on == 2)
+        self.base_siege_var.set(lv.base_on == 3)
         self.ff_on_var.set(bool(lv.ff_on))
         self.ff_vis_var.set(bool(lv.ff_vis))
         for k in ("ff_x", "ff_y"):
@@ -1629,7 +1662,7 @@ class LevelEditor(tk.Tk):
             item = lv.foes[i]
             item["x"], item["y"] = x, y
             k = self.sel_kind.current()
-            g = GHOST if self.sel_ghost.get() and lv.zone == 2 and k < GHOST_KINDS else 0
+            g = GHOST if self.sel_ghost.get() and (k < GHOST_KINDS or k == FREIGHT) else 0
             item["kind"] = k | g
             try:
                 item["hd"] = int(self.selhd.get(), 0) & 0xFF

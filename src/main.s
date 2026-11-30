@@ -139,10 +139,20 @@ FFTEST        = 0               ; 1: a new game starts in the force field's test
 .ifndef GHTEST
 GHTEST        = 0               ; 1: ...in the ghosts' test level (make run-ghtest)
 .endif
+.ifndef WRTEST
+WRTEST        = 0               ; 1: ...in the wrecks' test level (make run-wrtest)
+.endif
+.ifndef SGTEST
+SGTEST        = 0               ; 1: ...in the siege's test level (make run-sgtest)
+.endif
 .if FFTEST
 START_LEVEL = 2                 ; FORCE FIELD TEST (levels.s)
 .elseif GHTEST
 START_LEVEL = 3                 ; GHOST TEST (levels.s)
+.elseif WRTEST
+START_LEVEL = 4                 ; WRECK TEST (levels.s)
+.elseif SGTEST
+START_LEVEL = 5                 ; SIEGE TEST (levels.s)
 .else
 START_LEVEL = DEMO              ; (0 = MINING ZONE, 1 = SECTOR ZERO - the demo's)
 .endif
@@ -1406,6 +1416,8 @@ frame_body:
                                         ;   breaks a rock - and inside the
                                         ;   bracket, because their state lives
                                         ;   under the window too
+        jsr     rsv_tick                ; ...and, while few are alive, one more
+                                        ;   wakes out of the reserve (ghosts.s)
         jsr     win_on                  ; do_explosions reads EXPL_OFF straight
         jsr     do_explosions           ;   out of the COLD bank, so it needs a
         jsr     win_off                 ;   cartridge to read - and it touches

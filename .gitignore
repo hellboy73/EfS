@@ -21,6 +21,10 @@ fftest.bin
 fftest.lbl
 ghtest.bin
 ghtest.lbl
+wrtest.bin
+wrtest.lbl
+sgtest.bin
+sgtest.lbl
 proto/*/*.bin
 assets/*.bin
 assets/vgm/*_stream.bin

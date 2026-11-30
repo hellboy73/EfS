@@ -74,6 +74,7 @@ FR_DISC     = 27                ; its star-occlusion disc, half-res px at 1:1:
 FR_STERN    = 53 * 16           ; where a puff is born: 8 full-res px behind the
                                 ;   stern (45 px aft of the anchor), world units
 FR_PUFFM    = 7                 ; a puff every 8 frames while it moves
+        .assert EA_TRANSPORTER_DAMAGED = EA_TRANSPORTER + 1, error, "freight.s: do_freight picks the wreck's appearance with an INC"
         .assert EN_TRANSPORTER_FN = 1 && EN_TRANSPORTER_AN = 1, error, "freight.s: do_freight draws step 0 only - an animated EA_TRANSPORTER needs a playlist here"
 
 ; --- state: under the window, behind empmine.s's --------------------------------
@@ -165,26 +166,35 @@ do_freight:
         clc
         adc     T0
         cmp     T1
-        bcs     @next                   ; too far off to reach the screen
-        dey
+        bcc     :+
+        jmp     @next                   ; too far off to reach the screen
+:       dey
         bpl     @axis
 
         ldx     FRI                     ; THE NOZZLES: a puff behind the stern every
-        lda     FRVYL,x                 ;   8 frames while it moves, staggered by
-        ora     FRVYH,x                 ;   freighter
+        lda     FRAN,x                  ;   8 frames while it moves, staggered by
+        lsr     a                       ;   freighter - or, a WRECK (FRAN bit 0),
+        bcc     @mv                     ;   a spark at its torn-off engine now and
+        jsr     prng                    ;   then, as the wrecked base's
+        and     #WK_SPKM
+        bne     @draw
+        ldx     FRI
+        bra     @puf
+@mv:    lda     FRVYL,x
+        ora     FRVYH,x
         beq     @draw
         txa
         clc
         adc     FRAME
         and     #FR_PUFFM
         bne     @draw
-        lda     FRXL,x
+@puf:   lda     FRXL,x
         sta     EXTXL
         lda     FRXH,x
         sta     EXTXH
-        lda     FRVYH,x
-        bmi     @north
-        sec                             ; going south: the stern is to the north
+        lda     FRAN,x                  ; heading north (0): the stern is south
+        bpl     @north
+        sec                             ; heading south: the stern is to the north
         lda     FRYL,x
         sbc     #<FR_STERN
         sta     EXTYL
@@ -204,14 +214,20 @@ do_freight:
         jsr     zoom_fb
         lda     #FR_DISC                ; the stars are kept out of the hull
         jsr     bs_disc
-        lda     #EA_TRANSPORTER         ; gate.s draws it: its own angle, every
-        sta     GBAP                    ;   part, step 0
-        stz     GBST
-        ldx     FRI
-        lda     FRAN,x
+        ldx     FRI                     ; gate.s draws it: its own angle, every
+        lda     FRAN,x                  ;   part, step 0...
+        and     #$FE
         sta     GBAN
-        lda     #$02                    ; SOLID lines, as the rocks: POLYGON16,
-        sta     GBSH                    ;   full-res (the user, 2026-11-22)
+        stz     GBST
+        lda     FRAN,x
+        lsr     a
+        lda     #EA_TRANSPORTER         ; ...in SOLID lines, as the rocks:
+        ldy     #$02                    ;   POLYGON16, full-res (the user,
+        bcc     :+                      ;   2026-11-22) - or a WRECK, the damaged
+        inc     a                       ;   hull DOTTED, the gate's way (GBSH 1:
+        dey                             ;   full-res numbers)
+:       sta     GBAP
+        sty     GBSH
         lda     #$FF
         sta     GBMK
         jsr     gb_draw
@@ -415,8 +431,9 @@ FR_LIM: .word   FR_HW, FR_HL            ; x, y
 frt_add:
         ldx     LDFRT
         cpx     #FR_MAX
-        bcs     @r
-        ldy     #$00
+        bcc     :+
+        rts
+:       ldy     #$00
         lda     (T0),y
         sta     FRXL,x
         iny
@@ -472,7 +489,20 @@ frt_add:
         sta     FRVYL,x
         lda     T2
         sta     FRVYH,x
-        inx
+        ldy     #$04                    ; KIND + 128: a WRECK (the user, 2026-11-30)
+        lda     (T0),y                  ;   - it does not move, and bit 0 of its
+        bpl     @nw                     ;   angle says so (do_freight masks it off
+        lda     #$00                    ;   to draw)
+        sta     FRVYL,x
+        sta     FRVYH,x
+        iny
+        lda     (T0),y
+        cmp     #128
+        beq     :+
+        lda     #$00
+:       ora     #$01
+        sta     FRAN,x
+@nw:    inx
         stx     LDFRT
         stx     FRTN                    ; (written, never read here)
 @r:     rts

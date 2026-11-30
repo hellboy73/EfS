@@ -35,7 +35,7 @@ exec(compile(_src, "preview.py", "exec"), G)
 cpu, mem, LBL, call, cart_bank = G["cpu"], G["cpu_mem"], G["_LBL"], G["call"], G["cart_bank"]
 C = G["asm_consts"]("main.s", "hud_game.s", "radar.s", "foes.s", "shots.s", "physics.s", "satn.s",
                     "emp.s", "shield.s", "gate.s", "base.s", "empmine.s", "freight.s",
-                    "enemies.s", "ffield.s", "ghosts.s", "objects.s")
+                    "enemies.s", "ffield.s", "ghosts.s", "objects.s", "pulsar.s")
 fails = []
 
 
@@ -93,7 +93,7 @@ def ld_call(name):
     call(cpu, G["API_CART_BANK"])               #   as ld_enter leaves it
 
 
-def load(level):
+def load(level, cap=False):
     wr(C["CURLEV"], level)
     wr(LBL["overlay_cur"], 1)                   # FIELD loaded afresh, as the
     ld_call("ovl_load_field")                   #   field's bench does
@@ -101,6 +101,9 @@ def load(level):
     ld_call("ld_level_begin")
     ld_call("ws_sync")
     pump()
+    if not cap:
+        wr(LBL["FCAP"], 0)                      # nothing wakes by itself unless a
+                                                #   check asks (the reserve's own)
 
 
 def run_frame():
@@ -167,12 +170,15 @@ check("level 3 from level_begin: the ghosts in the wall slots",
       rd(LBL["WSCUR"]) == 2 and rd(LBL["ws_tab_bs"] + 21) == 0x4C,
       f"WSCUR {rd(LBL['WSCUR'])}, WS_GROCK opcode ${rd(LBL['ws_tab_bs'] + 21):02X}")
 spd = 0                                         # the ghost spider: a passenger
-check("...three dormant enemies on the ghosts' list; the spider awake, on its rock",
-      rd(GHN) == 3 and rd(C["NFOE"]) == 1
-      and sorted(k for _, _, k in gh) == [0, 2, 3]
+RSVN = LBL["RSVN"]
+check("...four dormant enemies on the ghosts' list, four in the reserve; the spider "
+      "awake on its rock, the mine awake (never held)",
+      rd(GHN) == 4 and rd(RSVN) == 4 and rd(C["NFOE"]) == 2
+      and sorted(k for _, _, k in gh) == [0, 0, 2, 2]
+      and rd(C["FOEKIND"] + 1) == 3
       and rd(C["FOEKIND"] + spd) == 1 and rd(C["FOEST"] + spd) == C["FS_MOUNTED"]
       and rd(C["OBJTYPE"] + rd(C["FOEROCK"] + spd)) & 0x80,
-      f"GHN {rd(GHN)}, NFOE {rd(C['NFOE'])}, list {gh}")
+      f"GHN {rd(GHN)}, RSVN {rd(RSVN)}, NFOE {rd(C['NFOE'])}, list {gh}")
 check("...and four ghost rocks, the rest ordinary", len(ghosts) == 4,
       f"{len(ghosts)} of {nrock} rocks with GH_ROCK")
 
@@ -231,8 +237,8 @@ check("...and dies away once the ship has gone, as the field's flash does",
       t0 == C["GH_FLASH"] and 3 <= sum(fd) <= 18 and not any(fd[C["GH_FLASH"] + 1:]),
       f"timer {t0} on leaving; drawn on {sum(fd)} of 40 frames, the last at "
       f"{max([i for i, v in enumerate(fd) if v], default=-1)}")
-check("...from no enemy slot", rd(C["NFOE"]) == 1, f"NFOE {rd(C['NFOE'])} (the passenger)")
-for i in range(rd(GHN)):                        # all three piled round the ship
+check("...from no enemy slot", rd(C["NFOE"]) == 2, f"NFOE {rd(C['NFOE'])} (the passenger, the mine)")
+for i in range(rd(GHN)):                        # all four piled round the ship
     wr(C["GHXH"] + i, 0x80 + (i & 1) * 2)
     wr(C["GHYH"] + i, 0x7C + (i >> 1) * 2)
 put_ship(0x8100, 0x7D00)
@@ -243,16 +249,16 @@ for _ in range(48):
         turn.add(rd(C["GHI"]))                  # which one it was
 drawn = [len({c for c, _ in f}) for f in many]
 every = len(turn)
-check("three near at once: at most one drawn a frame, each in its turn",
-      max(drawn) == 1 and sum(drawn) >= 9 and every == 3,
+check("four near at once: at most one drawn a frame, each in its turn",
+      max(drawn) == 1 and sum(drawn) >= 9 and every == 4,
       f"{sum(drawn)} of 48 frames drew one, never more; {every} different ghosts")
 cyc = wcall("gh_frame")
-print(f"        gh_frame, three ghosts near: {cyc} cycles")
+print(f"        gh_frame, four ghosts near: {cyc} cycles")
 wcall("gh_wake")
 kinds = sorted(rd(C["FOEKIND"] + i) for i in range(rd(C["NFOE"])))
-check("woken: four enemies in slots, the list empty",
-      rd(C["NFOE"]) == 4 and kinds == [0, 1, 2, 3] and rd(GHN) == 0
-      and all(rd(C["FOEST"] + i) for i in range(4)),
+check("woken: six enemies in slots, the list empty, the reserve untouched",
+      rd(C["NFOE"]) == 6 and kinds == [0, 0, 1, 2, 2, 3] and rd(GHN) == 0
+      and rd(RSVN) == 4 and all(rd(C["FOEST"] + i) for i in range(6)),
       f"NFOE {rd(C['NFOE'])}, kinds {kinds}, GHN {rd(GHN)}")
 
 # --- the passenger ------------------------------------------------------------------
@@ -305,6 +311,90 @@ if "gh_jit" in LBL:
           and len(set(deltas)) == 8, f"half-res px over 8 frames {deltas}")
 else:
     print("        (GH_SHAKE is 0: no shake to check)")
+
+# --- the reserve: gradual waking -------------------------------------------------------
+def tick():
+    wr(C["FRAME"], 0)                           # rsv_tick's once-a-second test
+    wr(C["FRAME"] + 1, 0)
+    c = wcall("rsv_tick")
+    cpu.a = 0x80                                # (ld_enter puts the caller's bank
+    call(cpu, G["API_CART_BANK"])               #   back; this is the bench's own)
+    return c
+
+
+def alive():
+    return [i for i in range(rd(C["NFOE"])) if rd(C["FOEST"] + i)]
+
+
+load(3, cap=True)
+wr(C["SHIPINV"], 250)
+put_ship(0x8000, 0x8000)
+check("FCAP comes from the level (3)", rd(LBL["FCAP"]) == 3, f"FCAP {rd(LBL['FCAP'])}")
+tick()
+a1 = alive()
+check("alive 2 < FCAP 3: one tick wakes ONE, off the ghost list (its last)",
+      len(a1) == 3 and rd(GHN) == 3 and rd(C["NFOE"]) == 3 and rd(C["FOEKIND"] + 2) == 2
+      and rd(RSVN) == 4,
+      f"alive {a1}, GHN {rd(GHN)}, NFOE {rd(C['NFOE'])}, kind {rd(C['FOEKIND'] + 2)}")
+tick()
+check("...alive 3 = FCAP: the next tick wakes none",
+      len(alive()) == 3 and rd(GHN) == 3, f"alive {alive()}, GHN {rd(GHN)}")
+wr(C["FRAME"], 5)
+wcall("rsv_tick")
+order, slots, costs = [], [], []
+for n in range(7):                              # kill the newest, tick: 3 more ghosts,
+    wr(C["FOEST"] + 2, 0)                       #   then the four reserve records
+    costs.append(tick())
+    order.append((rd(C["FOEKIND"] + 2), rd(C["FOEXH"] + 2), rd(C["FOEYH"] + 2)))
+    slots.append(rd(C["NFOE"]))
+check("each kill wakes the next into the dead one's slot - NFOE stays 3",
+      set(slots) == {3} and len(alive()) == 3, f"NFOE after each: {slots}")
+check("...the list first, then the reserve's records in the level's order",
+      order[3:] == [(0, 0x50, 0x50), (2, 0xB0, 0x50), (0, 0x50, 0xB0), (0, 0xB0, 0xB0)]
+      and [k for k, _, _ in order[:3]] == [0, 2, 0] and rd(GHN) == 0 and rd(RSVN) == 0,
+      f"{order}, GHN {rd(GHN)}, RSVN {rd(RSVN)}")
+print(f"        rsv_tick: {costs[0]} cycles waking a ghost, {costs[4]} a reserve record "
+      f"(through the loader)")
+wr(C["FOEST"] + 2, 0)
+tick()
+check("...all held enemies woken: a kill wakes nothing more",
+      rd(C["FOEST"] + 2) == 0 and len(alive()) == 2, f"alive {alive()}")
+wr(C["FRAME"], 5)
+q = wcall("rsv_tick")
+print(f"        rsv_tick on the other 63 frames: {q} cycles")
+
+wr(C["GTMIS"], C["MS_FOES"])                    # MS_FOES waits for the held ones
+for i in range(16):
+    wr(C["FOEST"] + i, 0)
+wr(RSVN, 1)
+wcall("gate_check")
+held = cpu.p & 1
+wr(RSVN, 0)
+wr(GHN, 1)
+wcall("gate_check")
+ghost = cpu.p & 1
+wr(GHN, 0)
+wcall("gate_check")
+done = cpu.p & 1
+check("MS_FOES: not done while one is held (reserve or ghost), done when none",
+      held == 0 and ghost == 0 and done == 1, f"C: reserve {held}, ghost {ghost}, none {done}")
+
+wr(C["NFOE"], 16)                               # every slot alive: no spawn
+for i in range(16):
+    wr(C["FOEST"] + i, 1)
+wcall("foe_slot")
+full = cpu.p & 1
+wr(C["FOEST"] + 9, 0)
+wr(C["FOELSR"] + 9, 7)
+wcall("foe_slot")
+check("foe_slot: carry when all FOE_MAX live; else the first dead, cleaned",
+      full == 1 and cpu.p & 1 == 0 and cpu.x == 9 and rd(C["FOELSR"] + 9) == 0,
+      f"full C {full}; then X {cpu.x}, FOELSR {rd(C['FOELSR'] + 9)}")
+
+load(2)
+check("the void zone: a dormant enemy is the unseen reserve, not loaded",
+      rd(RSVN) == 1 and rd(GHN) == 0 and rd(C["NFOE"]) == 4,
+      f"RSVN {rd(RSVN)}, GHN {rd(GHN)}, NFOE {rd(C['NFOE'])}")
 
 # --- the other tenants ----------------------------------------------------------------
 load(0)

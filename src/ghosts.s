@@ -6,16 +6,26 @@
 ;
 ; ENEMY GHOSTS. An enemy record whose KIND has bit 7 set (levels.s) is DORMANT:
 ; load_foes puts it on this file's own small list, not in an enemy slot, so
-; nothing that reads FOEST sees it - no radar, no hits, no collision, it does not
-; hold up a mission. It is only a picture: its kind's WHOLE shape, frame 0,
+; nothing that reads FOEST sees it - no radar, no hits, no collision - but it
+; does hold up MS_FOES (gate.s): it is still to be killed. It is only a picture: its kind's WHOLE shape, frame 0,
 ; dotted (gate.s gb_draw, GBSH 1), STROBED IRREGULARLY while the ship is within
 ; GH_R - the cloak shimmering as the ship passes - and dying away once it has
 ; gone: for GH_FLASH frames, the last half of them half as often. EVERY ghost
 ; strobe is the irregular one, gh_irr (the user, 2026-11-26) - not the field's
 ; regular flash. At most ONE ghost is drawn a frame: the GPU's bound.
-; Waking (gh_wake) turns every ghost into its enemy through foe_spawn - from
-; then on it is an ordinary enemy, on the radar and all. What wakes them will be
-; F10's A_WAKE; until that exists it is the TRAINER's FIRE2 (the other pad).
+; Waking (gh_wake1) turns a ghost into its enemy through foe_spawn - from then
+; on it is an ordinary enemy, on the radar and all. rsv_tick wakes them, one at
+; a time (THE RESERVE, below); the TRAINER's FIRE2 (the other pad) wakes all.
+;
+; THE RESERVE (the user, 2026-11-30): gradual waking in EVERY zone, so a sector
+; can send many more enemies than the screen - or FOE_MAX - could hold live. A
+; dormant record that is not on the ghost list (another zone, or the outer
+; zone's list full) is not loaded at all: it stays in the level's ROM, counted
+; by RSVN. While fewer than the sector's FCAP (levels.s) are alive, rsv_tick
+; wakes ONE held enemy about once a second - the list's first, then the
+; reserve's next record (rsv_wake, run in the window) - with the teleport's
+; sound, at its record's place, into a dead enemy's slot (foe_spawn). Spiders
+; and mines are never held (gh_held): they load awake and count toward FCAP.
 ;
 ; ROCK GHOSTS. An ordinary rock in the pool - it moves, collides, is hit, splits
 ; and scores like any other - with OBJTYPE bit 7 set (GH_ROCK, a level's
@@ -56,9 +66,9 @@
 ; State: GHN in the run area (the loader counts on it), the list under the
 ; window behind ffield.s's (written by load_foes, the loader).
 ;
-; ONLY THE OUTER ZONE HAS GHOSTS (levels.s ZONE 2): anywhere else the loader
-; loads a dormant enemy awake (gh_add) and a ghost rock as an ordinary one
-; (load_level), since no other tenant can draw them.
+; ONLY THE OUTER ZONE HAS GHOSTS (levels.s ZONE 2): anywhere else a dormant
+; enemy goes to the reserve, unseen (gh_add), and a ghost rock loads as an
+; ordinary one (load_level), since no other tenant can draw them.
 ; =============================================================================
 
 GH_MAX      = 4                 ; enemy ghosts a sector (the list's length)
@@ -90,6 +100,68 @@ GH_END      = GHB + 6 * GH_MAX + 1
         .pushseg
         .segment "CODE8"                ; the run area, readable by the loader
 GHN:    .byte   0                       ; enemy ghosts on the list
+RSVN:   .byte   0                       ; enemies held in the RESERVE...
+RSVLO:  .byte   0                       ; ...the walk to the next one, a window
+RSVHI:  .byte   0                       ;   address in the level's records
+FCAP:   .byte   0                       ; the sector's cap (levels.s FCAP)
+
+; -----------------------------------------------------------------------------
+; rsv_tick - cart_frame, inside the bracket, after do_foes. THE GRADUAL WAKING
+; (the user, 2026-11-30): about once a second, while fewer than FCAP enemies are
+; alive - every kind counts, mines and spiders too - ONE held enemy wakes: a
+; ghost off the list first (the outer zone's pictures), then the reserve's next
+; record. It arrives with the teleport's sound, as a jumping pulsar does. FCAP 0
+; never wakes anything. Clobbers A, X, Y.
+; -----------------------------------------------------------------------------
+rsv_tick:
+        lda     FRAME
+        and     #$3F
+        bne     @r
+        lda     RSVN
+        ora     GHN
+        beq     @r
+        ldy     #$00                    ; the living
+        ldx     NFOE
+@c:     dex
+        bmi     @n
+        lda     FOEST,x
+        beq     @c
+        iny
+        bra     @c
+@n:     cpy     FCAP
+        bcs     @r
+        lda     GHN
+        beq     @rom
+        jsr     gh_wake1                ; (GHWALL: GHN is nonzero only in the
+        bra     @snd                    ;   outer zone, whose tenant it is)
+@rom:   ldx     #LD_WAKE
+        jsr     ld_enter
+@snd:   lda     #SE_TELEPORT
+        jmp     sfx_fire                ; tail
+@r:     rts
+
+; -----------------------------------------------------------------------------
+; foe_slot - foes.s foe_spawn: X = the first DEAD enemy slot below NFOE, or a new
+; one at NFOE (counted in), cleared of what a dead tenant may have left - its
+; transform countdown, a pulsar's beam and spin (pulsar.s). Carry SET: all
+; FOE_MAX are alive. Here and not beside foe_spawn because UPPER is full.
+; -----------------------------------------------------------------------------
+foe_slot:
+        ldx     #$FF
+@free:  inx
+        cpx     NFOE
+        beq     @new
+        lda     FOEST,x
+        bne     @free
+        bra     @got
+@new:   cpx     #FOE_MAX
+        bcs     @r
+        inc     NFOE
+@got:   stz     FOESLP,x
+        stz     FOELSR,x
+        stz     FOEANGF,x
+        clc
+@r:     rts
 
 ; -----------------------------------------------------------------------------
 ; gh_reveal2 / gh_reveal_i / gh_reveal - mark a rock as found out by a bump:
@@ -424,17 +496,22 @@ gh_draw:
 @r:     rts
 
 ; -----------------------------------------------------------------------------
-; gh_wake - every ghost becomes its enemy: its record back into FEREC and
-; foe_spawn, as load_foes would have. The list empties. Clobbers A, X, Y.
+; gh_wake - every ghost becomes its enemy (the trainer's). gh_wake1 - the last
+; on the list does: its record back into FEREC and foe_spawn, as load_foes would
+; have (rsv_tick's, one at a time). GHN must be nonzero. A ghost that finds every
+; slot alive is lost. Clobbers A, X, Y.
 ; -----------------------------------------------------------------------------
 gh_wake:
-@lp:    ldx     GHN
+@lp:    lda     GHN
         beq     @r
+        jsr     gh_wake1
+        bra     @lp
+@r:     rts
+
+gh_wake1:
+        ldx     GHN
         dex
         stx     GHN
-        ldy     NFOE                    ; no slot left: it stays asleep for good
-        cpy     #FOE_MAX
-        bcs     @lp
         lda     #$80
         sta     FEREC+0
         sta     FEREC+2
@@ -448,39 +525,46 @@ gh_wake:
         sta     FEREC+5
         lda     GHSP,x
         sta     FEREC+6
-        jsr     foe_spawn
-        bra     @lp
-@r:     rts
+        jmp     foe_spawn               ; tail
 
 ; =============================================================================
 ; The loader (loader.s): run in the window, bank 8 - writes under it, never reads
 ; =============================================================================
         .segment "LDCODE"
 
-; gh_add - load_foes: a DORMANT record, (T0) on it in ROM, onto the list. A kind
-; nothing flies, or a full list, is dropped. Carry SET: the sector is not the
-; outer zone, which alone has ghosts - load it AWAKE. Clobbers A, X, Y.
-gh_add:
-        ldy     #4                      ; a SPIDER is a ghost rock's passenger:
-        lda     (T0),y                  ;   loaded awake, to mount and work in
-        and     #$7F                    ;   its rock's camouflage (gh_foe)
+; gh_held - A = a record's KIND byte. Carry CLEAR: the record is HELD BACK -
+; dormant (bit 7), and a kind that wakes: one something flies, not a spider (a
+; ghost rock's passenger, loaded awake) and not a mine (the user, 2026-11-30:
+; spiders and mines count toward the cap, but none is ever woken). A = the kind.
+gh_held:
+        eor     #$80                    ; dormant -> bit 7 clear
+        bmi     @no                     ; ...an awake record
         cmp     #FK_SPIDER
-        beq     @aw
-        ldx     CURLEV
-        lda     LVL_ZONE,x
-        cmp     #ZN_OUTER
-        beq     :+
-@aw:    sec
+        beq     @no
+        cmp     #FK_EMPMINE
+        beq     @no
+        cmp     #FK_N                   ; carry set: nothing flies it
         rts
-:       ldx     GHN
-        cpx     #GH_MAX
-        bcs     @r
+@no:    sec
+        rts
+
+; gh_add - load_foes: a DORMANT record, (T0) on it in ROM. Carry SET: load it
+; AWAKE after all (gh_held says it is never held). Carry CLEAR: held - on the
+; ghost list (the outer zone, while it has room: a picture) or else in the
+; RESERVE (any zone: nothing at all, until rsv_tick wakes it). Clobbers A, X, Y.
+gh_add:
         ldy     #4
         lda     (T0),y
-        and     #$7F
-        cmp     #FK_N
-        bcs     @r
-        sta     GHK,x
+        jsr     gh_held
+        bcs     @r                      ; awake
+        ldx     CURLEV
+        ldy     LVL_ZONE,x
+        cpy     #ZN_OUTER
+        bne     @rsv
+        ldx     GHN
+        cpx     #GH_MAX
+        bcs     @rsv
+        sta     GHK,x                   ; (A = the kind, from gh_held)
         ldy     #1
         lda     (T0),y
         sta     GHXH,x
@@ -495,7 +579,54 @@ gh_add:
         sta     GHSP,x
         stz     GHT,x
         inc     GHN
-@r:     clc
+        clc
         rts
+@rsv:   lda     RSVN                    ; the first one held back is where
+        bne     :+                      ;   rsv_wake starts looking: everything
+        lda     T0                      ;   on the ghost list came before it
+        sta     RSVLO
+        lda     T1
+        sta     RSVHI
+:       inc     RSVN
+        clc
+@r:     rts
+
+; rsv_wake - LD_WAKE (rsv_tick, through ld_enter): the next record held in the
+; RESERVE becomes its enemy. RSVN must be nonzero: the walk from RSVLO/HI then
+; meets a held record before the level's list ends. Clobbers A, X, Y, T0, T1.
+rsv_wake:
+        lda     RSVLO
+        sta     T0
+        lda     RSVHI
+        sta     T1
+        bra     @chk
+@nx:    jsr     @adv
+@chk:   ldy     #4
+        lda     (T0),y
+        jsr     gh_held
+        bcs     @nx
+        pha                             ; the kind, bit 7 off
+        ldy     #FOE_REC-1              ; FEREC is under the window: written
+:       lda     (T0),y                  ;   here, read by foe_spawn inside the
+        sta     FEREC,y                 ;   bracket
+        dey
+        bpl     :-
+        pla
+        sta     FEREC+4
+        dec     RSVN
+        jsr     @adv                    ; the next walk starts past it
+        lda     T0
+        sta     RSVLO
+        lda     T1
+        sta     RSVHI
+        WCALL   foe_spawn
+        rts
+@adv:   clc
+        lda     T0
+        adc     #FOE_REC
+        sta     T0
+        bcc     :+
+        inc     T1
+:       rts
 
         .popseg

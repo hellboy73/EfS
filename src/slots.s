@@ -13,7 +13,7 @@
 ;           own code - base.s's bs_* (BSWALL), the field's (FFWALL) or the
 ;           ghosts' rock drawing (GHWALL). Upper
 ;           RAM is never overlaid, so it is copied only when the tenant changes.
-;   slot B  $DA60-$DEFF, the tail of DEMO_RAM (cart.cfg SLOTB_*): the frame's
+;   slot B  $DA48-$DEFF, the tail of DEMO_RAM (cart.cfg SLOTB_*): the frame's
 ;           code - do_base, the freighters (BSFRAME), the field's drawing
 ;           (FFFRAME) or the ghosts' (GHFRAME) - and FIRST in it, the VECTOR TABLE. DEMO_RAM is the
 ;           overlay's (overlay.s): the screens and the tunnel write over it, so
@@ -42,6 +42,10 @@
 ;   WS_GFOE   foe_draw_all, enemy X about to be drawn: carry SET = a passenger
 ;             in its ghost rock's camouflage, drawn there or not at all
 ;             (ghosts.s gh_foe); the others: carry CLEAR, draw it as ever
+;   WS_LASER  the laser's beam (the field's tower; the others: rts)
+;   WS_THINK  foe_think_all, a UFO, pulsar or mine about to think (FEI): the
+;             base's may point a UFO at the base (bs_think, a siege); the
+;             others jump straight to foe_think
 ;
 ; WHO CHOOSES: the sector's ZONE (levels.s, the user 2026-11-26) - 1 inner:
 ; the base, 2 outer: the ghosts, 3 void: the field. The loader's ws_zone, the
@@ -107,6 +111,11 @@ ws_tab_bs:
         .res    2
         clc                             ; WS_GFOE: nobody in camouflage
         rts
+        .res    1                       ; (every entry is three bytes)
+        rts                             ; WS_LASER: nothing of the base's
+        .res    2
+        jmp     bs_think                ; WS_THINK: a UFO may go for the base
+WS_TAB_N    = * - ws_tab_bs
 ws_frame_bs:                            ; the freighters, then the base - the
         jsr     do_freight              ;   order frame_body always had
         jmp     do_base
@@ -126,6 +135,11 @@ ws_tab_ff:
         .res    2
         clc                             ; WS_GFOE
         rts
+        .res    1
+        rts                             ; WS_LASER: nothing yet
+        .res    2
+        jmp     foe_think               ; WS_THINK: the ship, as ever
+        .assert * - ws_tab_ff = WS_TAB_N, error, "slots.s: the field's vector table is not the base's length"
 
         .segment "GHFRAME"
 ws_tab_gh:
@@ -147,6 +161,10 @@ ws_tab_gh:
         jmp     gh_rock                 ; WS_GROCK
         jmp     gh_hit                  ; WS_GHIT
         jmp     gh_foe                  ; WS_GFOE
+        rts                             ; WS_LASER
+        .res    2
+        jmp     foe_think               ; WS_THINK
+        .assert * - ws_tab_gh = WS_TAB_N, error, "slots.s: the ghosts' vector table is not the base's length"
 
         .assert ws_tab_ff = ws_tab_bs, lderror, "slots.s: the two tenants' vector tables are not at one address"
         .assert ws_tab_gh = ws_tab_bs, lderror, "slots.s: the ghosts' vector table is not at the others' address"
@@ -165,6 +183,9 @@ WS_EMP      = ws_tab_bs + 18
 WS_GROCK    = ws_tab_bs + 21
 WS_GHIT     = ws_tab_bs + 24
 WS_GFOE     = ws_tab_bs + 27
+WS_LASER    = ws_tab_bs + 30
+WS_THINK    = ws_tab_bs + 33
+        .assert WS_TAB_N = 36, error, "slots.s: every vector is three bytes - the WS_* offsets above are 3 apart"
 
 ; --- the swap ----------------------------------------------------------------
         .pushseg

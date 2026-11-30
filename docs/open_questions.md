@@ -845,6 +845,10 @@ readout needs its own GPU/VRAM budget check alongside the shield's.
 ---
 
 **F9. Enemy pool, cap and conditions - the mechanism for `design_technical.md` 11.49 (TBD).**
+**The pool and the cap are BUILT (2026-11-30, `design_technical.md` 55, the reserve):**
+dormant records wait in ROM, `FCAP` a level, one wakes a second into a dead slot. What
+below is still open: conditions other than "room", spawning at the gate, the editor's
+budget check, and the cost table.
 The rule is decided: an enemy budget in GPU cycles (proposed, a quarter of the frame),
 kept by the LEVEL SCRIPT (the user, 2026-09-20): **a pool of enemies a level sends in
 all, a cap on how many are alive at once, spawned one after another, each with a
@@ -970,6 +974,19 @@ proposal, built for the smallest code:
   story: no reward, no pilot); whether 8 rules a sector are enough; whether the HUD
   needs more than the countdown (freighters left, the base's hull). Settle by filling
   the script/triggers column of `level_design.md` for two or three sectors first.
+
+**F11. A DISCOVERY sound for the scenario's firsts (an idea, the user 2026-11-30 - NOT
+to be built yet).** One new sound effect, played only on the scripted "something new
+is found" moments: the wrecked base seen (5-2), the first ghost enemy, the first
+contact with a ghost rock (1-3), the first contact with the force field and with the
+tower (2-1). What it should sound like (the user): a **modulated alarm signal, but
+LOW - like an air-raid siren**: a slow rise and fall in pitch, not the sharp beeps of
+the hull warnings. Only for these scenario cases, never for an ordinary event. It
+belongs with the mission script (F10, `levels_missions.md`): most of these firsts
+are already event bits there (field touched, ghost rock revealed, tower seen, near
+the base), so an action "play the discovery sound" on those steps is the natural
+trigger. Open: the SN/YM patch, its length, and whether the voice line it goes with
+waits for it.
 
 ## G. HUD & radar
 

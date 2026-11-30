@@ -330,9 +330,6 @@ idle_tick:
         stz     IDLEC                   ; whatever comes of it, start again
         lda     SHIPGONE                ; between ships: no one to hunt
         bne     @ret
-        lda     NFOE                    ; no slot left: the sector is full of
-        cmp     #FOE_MAX                ;   enemies already
-        bcs     @ret
         lda     SHXL                    ; a level record, as load_foes stages
         sta     FEREC+0                 ;   one (FEREC is under the window -
         lda     SHXH                    ;   state_tick runs inside the bracket)
@@ -350,7 +347,8 @@ idle_tick:
         sta     FEREC+5
         lda     #IDLE_SPD
         sta     FEREC+6
-        jmp     foe_spawn               ; tail
+        jmp     foe_spawn               ; tail - a dead slot, or none when
+                                        ;   all FOE_MAX are alive
 @ret:   rts
 
         .segment "LDCODE"               ; the loader: run in the cartridge window,

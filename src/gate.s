@@ -216,7 +216,10 @@ gate_check:
 @both:  jsr     @rocks                  ; the rocks first; C clear = not yet, and
         bcs     @foes                   ;   that C comes straight back out
         rts
-@foes:  ldx     NFOE                    ; FOEST 0 is dead or never filled
+@foes:  lda     RSVN                    ; one still held back - in the reserve
+        ora     GHN                     ;   or a ghost - is one still to kill
+        bne     @no
+        ldx     NFOE                    ; FOEST 0 is dead or never filled
         beq     @yes
 :       dex
         lda     FOEST,x

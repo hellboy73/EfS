@@ -550,7 +550,8 @@ foe_think_all:
         jsr     empm_spin               ; ...and so does a charging mine (empmine.s)
         jsr     empm_bump               ; ...and a mine is a wall the ship bounces
                                         ;   off, every frame (empmine.s)
-        jsr     foe_think
+        jsr     WS_THINK                ; foe_think - through the wall slots, so a
+                                        ;   siege can aim a UFO at the base (base.s)
         ldx     FEI
         jsr     foe_integrate
 @next:  dec     FEI
@@ -3919,7 +3920,11 @@ fw_centre:
         .segment "LDCODE"
 load_foes:
         stz     NFOE
-        stz     GHN                     ; ...and no ghost (ghosts.s)
+        stz     GHN                     ; ...and no ghost (ghosts.s), nothing
+        stz     RSVN                    ;   in the reserve, and the sector's cap
+        ldx     LVLIX
+        lda     LVL_FCAP,x
+        sta     FCAP
         stz     LDFRT                   ; no freighter yet (freight.s) - the
         stz     FRTN                    ;   count is written, never read, here
         stz     FOEKILL
@@ -3982,10 +3987,15 @@ load_foes:
         rts
         .popseg
 
-; foe_spawn - FEREC into slot NFOE, on patrol, full of hit points.
+; foe_spawn - FEREC into the first DEAD slot (FOEST = FS_DEAD), or a new one
+; at NFOE, on patrol, full of hit points. Reusing the dead is what lets a sector
+; send more enemies than FOE_MAX (ghosts.s, the reserve): only the living hold a
+; slot. Carry SET and nothing spawned when all FOE_MAX are alive.
 foe_spawn:
-        ldx     NFOE
-        lda     FEREC+0
+        jsr     foe_slot                ; (ghosts.s, the run area)
+        bcc     :+
+        rts                             ; full: carry set
+:       lda     FEREC+0
         sta     FOEXL,x
         sta     FOEAXL,x
         lda     FEREC+1
@@ -4062,6 +4072,7 @@ foe_spawn:
         adc     FET3
         sta     FET1
 
+        phx                             ; the slot, across the multiplies
         lda     FEREC+5                 ; ...along the heading: (sin, -cos)
         jsr     API_SIN
         sta     MB
@@ -4070,13 +4081,14 @@ foe_spawn:
         lda     FET1
         sta     MAH
         jsr     smul16q7
-        ldx     NFOE
+        plx
         lda     MAL
         sta     FOEPVXL,x
         sta     FOEVXL,x
         lda     MAH
         sta     FOEPVXH,x
         sta     FOEVXH,x
+        phx
         lda     FEREC+5
         jsr     API_COS
         sta     MB
@@ -4085,7 +4097,7 @@ foe_spawn:
         lda     FET1
         sta     MAH
         jsr     smul16q7
-        ldx     NFOE
+        plx
         sec
         lda     #$00
         sbc     MAL
@@ -4095,7 +4107,7 @@ foe_spawn:
         sbc     MAH
         sta     FOEPVYH,x
         sta     FOEVYH,x
-        inc     NFOE
+        clc
         rts
 
 ; =============================================================================
