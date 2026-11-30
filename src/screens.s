@@ -44,6 +44,8 @@ SC_TLOAD    = 2
 SC_TITLE    = 3
 SC_SECTOR   = 4                 ; SECTOR COMPLETED - gate.s sector_frame
 SC_TUNNEL   = 5                 ; the tunnel - tunnel.s tunnel_frame (TUNRAM)
+SC_LSEL     = 6                 ; SECTOR SELECT, after the title's FIRE (LSEL_ON)
+SC_BRIEF    = 7                 ; the SECTOR PICTURE before a sector (LSEL_ON)
 
 VR_BLIND_OFF = 4                ; API_GPU_VREG sub-ops (MAD65_CPU_OS.md)
 VR_BLIND_ON  = 5
@@ -112,13 +114,34 @@ SCR_SKIP    = HOF_END + 12      ; nonzero: no intro - FIRE skipped it, or the
                                 ;   and the logo is for power-on only
 SC_BUF      = HOF_END + 13      ; SC_WIN characters + NUL, handed to VTEXT
         .assert JOY2 - JOY1 = 3 && JOY2_PRESS - JOY1_PRESS = 3 && JOY2_PREV - JOY1_PREV = 3, error, "screens.s: JOYPORT indexes the two ports' triples by one stride"
-SCR_END     = SC_BUF + SC_WIN + 1
+LSEL        = SC_BUF + SC_WIN + 1 ; the SECTOR SELECT's pick, 0..LV_COUNT-1
+                                ;   (1-1 .. 5-3) - kept across games, so the
+                                ;   next one offers the sector last flown; read
+                                ;   by lg_head (gameover.s) for the new game
+LSREP       = LSEL + 1          ; frames a held stick has left before it steps
+BRFNEW      = LSREP + 1         ; nonzero: the sector picture up is a NEW
+                                ;   GAME's (lsel_frame), so its FIRE starts one;
+                                ;   zero: the next sector's (the tunnel)
+SCR_END     = BRFNEW + 1
         .assert SCR_END <= DEMO_TOP, error, "screens.s: the screens' state runs out of KEEP"
         .assert SC_PLAY = 0, error, "screens.s: cart_frame tests SCR_STATE for zero"
 
         .pushseg
 
+        .include "brief_art.s"          ; GENERATED - the sector pictures (briefgen.py) -
+                                        ;   in every build, so the banks are the same
         .include "screens_art.s"        ; GENERATED - the pictures (artgen.py)
+.if LSEL_ON
+        .segment "UICODE"               ; (it is already - straight after ART_TAB)
+; The sector picture's band table, in RAM: brief_frame copies ONE picture's out of
+; the bank it is in (brief_art.s) and arms it like the title. RIGHT AFTER ART_TAB
+; on purpose, and its geometry row right after that, so ART_RUNTIME's art_arm /
+; art_step take it as one more picture - their indexes are bytes.
+BRF_TAB:    .res    BRF_TLEN
+BRF_GEO:    .byte   BRF_XB, BRF_WB, 0, BRF_H, BRF_TAB - ART_TAB, BRF_TAB - ART_TAB + BRF_TLEN
+ART_BRF     = BRF_GEO - ART_GEO
+        .assert BRF_TAB - ART_TAB + BRF_TLEN < 256 && ART_BRF < 250, error, "screens.s: the sector picture's table is past art_step's byte index"
+.endif
         .include "scroller_text.s"      ; SC_MSG - the marquee's text, by hand
 
         .segment "UICODE"
@@ -135,7 +158,7 @@ scr_boot:
         sta     SCR_STATE
         stz     SCR_PH
         stz     JOYPORT                 ; port 1 until a FIRE says otherwise
-        stz     SCR_SKIP
+        stz     SCR_SKIP                ; (LSEL is zeroed by ld_power_on, main.s)
         rts
 
 ; -----------------------------------------------------------------------------
@@ -146,7 +169,17 @@ scr_frame:
         cmp     #SC_SECTOR
         bne     :+
         jmp     sector_frame
-:       cmp     #SC_TITLE
+:
+.if LSEL_ON
+        cmp     #SC_LSEL
+        bne     :+
+        jmp     lsel_frame
+:       cmp     #SC_BRIEF
+        bne     :+
+        jmp     brief_frame
+:
+.endif
+        cmp     #SC_TITLE
         bne     :+
         jmp     title_frame
 :       cmp     #SC_TLOAD
@@ -308,11 +341,20 @@ title_frame:
         ldx     #JOY2 - JOY1
         lda     JOY2_PRESS
         and     #JOY_FIRE
-        beq     @ret
+        bne     @go
+        rts
 @go:    stx     JOYPORT
         lda     JOY1_PRESS,x            ; consume the edge, or the press that
         and     #<~JOY_FIRE             ;   starts the game also fires the gun
         sta     JOY1_PRESS,x            ;   on its first frame
+.if LSEL_ON
+        lda     #SC_LSEL                ; the SECTOR SELECT first, the song still
+        sta     SCR_STATE               ;   playing; its own FIRE starts the game
+        stz     SCR_PH                  ;   (lsel_frame, below)
+        stz     SCR_T
+        rts
+scr_newgame:                            ; lsel_frame's FIRE comes in here
+.endif
         jsr     API_VGM_STOP            ; the title's song is the title's (and
                                         ;   with MUSIC_ON = 0 this only silences
                                         ;   chips that are already silent - it
@@ -329,7 +371,316 @@ title_frame:
                                         ;   loads CODE5/CODE6, clears BGDONE and
                                         ;   runs game_start, then rts's to
                                         ;   cart_frame on our behalf
+
+.if LSEL_ON
+; -----------------------------------------------------------------------------
+; lsel_frame - SECTOR SELECT: the fifteen sectors, the pick between two arrows.
+; -----------------------------------------------------------------------------
+; For designing and testing the levels (the user, 2026-11-30); in the end it is
+; to become a CHAPTER select. The list is BACKGROUND text, written once under
+; the blinder - one string a frame, each auto-replayed into the other buffer -
+; so the frames after cost the GPU two sprites: the enemy arrows (cam.s,
+; arrows.s), RIGHT on the left of the pick and LEFT on its right. UP / DOWN
+; step one sector, LEFT / RIGHT a chapter (three), round at the ends; a held
+; stick steps again after LS_REP1 frames and then every LS_REPN. FIRE starts a
+; game in sector LSEL (lg_head, gameover.s).
+;
+;   SCR_PH 0  dark, and the title off the background
+;          1  SETTLE frames for the clear's replay
+;          2  the heading and the fifteen lines, one a frame (SCR_T = which)
+;          3  SETTLE frames for the last one's replay, then the blinder off
+;          4  the arrows, and the stick
+; -----------------------------------------------------------------------------
+LS_COL      = 8                 ; the lines' first cell...
+LS_W        = 20                ; ...and the widest of them (asserted)
+LS_HCOL     = 12                ; SELECT SECTOR, centred
+LS_HLINE    = 4
+LS_LINE0    = 8                 ; 1-1's line; a sector is 2 lines down, a
+LS_CHAP     = 8                 ;   chapter 8 (a blank pair between chapters)
+LS_REP1     = 20                ; frames held before a held stick repeats...
+LS_REPN     = 6                 ; ...and between repeats
+LS_RTIP     = 2 + 8 * LS_COL - 5            ; portrait x of the RIGHT arrow's
+LS_LTIP     = 2 + 8 * (LS_COL + LS_W) + 2   ;   tip, and of the LEFT one's
+LS_DIRS     = JOY_UP | JOY_DOWN | JOY_LEFT | JOY_RIGHT
+        .assert JOY_UP = 1 && JOY_DOWN = 2 && JOY_LEFT = 4 && JOY_RIGHT = 8, error, "screens.s: ls_dir is in the stick's bit order"
+
+lsel_frame:
+        lda     SCR_PH
+        bne     @p1
+        lda     #VR_BLIND_ON            ; 0: dark, and the title picture off
+        jsr     API_GPU_VREG
+        jsr     API_GPU_CLEARBG
+        bra     @next
+@p1:    cmp     #2
+        beq     @p2
+        bcs     @p3
+        jsr     @tick                   ; 1: the clear has landed
+        bcc     @ret
+        bra     @next
+@p2:    ldx     SCR_T                   ; 2: line SCR_T onto the background
+        lda     #LS_COL
+        cpx     #0
+        bne     :+
+        lda     #LS_HCOL
+:       sta     OS_ARG+0
+        lda     ls_line,x
+        sta     OS_ARG+1
+        stz     OS_ARG+2
+        lda     ls_lo,x
+        sta     OS_ARG+3
+        lda     ls_hi,x
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT_BG
+        inc     SCR_T
+        lda     SCR_T
+        cmp     #LV_COUNT + 1
+        bcc     @ret
+        bra     @next
+@p3:    cmp     #4
+        beq     @run
+        jsr     @tick                   ; 3: the last line has landed - shown
+        bcc     @ret
+        lda     #VR_BLIND_OFF
+        jsr     API_GPU_VREG
+@next:  inc     SCR_PH
+        stz     SCR_T
 @ret:   rts
+
+@tick:  inc     SCR_T                   ; C SET once SETTLE frames have passed
+        lda     SCR_T
+        cmp     #SETTLE
+        rts
+
+@run:   jsr     ls_arrows               ; 4: the pick, and the stick
+        ldx     JOYPORT
+        lda     JOY1_PRESS,x
+        bit     #JOY_FIRE
+        bne     @go
+        and     #LS_DIRS                ; a fresh push steps at once...
+        beq     @held
+        ldy     #LS_REP1
+        bra     @step
+@held:  lda     JOY1,x                  ; ...a held one after LSREP frames
+        and     #LS_DIRS
+        beq     @ret
+        dec     LSREP
+        bne     @ret
+        ldy     #LS_REPN
+@step:  sty     LSREP
+        ldy     #$FF                    ; Y = the first direction's bit
+:       iny
+        lsr     a
+        bcc     :-
+        lda     LSEL
+        clc
+        adc     ls_dir,y
+        bpl     :+
+        adc     #LV_COUNT               ; under 0: round to the end (C clear)
+        bra     @st
+:       cmp     #LV_COUNT
+        bcc     @st
+        sbc     #LV_COUNT               ; past the end: round to 0 (C set)
+@st:    sta     LSEL
+        rts
+
+@go:    and     #<~JOY_FIRE             ; consume the edge
+        sta     JOY1_PRESS,x
+        lda     #SC_BRIEF               ; the sector's picture, then the game -
+        sta     SCR_STATE               ;   a NEW game's (BRFNEW)
+        sta     BRFNEW
+        stz     SCR_PH
+        stz     SCR_T
+        rts
+
+ls_dir:     .byte   <-1, 1, <-3, 3      ; UP, DOWN, LEFT, RIGHT
+
+; ls_arrows - the two arrows level with line ls_line[LSEL+1].
+ls_arrows:
+        ldy     #1
+@a:     ldx     LSEL
+        lda     ls_line+1,x             ; fb-x = 8 * line + 4 - the tip's TX
+        stz     OS_ARG+2                ;   (a line is 8 px down the portrait
+        asl     a                       ;   screen, and fb-x runs down it)
+        asl     a
+        asl     a
+        rol     OS_ARG+2
+        sec
+        sbc     ls_atx,y
+        sta     OS_ARG+1
+        bcs     :+
+        dec     OS_ARG+2
+:       lda     ls_ayl,y                ; fb-y = 299 - portrait x - the tip's TY
+        sta     OS_ARG+3
+        lda     ls_ayh,y
+        sta     OS_ARG+4
+        lda     ls_aid,y
+        sta     OS_ARG+0
+        phy
+        jsr     API_GPU_SPRITE
+        ply
+        dey
+        bpl     @a
+        rts
+
+ls_aid:     .byte   ARW_SLOT0 + ARW_RIGHT, ARW_SLOT0 + ARW_LEFT
+ls_atx:     .byte   ARW_RIGHT_TX - 4, ARW_LEFT_TX - 4
+ls_ayl:     .byte   <(CAM_YMAX - LS_RTIP - ARW_RIGHT_TY), <(CAM_YMAX - LS_LTIP - ARW_LEFT_TY)
+ls_ayh:     .byte   >(CAM_YMAX - LS_RTIP - ARW_RIGHT_TY), >(CAM_YMAX - LS_LTIP - ARW_LEFT_TY)
+
+; The heading, then 1-1 .. 5-3 - numbered as the HUD numbers them, named as
+; campaign.md names them (working titles; levels.s NAME, where they are 11..53).
+.define LS_STRS ls_h, ls_11, ls_12, ls_13, ls_21, ls_22, ls_23, ls_31, ls_32, ls_33, ls_41, ls_42, ls_43, ls_51, ls_52, ls_53
+ls_lo:      .lobytes LS_STRS
+ls_hi:      .hibytes LS_STRS
+ls_line:    .byte   LS_HLINE
+        .repeat 15, I                   ; (LV_COUNT: levels.s comes later)
+            .byte   LS_LINE0 + (I / 3) * LS_CHAP + (I .mod 3) * 2
+        .endrepeat
+        .assert LV_COUNT = 15, error, "screens.s: ls_line and LS_STRS are fifteen sectors"
+        .assert LS_LINE0 + 4 * LS_CHAP + 4 <= 47, error, "screens.s: the select runs into the bottom of the screen"
+
+ls_h:       .byte   "SELECT SECTOR", 0
+ls_11:      .byte   "1-1  PERIMETER", 0
+ls_12:      .byte   "1-2  FREIGHT LANE", 0
+ls_13:      .byte   "1-3  THE FALSE ROCK", 0
+ls_21:      .byte   "2-1  UNDER THE FIELD", 0
+ls_22:      .byte   "2-2  WAKING", 0
+ls_23:      .byte   "2-3  DEBRIEF", 0
+ls_31:      .byte   "3-1  MINES", 0
+ls_32:      .byte   "3-2  THE TOWER", 0
+ls_33:      .byte   "3-3  THE WAY BACK", 0
+ls_41:      .byte   "4-1  SIEGE", 0
+ls_42:      .byte   "4-2  OPEN GROUND", 0
+ls_43:      .byte   "4-3  GROUND ZERO", 0
+ls_51:      .byte   "5-1  RETREAT", 0
+ls_52:      .byte   "5-2  THE RUINS", 0
+ls_53:      .byte   "5-3  THE RINGS", 0
+ls_end:
+        .assert ls_22 - ls_21 - 1 = LS_W, error, "screens.s: LS_W is not the widest line (21's)"
+        .assert ls_11 - ls_h - 1 + 2 * LS_HCOL = 37, error, "screens.s: SELECT SECTOR is not centred"
+.endif
+
+.if LSEL_ON
+; -----------------------------------------------------------------------------
+; brief_frame - THE SECTOR PICTURE: before every sector of the campaign, its
+; picture (brief_art.s, one 300 x 300 a sector), its number and name under it,
+; and PUSH FIRE. Its FIRE starts a new game in LSEL (BRFNEW, from the select) or
+; flies the next sector, CURLEV (from the tunnel). A test level has no picture
+; and goes straight in. The text under the picture is to come (level_design.md).
+;
+;   SCR_PH 0  dark, and the background cleared; which picture (SC_PTRL)
+;          1  SETTLE frames; then its table into BRF_TAB, and armed
+;          2  the bands, a batch every other frame (art_step)
+;          3  the name onto the background
+;          4  SETTLE frames, then the blinder off
+;          5  PUSH FIRE, and FIRE
+; SC_PTRL (the marquee's pointer, unused off the title) holds the picture.
+; -----------------------------------------------------------------------------
+BRF_LINE    = 41                ; the name: y 328, under the picture (16..315)
+BRF_PFLINE  = 46                ; PUSH FIRE
+
+brief_frame:
+        lda     SCR_PH
+        bne     @p1
+        lda     BRFNEW                  ; 0: which picture - the select's pick,
+        beq     :+                      ;   or the sector the tunnel set
+        lda     LSEL
+        bra     @pic
+:       lda     CURLEV
+        sec
+        sbc     #LV_FIRST
+        bcs     @pic
+        ldx     #FE_NEXTSECTOR          ; a test level: no picture, straight in
+        jmp     set_state_field         ;   (a tail JMP - overlay.s)
+@pic:   sta     SC_PTRL
+        lda     #VR_BLIND_ON
+        jsr     API_GPU_VREG
+        jsr     API_GPU_CLEARBG
+        bra     @next
+@p1:    cmp     #1
+        bne     @p2
+        jsr     @tick                   ; 1: the clear has landed
+        bcc     @ret
+        ldx     SC_PTRL                 ; the picture's table, out of its bank
+        lda     BRF_TLO,x
+        sta     T0
+        lda     BRF_THI,x
+        sta     T1
+        lda     CART_BANK_MIR           ; (the whole byte back afterwards, CART_EN
+        pha                             ;   and all - window.s)
+        lda     #$80 | BRF_TBANK
+        jsr     API_CART_BANK
+        ldy     #BRF_TLEN - 1
+:       lda     (T0),y
+        sta     BRF_TAB,y
+        dey
+        bpl     :-
+        pla
+        jsr     API_CART_BANK
+        ldx     #ART_BRF
+        jsr     art_arm
+        bra     @next                   ; (SCR_T clear: art_step's replay flag)
+@p2:    cmp     #2
+        bne     @p3
+        jsr     art_step                ; 2: the bands
+        bcs     @ret
+        bra     @next
+@p3:    cmp     #3
+        bne     @p4
+        lda     #LS_COL                 ; 3: "1-1  PERIMETER", as the select has it
+        sta     OS_ARG+0
+        lda     #BRF_LINE
+        sta     OS_ARG+1
+        stz     OS_ARG+2
+        ldx     SC_PTRL
+        lda     ls_lo+1,x
+        sta     OS_ARG+3
+        lda     ls_hi+1,x
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT_BG
+        bra     @next
+@p4:    cmp     #4
+        bne     @run
+        jsr     @tick                   ; 4: all of it has landed - shown
+        bcc     @ret
+        lda     #VR_BLIND_OFF
+        jsr     API_GPU_VREG
+@next:  inc     SCR_PH
+        stz     SCR_T
+@ret:   rts
+
+@tick:  inc     SCR_T                   ; C SET once SETTLE frames have passed
+        lda     SCR_T
+        cmp     #SETTLE
+        rts
+
+@run:   lda     FRAME                   ; 5: PUSH FIRE, 32 frames lit, 32 dark
+        and     #$20
+        bne     @fire
+        lda     #PF_COL
+        sta     OS_ARG+0
+        lda     #BRF_PFLINE
+        sta     OS_ARG+1
+        stz     OS_ARG+2
+        lda     #<pf_text
+        sta     OS_ARG+3
+        lda     #>pf_text
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT
+@fire:  ldx     JOYPORT
+        lda     JOY1_PRESS,x
+        and     #JOY_FIRE
+        beq     @ret
+        lda     JOY1_PRESS,x            ; consume the edge, or the press that
+        and     #<~JOY_FIRE             ;   ends the screen also fires the gun
+        sta     JOY1_PRESS,x
+        lda     BRFNEW
+        beq     :+
+        stz     BRFNEW
+        jmp     scr_newgame             ; a new game (title_frame's way in)
+:       ldx     #FE_NEXTSECTOR          ; the next sector - a tail JMP, never a
+        jmp     set_state_field         ;   jsr (overlay.s)
+.endif
 
 ; -----------------------------------------------------------------------------
 ; push_fire - after PF_DELAY frames of title, PUSH FIRE: PF_ON lit, PF_OFF dark.

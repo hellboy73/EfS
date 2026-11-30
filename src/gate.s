@@ -886,11 +886,11 @@ sector_frame:
         lda     JOY1_PRESS,x            ; consume the edge, or the press that
         and     #<~JOY_FIRE             ;   ends the screen also fires the gun
         sta     JOY1_PRESS,x            ;   on the next sector's first frame
-        ldx     CURLEV                  ; the next sector - round to the first
-        inx                             ;   after the last, while there is only
-        cpx     #NLEVELS                ;   one
+        ldx     CURLEV                  ; the next sector - and after 5-3 round
+        inx                             ;   to 1-1, the campaign's first
+        cpx     #NLEVELS                ;   (levels.s LV_FIRST)
         bcc     :+
-        ldx     #$00
+        ldx     #LV_FIRST
 :       stx     CURLEV
         ldx     #FE_NEXTSECTOR          ; NOT jsr level_begin here: this frame
         jmp     set_state_field         ;   is still UICODE, about to be

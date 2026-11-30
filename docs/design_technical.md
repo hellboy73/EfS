@@ -2849,3 +2849,80 @@ These are settled and should not be re-opened without a reason:
     * **The test level:** 5, SIEGE TEST (`make run-sgtest`, `SGTEST=1`): the
       besieged base, three UFOs round it, a pulsar, the ship 80 pages south,
       the gate on every enemy.
+
+58. **The sector select, and the fifteen sectors as levels.** Built 2026-11-30
+    (the user): for designing and testing the levels, the title's FIRE opens
+    a SECTOR SELECT (`screens.s` `lsel_frame`, `SC_LSEL`) listing all fifteen
+    sectors; in the end it is to become a CHAPTER select.
+    * **The levels:** `levels.s` levels `LV_FIRST` (6) .. 20 are 1-1 .. 5-3 in
+      order - the test levels 0..5 stay where they were, so `make run-fftest`
+      &c. and the benches are untouched. Each is a FIRST DRAFT built from
+      `campaign.md` / `levels_missions.md` with the missions the gate already
+      has (`MS_ROCKS` / `MS_FOES` / `MS_BOTH`); the two-track mission script
+      (F10) is not built, so its extra steps are not there yet
+      (`level_design.md` lists each draft). Flying out of 5-3 goes round to 1-1.
+      **Bank 8 was nearly full** (3,756 B free since 60): the tables and records took 1,758 B, 168 B
+      were left (LEVELS 2,383 B); with the loader's tag code, 142 B.
+    * **Numbering:** in the game "1-1" .. "5-3" (the select and the HUD,
+      `LEVEL 1-1`); in the level editor the names are "11 PERIMETER" ..
+      "53 THE RINGS" (the user, 2026-11-30). The HUD's left field is cells
+      0..9 (`C_RIGHT` 10), so the label is cut to `LEVEL` and the tag is cells
+      5..8 - written once a sector by the loader (`gameover.s` `lb_state`,
+      bank 8) into `HUD_L2`, never by `hud_build_row2`, because bank 1 had
+      4 B left. A test level still shows `LEVEL: n`.
+    * **The screen:** background text (`VTEXT_BG`), the heading and fifteen
+      lines written one a frame under the blinder, so the frames after cost
+      the GPU two sprites: the enemy arrows (`arrows.s`), RIGHT on the left of
+      the pick and LEFT on its right. UP/DOWN step a sector, LEFT/RIGHT a
+      chapter, round at the ends; a held stick repeats after 20 frames, then
+      every 6. FIRE starts a game in the pick (`lg_head`); the title song plays
+      on until then.
+    * **State:** `LSEL` (the pick, 0..14) and `LSREP` in KEEP after the
+      screens' state, so the next game offers the sector last chosen. `LSEL`
+      is zeroed in `ld_power_on`, before the first `game_start` reads it -
+      zeroing it in `scr_boot` (after `power_on`) loaded a garbage level and
+      hung the machine on CPU NOT READY.
+    * **Switch:** `LSEL_ON` (main.s) is 1 in the plain build only; `DEMO=1` and
+      the test images (`FFTEST` &c.) go straight in with `START_LEVEL`.
+      **Bytes:** UICODE +548 (bank 6, 164 left); LDCODE +60 (bank 8, 142 left).
+    * **Checked** in headless madsim: every sector started from the select,
+      flown 13 s with thrust and fire - none hung, the HUD shows its number.
+
+59. **The sector pictures.** Built 2026-11-30 (the user's art,
+    `assets/png/bitmaps/1-1.png` .. `5-3.png`, 300 x 300, 1-bit dithered):
+    before every campaign sector a screen shows its picture at portrait
+    (0,16), "1-1  PERIMETER" under it and PUSH FIRE (`screens.s`
+    `brief_frame`, `SC_BRIEF`). Reached from the sector select's FIRE (a new
+    game, `BRFNEW`) and from the tunnel's end (the next sector, `CURLEV`); a
+    test level has none and goes straight in. Only with `LSEL_ON`.
+    * **The art:** `tools/briefgen.py` -> `src/brief_art.s` (tracked; `make`
+      regenerates it from the PNGs): artgen.py's raster and bggen.py's RLE, 20
+      bands of 15 rows a picture. Dithering packs badly - 1.26x to 3.2x,
+      **111 KB** for the fifteen - so they take **banks 13-27** (segments
+      `BRF0..`); cart.cfg declares 16 (13-28) so a redrawn picture that packs
+      worse still fits, and briefgen stops the build past that. Every
+      picture's band table (bank, address, Y - 100 B) is ROM at the front of
+      bank 13; `brief_frame` copies one into `BRF_TAB` (UICODE, right after
+      `ART_TAB`) and arms it through the title's own `art_arm` / `art_step`, so
+      there is no second art runtime. Streamed under the blinder in ~10 frames.
+    * **The map moved:** UICODE left bank 6 for its own **bank 12** (bank 6
+      had 164 B; UICODE is now 2,692 B), so bank 6 has 2,478 B free;
+      `MUSIC_BANK` 12 -> **29** (-> 30 with TUNART below). The image is **31 banks (248 KB)** - the part
+      may be 512 KB (the user). The fifteen BRF banks are filled whatever the
+      build, so no bank number depends on `DEMO` or `MUSIC_ON`.
+    * **Not yet:** `efs_win.png` (the ending) is not in the cartridge; the
+      text under each picture; the tunnel -> picture path is built the way
+      the demo's tunnel -> SECTOR COMPLETED is, but was not flown in madsim
+      (a gate has to be reached) - the select -> picture -> game path and all
+      fifteen pictures were (headless screenshots).
+
+60. **TUNART has its own bank, 29.** 2026-11-30 (the user): the tunnel's
+    cockpit picture (3,617 B, `tunnel_art.s`) was in bank 8 only because it
+    fitted there; the levels need that bank, since `LEVELS` and `LDCODE` must
+    share it (the loader reads the tables in place). Moved with one argument
+    (`Makefile` `--banks 29:TUNART`) and a `ROM29` area - the tunnel reads its
+    bands by the bank number in the generated `TUN_ART_TAB`, nothing else knew
+    the bank. **Bank 8 has 3,756 B free** (was 139). `MUSIC_BANK` -> **30**; the
+    image is **32 banks, 256 KB**. Checked: `tunnel.bin` in headless madsim
+    draws the whole cockpit, and `cart.bin` carries the song from bank 30 and
+    the cockpit's first band at bank 29, byte for byte.

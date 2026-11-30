@@ -31,7 +31,8 @@ MODULES = src/math.s src/input.s src/camera.s src/ship.s src/thrust.s \
           src/slots.s src/ffield.s src/ghosts.s src/fuse.s
 DATA    = src/shapes.s src/enemies.s src/levels.s src/radar_bg.s \
           src/flames.s src/arrows.s src/screens_art.s src/scroller_text.s \
-          src/pickups_art.s src/capsule_art.s src/repair_art.s
+          src/pickups_art.s src/capsule_art.s src/repair_art.s \
+          src/brief_art.s
 
 # The song. vgmstrip.py removes the VGM header and the GD3 tag - vgm_play does
 # no header parsing, it executes commands from the address it is given - and
@@ -131,7 +132,15 @@ TITLE_PNG = assets/png/bitmaps/efs_title_scr.png
 src/screens_art.s: $(LOGO_PNG) $(TITLE_PNG) tools/artgen.py tools/bggen.py
 	python tools/artgen.py $@ LOGO=$(LOGO_PNG)@22,158/128 TITLE=$(TITLE_PNG)@0,0/15
 
-# The tunnel's HUD: the same tool, a second set - its bands in bank 8 (TUNART, behind LEVELS),
+# The SECTOR PICTURES - one before each sector, 1-1 .. 5-3 in order (screens.s
+# brief_frame). tools/briefgen.py: artgen's raster and RLE, packed into banks 13..28
+# (cart.cfg, BRF0..BRF15), every picture at portrait (0,16). Tracked, like
+# screens_art.s. Redraw a PNG and run make.
+BRIEF_PNG = $(foreach c,1 2 3 4 5,$(foreach s,1 2 3,assets/png/bitmaps/$(c)-$(s).png))
+src/brief_art.s: $(BRIEF_PNG) tools/briefgen.py tools/artgen.py tools/bggen.py
+	python tools/briefgen.py $@ 13 16 BRF 0,16 $(BRIEF_PNG)
+
+# The tunnel's HUD: the same tool, a second set - its bands in bank 29 (TUNART, its own),
 # its tables in TUNCODE, TUN_ART_* names. The 300 x 300 cockpit is centred: portrait
 # (0,50), the screen being 300 x 400. Tracked, like screens_art.s.
 # The picture is the WHOLE screen (the 300x400 blank layer), so its bands rewrite the
@@ -145,7 +154,7 @@ TUNHUD_PNG  = assets/png/tunnel_hud.png
 TUNSHIP_PNG = assets/png/ship_rest_h44_1x.png
 TUNSHIP_AT  = 223,351
 src/tunnel_art.s: $(TUNHUD_PNG) $(TUNSHIP_PNG) tools/artgen.py tools/bggen.py Makefile
-	python tools/artgen.py $@ --banks 8:TUNART --code-seg TUNCODE --prefix TUN_ \
+	python tools/artgen.py $@ --banks 29:TUNART --code-seg TUNCODE --prefix TUN_ \
 	    HUD=300x400@0,0+$(TUNHUD_PNG)@0,50+$(TUNSHIP_PNG)@$(TUNSHIP_AT)/15
 
 # The repair effect round that ship (tunnel_hud.s tun_repair): the user's frames, each

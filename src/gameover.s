@@ -363,8 +363,14 @@ ld_game_start:
 lg_head:
         jsr     rumble_reset            ; no pulse carries over into a new game
         jsr     hud_init                ; the score, the lives, level 1 on the
-        lda     #START_LEVEL            ;   board, the message bar - none of it
-        sta     CURLEV                  ;   is zeroed for us
+.if LSEL_ON                             ;   board, the message bar - none of it
+        lda     LSEL                    ;   is zeroed for us. The sector the
+        clc                             ;   title's select left in KEEP
+        adc     #LV_FIRST               ;   (screens.s)...
+.else
+        lda     #START_LEVEL            ;   ...or the build's one level
+.endif
+        sta     CURLEV
         stz     SATN                    ; ...and an empty hold: a NEW GAME's,
         stz     SATARM                  ;   where a sector keeps what it had
         stz     LSRHAVE                 ; ...and no laser, until one is found
@@ -439,6 +445,31 @@ LD_NSTEPS   = (* - ld_steps) / 2
 LD_NALL     = (* - ld_all) / 2
 
 lb_state:
+        lda     CURLEV                  ; THE LEVEL'S TAG, HUD row 2 cells 5..8,
+        sec                             ;   written here once a sector and never
+        sbc     #LV_FIRST               ;   by hud_build_row2: "LEVEL 1-1" ..
+        bcc     @test                   ;   "LEVEL 5-3" (levels.s LV_FIRST)...
+        ldx     #'0'
+:       inx                             ; (X = the chapter, A = the sector - 3)
+        sbc     #3
+        bcs     :-
+        adc     #3 + '1'                ; (C clear)
+        sta     HUD_L2+C_LABEL+8
+        stx     HUD_L2+C_LABEL+6
+        lda     #'-'
+        sta     HUD_L2+C_LABEL+7
+        lda     #' '
+        sta     HUD_L2+C_LABEL+5
+        bra     @tagd
+@test:  adc     #LV_FIRST + '1' - 2 * DEMO  ; ...a test level "LEVEL: n", 1-based (C
+        sta     HUD_L2+C_LABEL+7        ;   clear) - the demo flies level 1 of
+        lda     #':'                    ;   levels.s and calls it LEVEL: 0
+        sta     HUD_L2+C_LABEL+5
+        lda     #' '
+        sta     HUD_L2+C_LABEL+6
+        sta     HUD_L2+C_LABEL+8
+@tagd:
+        .assert C_LABEL_NUM = C_LABEL + 7 && C_RIGHT = C_LABEL + 10, error, "gameover.s: lb_state's tag is cells 5..8 of the left field"
 .if DEMO
         lda     #<IDLE_FRAMES           ; the demo's idle clock (over_idle) starts
         sta     PF_WAITL                ;   full: nothing counts it down until

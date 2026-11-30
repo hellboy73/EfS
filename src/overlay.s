@@ -56,7 +56,7 @@ ENG0_BANK   = 0                 ; the flight engine's four banks - bootstrap.s's
 ENG1_BANK   = 1                 ;   CODE4_BANK, which nothing links to this file but a number
 ENG3_BANK   = 3
 ENG4_BANK   = 4
-UICODE_BANK = 6                 ;   links the two together but a bank number
+UICODE_BANK = 12                ;   links the two together but a bank number
 
 OVL_FIELD  = 0                  ; matches boot: bootstrap.s's boot_segs copies
                                  ;   CODE5+CODE6 unconditionally, so DEMO_RAM

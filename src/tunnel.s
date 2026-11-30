@@ -9,7 +9,7 @@
 ; sector_frame is.
 ;
 ; MEMORY RULES (open_questions.md H1, the tunnel memory audit): this code may
-; write only its own segments, KEEP from $DF8D, the stack, and the zero page it
+; write only its own segments, KEEP from SCR_END (screens.s), the stack, and the zero page it
 ; saves and restores. In $6000-$97FF, the state a sector carries (SCORE, LIVES,
 ; CURLEV, SATN, LSRHAVE, EMPHAVE...), it writes ONLY what it gives back on purpose
 ; (tunnel_hud.s): SHIPHP (the hull grows), LIVES (a pod caught), SCORE, SATN (once,
@@ -3544,10 +3544,18 @@ tunnel_frame:
         inx
         cpx     #NLEVELS
         bcc     :+
-        ldx     #$00
+        ldx     #LV_FIRST               ; after 5-3, 1-1 (levels.s)
 :       stx     CURLEV
+.if LSEL_ON
+        lda     #SC_BRIEF               ; the next sector's PICTURE first
+        sta     SCR_STATE               ;   (screens.s brief_frame - frame_body
+        stz     SCR_PH                  ;   loads SCREEN next frame); its FIRE
+        stz     SCR_T                   ;   flies the sector
+        rts
+.else
         ldx     #FE_NEXTSECTOR          ; a tail JMP, never a jsr: this code is
         jmp     set_state_field         ;   about to be overwritten (overlay.s)
+.endif
 @ret:   rts
 
 @next:  inc     SCR_PH

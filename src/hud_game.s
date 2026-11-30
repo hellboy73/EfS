@@ -552,7 +552,7 @@ hud_row2:
 hud_build_row1:
         jsr     hud_blank_l1
         jsr     msg_open
-        ldx     #0                      ; "SHIPS: "
+        ldx     #0                      ; "SHIPS 5" - the digit written over
         ldy     #C_LABEL
 @lab:   lda     STR_LIVES,x
         sta     HUD_L1,y
@@ -563,8 +563,8 @@ hud_build_row1:
         jsr     msg_close
         lda     LIVES
         clc
-        adc     #'0'
-        sta     HUD_L1+C_LABEL_NUM
+        adc     #'0'                    ;   the label's last cell
+        sta     HUD_L1+C_LABEL_NUM-1
         lda     #'|'                    ; the box
         sta     HUD_L1+C_HPBAR
         sta     HUD_L1+C_HPEND
@@ -653,18 +653,14 @@ hud_build_row2:
         sta     HUD_L2,y
         iny
         inx
-        cpx     #7
-        bne     @lab
-        lda     CURLEV                  ; 0-based in the game, 1-based on screen
-        clc
-        adc     #'1' - 2 * DEMO         ; (the demo flies level 1 of levels.s and calls it LEVEL: 0)
-        sta     HUD_L2+C_LABEL_NUM
-        lda     #' '                    ; the gap, written rather than assumed
-        ldy     #C_LABEL_NUM+1
-:       sta     HUD_L2,y
-        iny
-        cpy     #C_RIGHT
-        bne     :-
+        cpx     #5                      ; ("LEVEL" only: cells 5..8 are the
+        bne     @lab                    ;   level's tag, NOT written here -
+        lda     #' '                    ;   lb_state (gameover.s, the loader)
+        ldy     #C_LABEL_NUM+2          ;   puts " 1-1" .. " 5-3", or ": n "
+:       sta     HUD_L2,y                ;   for a test level, there once a
+        iny                             ;   sector, and nothing else writes
+        cpy     #C_RIGHT                ;   them) - then the gap, written rather
+        bne     :-                      ;   than assumed
         ldx     #0                      ; "SCORE: ", starting under the bar's pipe
         ldy     #C_SCORE
 @lab2:  lda     STR_SCORE,x
@@ -1128,7 +1124,9 @@ score_add:
 
 STR_LEVEL:  .byte   "LEVEL: "
 STR_SCORE:  .byte   "SCORE: "
-STR_LIVES:  .byte   "SHIPS: "
+STR_LIVES:  .byte   "SHIPS  "          ; (no colon, as LEVEL has none - the digit
+                                        ;   lands on the 7th cell, under the
+                                        ;   chapter digit of "LEVEL 2-2")
 
 IM_HULL_S:  .byte   "HULL BREACH", 0
 IM_CRIT_S:  .byte   "WARNING! HULL CRITICAL", 0

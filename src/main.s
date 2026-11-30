@@ -156,6 +156,12 @@ START_LEVEL = 5                 ; SIEGE TEST (levels.s)
 .else
 START_LEVEL = DEMO              ; (0 = MINING ZONE, 1 = SECTOR ZERO - the demo's)
 .endif
+LSEL_ON = (!DEMO) && (!(FFTEST || GHTEST || WRTEST || SGTEST))
+                                ; 1: the title's FIRE opens the SECTOR SELECT
+                                ;   (screens.s) and a new game starts in the
+                                ;   sector picked there - START_LEVEL is then
+                                ;   unread. The demo and the test images keep
+                                ;   their one level and go straight in
                                 ; was 0                 ; which of levels.s's levels cart_init loads.
                                 ;   One level exists; the campaign is five
                                 ;   (design_technical 9), and picking between
@@ -1217,6 +1223,12 @@ ld_power_on:
         stz     OVC                     ; the background opens CLEAR, so that is
                                         ;   what the banner believes is showing
                                         ;   (GO_BLANK) - see gameover.s
+.if LSEL_ON
+        stz     BRFNEW                  ; (no sector picture is up)
+        stz     LSEL                    ; the sector select offers 1-1 - before
+                                        ;   the first game_start below reads it
+                                        ;   (KEEP holds the OS demo's bytes)
+.endif
 
         lda     #$A5                    ; any nonzero seed; see prng
         sta     PRNGL

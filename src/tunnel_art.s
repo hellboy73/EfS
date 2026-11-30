@@ -6,7 +6,7 @@
 ;   15000 B raw -> 3617 B RLE (4.15x), from row 0
 TUN_ART_HUD = 0
 
-        .segment "TUNART"                ; bank 8, read in the window
+        .segment "TUNART"                ; bank 29, read in the window
 ; 3617 of 8192 B
 HUD_B0:
         .byte   $8C,$00,$EE,$02,$84,$00,$01,$3F,$A2,$FF,$01,$FC,$8A,$00,$01,$38
@@ -265,63 +265,63 @@ HUD_B19:
 TUN_ART_GEO:                            ; XB, WB, GAP, H, first, end
         .byte   0, 50, 0, 15, 0, 100
 TUN_ART_TAB:                            ; bank, blob, Y
-        .byte   8
+        .byte   29
         .addr   HUD_B0
         .word   0
-        .byte   8
+        .byte   29
         .addr   HUD_B1
         .word   15
-        .byte   8
+        .byte   29
         .addr   HUD_B2
         .word   30
-        .byte   8
+        .byte   29
         .addr   HUD_B3
         .word   45
-        .byte   8
+        .byte   29
         .addr   HUD_B4
         .word   60
-        .byte   8
+        .byte   29
         .addr   HUD_B5
         .word   75
-        .byte   8
+        .byte   29
         .addr   HUD_B6
         .word   90
-        .byte   8
+        .byte   29
         .addr   HUD_B7
         .word   105
-        .byte   8
+        .byte   29
         .addr   HUD_B8
         .word   120
-        .byte   8
+        .byte   29
         .addr   HUD_B9
         .word   135
-        .byte   8
+        .byte   29
         .addr   HUD_B10
         .word   150
-        .byte   8
+        .byte   29
         .addr   HUD_B11
         .word   165
-        .byte   8
+        .byte   29
         .addr   HUD_B12
         .word   180
-        .byte   8
+        .byte   29
         .addr   HUD_B13
         .word   195
-        .byte   8
+        .byte   29
         .addr   HUD_B14
         .word   210
-        .byte   8
+        .byte   29
         .addr   HUD_B15
         .word   225
-        .byte   8
+        .byte   29
         .addr   HUD_B16
         .word   240
-        .byte   8
+        .byte   29
         .addr   HUD_B17
         .word   255
-        .byte   8
+        .byte   29
         .addr   HUD_B18
         .word   270
-        .byte   8
+        .byte   29
         .addr   HUD_B19
         .word   285
