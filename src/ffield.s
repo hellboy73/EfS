@@ -72,7 +72,7 @@
 ; no hurt - and nothing that strikes it flashes or zaps the field.
 ;
 ;   FFWALL   slot A (upper RAM, $B960): the side function and the movers
-;   FFFRAME  slot B (DEMO_RAM, $DA60): after slots.s's vector table, the frame
+;   FFFRAME  slot B (DEMO_RAM, $DA48): after slots.s's vector table, the frame
 ; State: under the window, behind freight.s's (written by ff_load, the loader).
 ; =============================================================================
 
@@ -120,6 +120,13 @@ TW_PM       = 12                ; ff_f: a mover within this many pages of the
         .assert TW_PM < FF_RIN, error, "ffield.s: the tower's box reaches the edge's band"
 TW_SPIN     = 4                 ; frames a brad: a turn in 17 s
 TW_DOWN     = 180               ; frames the EMP takes it down with rocks inside: 3 s
+TW_OFF      = $FE               ; TWST: off for good (no rock inside at the EMP) -
+                                ;   and only now can it be hurt (the user)
+TW_HP       = SPD_HP            ; ...its hit points then: a spider's, in TWSP
+TW_HSC      = 4 * SCORE_FOE_HIT ; the pay: four times a spider's (the user) - a
+TW_LSC      = 4 * LSR_FOE_SCORE ;   bullet's hit, a beam's frame, and the kill,
+TW_KSC      = 2 * SCORE_FOE_KILL ;  paid twice
+        .assert TW_DOWN < TW_OFF && TW_HP < 256 && TW_HSC < 256 && TW_KSC < 256, error, "ffield.s: the tower's numbers outgrew a byte"
 TW_SPK0     = 15                ; frames between sparks, dead: TW_SPK0 + 0..31,
 TW_SPKJ     = 31                ;   about half a second, irregular
 TW_MASK     = (1 << (EN_ALIEN_TOWER_PN - 1)) - 1 ; dead: every part but the last
@@ -179,7 +186,8 @@ FFSY        = FFB + 46
 FFJ         = FFB + 47          ; ff_frame: pieces left (ff_xfer: in or out)
 FFKK        = FFB + 48          ; ...the piece's vertex (ff_xfer, ff_shot: scratch)
 FFAM        = FFB + 49          ; ff_f's circle: $FF the edge, 0 the tower
-TWST        = FFB + 50          ; the tower: 0 up, 1..TW_DOWN down, $FF dead
+TWST        = FFB + 50          ; the tower: 0 up, 1..TW_DOWN down, TW_OFF off for
+                                ;   good (TWSP its hit points), $FF dead
 TWAN        = FFB + 51          ; ...its spin, brad
 TWSP        = FFB + 52          ; ...frames to its next spark, dead
 FF_END      = FFB + 53
@@ -334,28 +342,6 @@ ff_arc:
 ; the arc at its middle. The flash is the middle three.
 FF_TPL:     .byte   15, 124,   4, 63,   0, 0,   4, <-63,   15, <-124
 
-; SE_ZAP - something hit the field: two bursts of buzz, the periodic noise (0,
-; 1) against white crackle (4) a frame at a time, the second weaker. On the
-; noise voice at PRI_KLANG (sfx.s). Here, in slot B, because nothing but the
-; field fires it; the IRQ reads it from DEMO_RAM, as emp.s's programs.
-se_zap:
-        .byte   $01                     ; noise
-        .byte   1, 0, 13
-        .byte   1, 4, 12
-        .byte   1, 0, 13
-        .byte   1, 4, 11
-        .byte   1, 1, 12
-        .byte   1, 4, 10
-        .byte   3, 0, 0                 ; ...bzz - bzz
-        .byte   1, 0, 11
-        .byte   1, 4, 10
-        .byte   1, 0, 10
-        .byte   1, 4, 8
-        .byte   1, 1, 7
-        .byte   2, 0, 5
-        .byte   3, 4, 2
-        .byte   $FF                     ; 18 frames = LEN_ZAP
-
 ; ff_dship - FFP = the ship's position, and on into ff_dp.
 ff_dship:
         lda     SHXL
@@ -421,6 +407,37 @@ ff_view:
         jsr     view_xform
         jsr     zoom_fb
         clc
+@r:     rts
+
+; tw_laser - WS_LASER: lsr_foes, the beam lit. The tower, off for good, is hit as
+; an enemy is: its circle on the screen against the beam (laser.s lsr_hit).
+tw_laser:
+        lda     TWST                    ; (0 in a sector without a field: ff_load)
+        cmp     #TW_OFF
+        bne     @r
+        jsr     ff_dship
+        jsr     ff_p0
+        jsr     ff_view
+        bcs     @r
+        ldx     #$03
+:       lda     FXL,x
+        sta     LSRTXL,x
+        dex
+        bpl     :-
+        lda     #EN_ALIEN_TOWER_R       ; its radius on the screen, as lsr_foes
+        sta     MQA                     ;   takes FOE_R's
+        lda     ZOOMH
+        sta     MQB
+        jsr     qmul
+        asl     a
+        clc
+        adc     #LSR_HW
+        sta     LSRR
+        jsr     lsr_hit
+        bcc     @r
+        lda     #LSR_DMG
+        ldy     #TW_LSC
+        jmp     tw_hit                  ; tail
 @r:     rts
 
 ; -----------------------------------------------------------------------------
@@ -1187,7 +1204,13 @@ ff_shot_p:
         jsr     expl_spawn              ; the puff on its tip; spent, paying nothing
         ldx     FFI
         stz     SHTLIVE,x
-        sec
+        lda     FFAM                    ; ...unless it was the tower, off for good
+        bne     :+
+        lda     #SHOT_DMG
+        ldy     #TW_HSC
+        jsr     tw_hit
+        ldx     FFI
+:       sec
 @r:     rts
 
 ff_shot_f:
@@ -1256,6 +1279,8 @@ tw_frame:
         beq     @draw                   ; up
         inx
         beq     @dead
+        inx
+        beq     @draw                   ; off for good: still
         dec     TWST                    ; down: up again when it runs out,
         bne     @draw                   ;   and says so
         lda     #SE_TWUP
@@ -1337,8 +1362,8 @@ tw_frame:
 ; ...and its radar mark: the freighter's 2x2, blinking with the enemies while it
 ; stands, steady once it is dead - no threat, still in the way.
         lda     TWST
-        inc     a                       ; dead ($FF): steady
-        beq     :+
+        cmp     #TW_OFF                 ; off or dead: steady
+        bcs     :+
         lda     RBLINK
         cmp     #RAD_BLINK_ON
         bcs     @nr
@@ -1368,18 +1393,15 @@ ff_emp:
         lda     #TW_DOWN
         sta     TWST
         ldx     #NOBJ - 1
-@lp:    lda     OBJSHP,x                ; every rock but the 16s (class 4,
-        cmp     #4                      ;   the user) - and SHP_DEAD is past it
+@lp:    lda     OBJSHP,x                ; the 192s, 128s and 64s only (classes
+        cmp     #3                      ;   0-2, the user) - SHP_DEAD is past it
         bcs     @nx
-        sec
-        lda     OBJXH,x
-        sbc     FFCXH
-        sta     FFDXH
-        sec
-        lda     OBJYH,x
-        sbc     FFCYH
-        sta     FFDYH
         phx
+        lda     OBJXH,x                 ; D's high bytes (the low ones are stale:
+        sta     FFPXH                   ;   a page's error at most, as the high
+        lda     OBJYH,x                 ;   bytes' own)
+        sta     FFPYH
+        jsr     ff_dp
         ldx     #FF_BT_I
         jsr     ff_band
         plx
@@ -1387,13 +1409,48 @@ ff_emp:
 @nx:    dex
         cpx     #$FF
         bne     @lp
-        lda     #$FF                    ; none: down for good - the fall, and a
-        sta     TWST                    ;   blast where it ends, with the first
-        lda     #LEN_TWSWEEP + 1        ;   spark
+        lda     #TW_OFF                 ; none: off for good - and from now on
+        sta     TWST                    ;   it can be shot to pieces
+        lda     #TW_HP
         sta     TWSP
-        lda     #SE_TWDIE_N
-        jsr     sfx_fire
 @zap:   lda     #SE_TWDOWN
+        jmp     sfx_fire                ; tail
+@r:     rts
+
+        .segment "FFFRAME"
+; -----------------------------------------------------------------------------
+; tw_hit - A = hit points, Y = this hit's pay: the tower takes them if it is off
+; for good, as an enemy does - the tap, or on the last of them the kill: four
+; times a spider's pay, the flash, the shake and the blast, then the dotted
+; shape without its last part, sparking (TWSP the spark clock from here on).
+; -----------------------------------------------------------------------------
+tw_hit:
+        ldx     TWST
+        cpx     #TW_OFF
+        bne     @r
+        eor     #$FF                    ; TWSP - A, as TWSP + ~A + 1
+        sec
+        adc     TWSP
+        beq     @kill
+        bcc     @kill
+        sta     TWSP
+        tya
+        jsr     score_add
+        lda     #SE_ROCK_HIT
+        jmp     sfx_fire                ; tail
+@kill:  inc     TWST                    ; TW_OFF + 1 = $FF: dead
+        lda     #$01
+        sta     TWSP                    ; the first spark next frame
+        tya
+        jsr     score_add
+        lda     #TW_KSC
+        jsr     score_add
+        lda     #TW_KSC
+        jsr     score_add
+        jsr     bgflash_arm
+        lda     #SHK_SHIFT_BREAK
+        jsr     shake_arm
+        lda     #SE_TWDIE_N
         jmp     sfx_fire                ; tail
 @r:     rts
 

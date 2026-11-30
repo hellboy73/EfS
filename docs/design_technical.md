@@ -1055,7 +1055,7 @@ These are settled and should not be re-opened without a reason:
     simulators, before any of it was relied on. (It was four until 2026-09-11,
     when the MAD-65 CPU OS handed `$C000-$DFFF` to the cartridge — see
     `DEMO_RAM` below.) **Since 2026-11-23 the tails of `UPPER` (`$B960-$BEFF`)
-    and of FIELD's `DEMO_RAM` (`$DA60-$DEFF`) are the wall slots (52)**: the
+    and of FIELD's `DEMO_RAM` (`$DA48-$DEFF`) are the wall slots (52)**: the
     base's code or the force field's, per sector - nothing else goes there.
 
     | area | size | free | what belongs there |
@@ -2538,34 +2538,47 @@ These are settled and should not be re-opened without a reason:
         teleported inside it is put out. Rocks bounce, enemies slide, the ship
         slides as on the base (no kick, no hurt), bullets end in a puff; nothing
         that strikes it flashes or zaps the field.
-      - **Only the EMP harms it** (`WS_EMP`, a seventh slot vector, from
+      - **Only the EMP switches it off** (`WS_EMP`, a seventh slot vector, from
         `do_emp` with this frame's reach; the base's entry is an `rts`). The
         ring's own round test (`emp.s emp_rt`, now shared with the enemies'
         loop) finds the tower; then the rocks inside the field are counted ONCE:
-        every live slot of classes 0-3 - NOT the 16s (the user, 2026-11-26),
-        nor the Saturnium motes - against `R^2` on the high bytes. One or more: the tower AND the
+        every live slot of classes 0-2, the 192s, 128s and 64s - NOT the 32s
+        or the 16s (the user, 2026-11-26 and 2026-11-29), nor the Saturnium motes - against `R^2` on the high bytes. One or more: the tower AND the
         field are down for `TW_DOWN` = 180 frames (3 s, the user) - the tower dotted, the
-        whole shape; nothing stops at the edge meanwhile. None: down for good -
-        dotted without its last part (`TW_MASK`), and a blaster's puff
+        whole shape; nothing stops at the edge meanwhile. None: OFF FOR GOOD
+        (`TW_OFF`, the user, 2026-11-28) - dotted, the whole shape, the field
+        gone for the sector - and only now can it be HURT.
+      - **Off for good, it is a target** with a spider's hit points (`TW_HP` =
+        `SPD_HP`, 150, kept in `TWSP`): a player's bullet takes `SHOT_DMG` (in
+        `ff_shot_p`, where the bullet already ends on it), the laser `LSR_DMG` a
+        frame (`WS_LASER`, a tenth vector, from `lsr_foes`: its circle on the
+        screen against the beam, `lsr_hit`). Each hit is the rock tap and pays
+        four times a spider's (`TW_HSC` 200 a bullet, `TW_LSC` 80 a beam frame);
+        the last one kills it: `TW_KSC` twice (400, four times
+        `SCORE_FOE_KILL`), the flash, the break shake and `SE_TWDIE_N`. DEAD
+        (`$FF`): dotted without its last part (`TW_MASK`), a blaster's puff
         (`expl_at`) every 15-46 frames from that part's middle (`TW_GAP`,
-        `TW_SR`), turning with it - the first with a blast. SOUNDS (the user):
-        `SE_TWDOWN` going down, a warbling tone falling to the bottom note A2 in
-        a second; `SE_TWUP` the same rising when it comes back; dying, the fall
-        and `SE_TWDIE_N`, a short noise blast where it ends. The programs are
-        in CODE8 (147 B resident: the slots and UPPER are full), the table rows
-        18 B in HIDATA.
+        `TW_SR`), turning with it. Still a wall in every state.
+      - **Sounds** (the user): `SE_TWDOWN` going down - up to the off state
+        too - a warbling tone falling to the bottom note A2 in a second;
+        `SE_TWUP` the same rising when it comes back; `SE_TWDIE_N` a noise
+        blast, louder and longer than a rock's, when it is shot to pieces. The
+        programs are in CODE8 with `SE_ZAP`'s (the field's slots are full), the
+        table rows in HIDATA.
       - **On the radar:** a 2x2 square (the freighter's), blinking with the
-        enemies (`RBLINK`) while it stands, steady once dead - no threat, still
+        enemies (`RBLINK`) while it stands, steady once off or dead - no threat, still
         an obstacle (the user). Drawn by `gate.s gr_mark`, now shared by the
         gate's triangle, the freighter's square and the tower's.
-      - **State:** `TWST` (0 up, 1..120 down, `$FF` dead), `TWAN`, `TWSP`, and
+      - **State:** `TWST` (0 up, 1..180 down, `$FE` off, `$FF` dead), `TWAN`,
+        `TWSP` (off: its hit points; dead: the spark clock), and
         `FFAM` - four bytes behind the field's, under the window.
       - **Measured** (`tools/ffield_bench.py`): no rock, enemy or ship left
         inside it (worst 7 units inside the radius); bullets decided right;
         the count 4.9 k cycles over 255 empty slots, once an EMP; the GPU, at
         25 px, 19.7 k cycles up (solid), 18.4 k down, 16.2 k dead; at 50 px
-        24.4 k / 21.0 k / 18.7 k; at 75 px, as built, 28.8 k / 23.6 k / 21.3 k. Code: +417 B in the field's
-        slots (FFWALL 1,416 of 1,440, FFFRAME 1,114 of 1,184); resident CODE6
+        24.4 k / 21.0 k / 18.7 k; at 75 px, as built, 28.8 k / 23.6 k / 21.3 k. Code, with the off state
+        (2026-11-28): FFWALL 1,425 of 1,440, FFFRAME 1,204 of 1,208 - slot B
+        grown by 24 B into FIELDRAM's fixed slack (52) and `SE_ZAP` moved out; resident CODE6
         -4 B (emp.s +9, the shared `gr_mark` -13); the base's slot B -46 B (the
         freighter's mark through `gr_mark`). Its star-occlusion disc (`TW_DISC` 38 half-res px, to its corners) is a rock's, through `add_disc`.
 
@@ -2577,7 +2590,9 @@ These are settled and should not be re-opened without a reason:
     * **The two slots.** **A** = `$B960-$BEFF` (1,440 B), the tail of upper
       RAM: the walls' code, `BSWALL` (base.s's `bs_*`, from bank 7) or
       `FFWALL`. Upper RAM is never overlaid, so A is copied only when the
-      tenant changes. **B** = `$DA60-$DEFF` (1,184 B), the tail of DEMO_RAM:
+      tenant changes. **B** = `$DA48-$DEFF` (1,208 B; `$DA60` until
+      2026-11-28, when the tower's off state took 24 B of FIELDRAM's fixed
+      slack), the tail of DEMO_RAM:
       the frame's code, `BSFRAME` (do_base and freight.s, from bank 2) or
       `FFFRAME`, and FIRST in it the **vector table**. DEMO_RAM is the
       overlay's (screens, tunnel), so B's row (`ovl_slotb_row`, RAM) is the

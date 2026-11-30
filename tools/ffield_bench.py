@@ -594,11 +594,13 @@ def emp_hit(rocks, k=20, ship=(CX + 0x1000, CY)):
 
 inside = at_c(1.0, FF_R - 900)
 outside = at_c(1.0, FF_R + 900)
-cases = [("no rock at all", [], 0xFF),
+OFF = C["TW_OFF"]
+cases = [("no rock at all", [], OFF),
          ("a 192 inside", [(200, 0, *inside)], C["TW_DOWN"]),
-         ("only 16s inside (slot 0) - they do not count", [(0, 4, *inside)], 0xFF),
-         ("a 32 inside (slot 0)", [(0, 3, *inside)], C["TW_DOWN"]),
-         ("rocks only outside", [(7, 0, *outside), (254, 3, *outside)], 0xFF)]
+         ("only 16s inside (slot 0) - they do not count", [(0, 4, *inside)], OFF),
+         ("only 32s inside (slot 0) - they do not count", [(0, 3, *inside)], OFF),
+         ("a 64 inside (slot 0)", [(0, 2, *inside)], C["TW_DOWN"]),
+         ("rocks only outside", [(7, 0, *outside), (254, 3, *outside)], OFF)]
 bad = []
 for name, rk, want in cases:
     got = emp_hit(rk)[0]
@@ -607,7 +609,7 @@ for name, rk, want in cases:
 st_out, _ = emp_hit([(3, 1, *inside)], k=8)                 # the ring not there yet
 st_far, _ = emp_hit([(3, 1, *inside)], ship=(CX + 0x5000, CY))
 _, ncyc = emp_hit([])
-check("the EMP: rocks inside -> down for TW_DOWN, none (the 16s do not count) -> dead for good;"
+check("the EMP: rocks inside -> down for TW_DOWN, none (32s and 16s do not count) -> off for good;"
       " out of its reach, nothing", not bad and st_out == 0 and st_far == 0,
       f"{bad or 'all four cases right'}; short ring TWST {st_out}, far ship TWST {st_far}")
 print(f"        ff_emp: {ncyc} cycles for the count over all 255 slots")
@@ -627,7 +629,7 @@ def tower_cmds(st):
 
 
 draws = {}
-for name, tws in (("up", 0), ("down", 50), ("dead", 0xFF)):
+for name, tws in (("up", 0), ("down", 50), ("off", C["TW_OFF"]), ("dead", 0xFF)):
     wr(C["TWST"], tws); wr(C["TWSP"], 200)
     for f in range(2):
         st = run_frame()
@@ -636,7 +638,35 @@ shape = {k: [(op, pl[6]) for op, pl in v] for k, v in draws.items()}
 check("the tower drawn: up solid (POLYGON16, both parts), down dotted (both), dead dotted"
       " without its last part",
       shape["up"] == [(0x4E, 0x86), (0x4E, 0x82)] and shape["down"] == [(0x4C, 0x86), (0x4C, 0x82)]
-      and shape["dead"] == [(0x4C, 0x86)], str(shape))
+      and shape["off"] == [(0x4C, 0x86), (0x4C, 0x82)] and shape["dead"] == [(0x4C, 0x86)],
+      str(shape))
+
+# off for good, it takes bullets: a spider's 15 of them, then it is dead
+def tower_bullet():
+    th = random.uniform(0, 2 * math.pi)
+    x0, y0 = at_c(th, TW_R + 300)
+    x1, y1 = at_c(th, TW_R - 200)
+    vx, vy = s16(x1 - x0), s16(y1 - y0)
+    wr(C["SHTLIVE"], 1)
+    wr(C["SHTXL"], x1); wr(C["SHTXH"], x1 >> 8); wr(C["SHTYL"], y1); wr(C["SHTYH"], y1 >> 8)
+    wr(C["SHTVXH"], vx); wr(C["SHTVXT"], vx >> 8); wr(C["SHTVYH"], vy); wr(C["SHTVYT"], vy >> 8)
+    return wcall("ff_shot_p", x=0)[1]
+
+
+trail = []
+for tws in (0, 50):                             # up or down: bullets do nothing
+    wr(C["TWST"], tws); wr(C["TWSP"], 99)
+    tower_bullet()
+    trail.append((tws, rd(C["TWST"]), rd(C["TWSP"])))
+wr(C["TWST"], C["TW_OFF"]); wr(C["TWSP"], C["TW_HP"])
+n_hits = 0
+while rd(C["TWST"]) == C["TW_OFF"] and n_hits < 40:
+    tower_bullet()
+    n_hits += 1
+check("off for good, the tower takes a spider's 15 bullets and is then dead; up or down, none",
+      n_hits == C["TW_HP"] // C["SHOT_DMG"] and rd(C["TWST"]) == 0xFF
+      and all(a == b and sp == 99 for a, b, sp in trail),
+      f"{n_hits} bullets to kill it (TWST {rd(C['TWST']):#x}); up/down untouched: {trail}")
 
 # the spark is where the missing part is: its middle on the screen, from the down drawing
 sp_bad = []

@@ -136,8 +136,7 @@ ws_tab_ff:
         clc                             ; WS_GFOE
         rts
         .res    1
-        rts                             ; WS_LASER: nothing yet
-        .res    2
+        jmp     tw_laser                ; WS_LASER: the tower, off for good
         jmp     foe_think               ; WS_THINK: the ship, as ever
         .assert * - ws_tab_ff = WS_TAB_N, error, "slots.s: the field's vector table is not the base's length"
 

@@ -283,6 +283,7 @@ lsr_rocks:
 lsr_foes:
         lda     LSRON
         beq     @done
+        jsr     WS_LASER                ; the field's tower, off for good (slots.s)
         lda     NFOE
         beq     @done
         lda     #FOE_R                  ; one radius for all of them, full-res

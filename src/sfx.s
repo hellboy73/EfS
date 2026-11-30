@@ -71,12 +71,12 @@ SE_SCREECH   = 16       ; an enemy died, whatever killed it - a shriek. Its
 SE_EMP       = 17       ; the EMP went off (emp.s) - a falling discharge,
                         ;   program in emp.s likewise
 SE_ZAP       = 18       ; something hit the force field - an electric buzz,
-                        ;   program in ffield.s (slot B)
+                        ;   program in CODE8, below
 SE_TWDOWN    = 19       ; the field's tower went down (ffield.s) - a warbling
                         ;   tone falling to the bottom note in a second...
 SE_TWUP      = 20       ; ...and back up the same way when it comes back on
-SE_TWDIE_N   = 21       ; ...and, fired with SE_TWDOWN when it dies for good, a
-                        ;   short blast where the fall ends (the noise voice).
+SE_TWDIE_N   = 21       ; ...and a blast when, off for good, it is shot to
+                        ;   pieces (the noise voice).
                         ;   The three programs are in CODE8, below
 
 ; voice hint per effect: 0/1/2 = a forced tone voice, $FF = noise (auto, voice 7)
@@ -158,7 +158,7 @@ LEN_SCREECH= 16
 LEN_EMP    = EMP_FRAMES ; se_emp is authored to the ring's own length
 LEN_ZAP    = 18
 LEN_TWSWEEP= 60         ; se_twdown and se_twup, each
-LEN_TWDIE_N= 106        ; the fall's second of silence, then the blast
+LEN_TWDIE_N= 46         ; the blast, the moment the tower is shot to pieces
 
 ; -----------------------------------------------------------------------------
 ; sfx_fire — A = SE_* id. Play that effect on its assigned voice.
@@ -286,6 +286,27 @@ sfx_len:
 ; as the IRQ that plays them needs, and UPPER and the field's slots are full ----
         .pushseg
         .segment "CODE8"
+; SE_ZAP - something hit the field: two bursts of buzz, the periodic noise (0,
+; 1) against white crackle (4) a frame at a time, the second weaker. On the
+; noise voice at PRI_KLANG. In CODE8 with the tower's: the field's slots are full.
+se_zap:
+        .byte   $01                     ; noise
+        .byte   1, 0, 13
+        .byte   1, 4, 12
+        .byte   1, 0, 13
+        .byte   1, 4, 11
+        .byte   1, 1, 12
+        .byte   1, 4, 10
+        .byte   3, 0, 0                 ; ...bzz - bzz
+        .byte   1, 0, 11
+        .byte   1, 4, 10
+        .byte   1, 0, 10
+        .byte   1, 4, 8
+        .byte   1, 1, 7
+        .byte   2, 0, 5
+        .byte   3, 4, 2
+        .byte   $FF                     ; 18 frames = LEN_ZAP
+
 ; SE_TWDOWN - the tower goes down: a tone that warbles (every other step four
 ; semitones up) as it falls from C7 to the bottom note, A2, in one second.
 se_twdown:
@@ -305,11 +326,10 @@ se_twup:
         .byte   3, 77, 12,  3, 84, 12,  3, 83, 12,  3, 89, 12
         .byte   3, 88, 12,  3, 95, 12,  3, 93, 12,  3, 100, 12
         .byte   $FF                     ; 60 frames = LEN_TWSWEEP
-; SE_TWDIE_N - and dead for good: silent while the fall plays, then a blast where
-; it ends - louder and longer than a rock's: full volume held, then a long tail.
+; SE_TWDIE_N - the tower, off for good, is shot to pieces: a blast louder and
+; longer than a rock's - full volume held, then a long tail.
 se_twdie_n:
         .byte   $01                     ; noise
-        .byte   60, 6, 0
         .byte   4, 6, 15,  4, 6, 15,  4, 6, 14,  5, 6, 12
         .byte   6, 6, 10,  7, 6, 7,  8, 6, 4,  8, 6, 2
         .byte   $FF                     ; 106 frames = LEN_TWDIE_N
