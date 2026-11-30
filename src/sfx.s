@@ -78,6 +78,9 @@ SE_TWUP      = 20       ; ...and back up the same way when it comes back on
 SE_TWDIE_N   = 21       ; ...and a blast when, off for good, it is shot to
                         ;   pieces (the noise voice).
                         ;   The three programs are in CODE8, below
+SE_KLAXON    = 22       ; SOMETHING NEW IS FOUND (open_questions F11): one cycle
+                        ;   of a low two-tone klaxon - klx_start plays it
+                        ;   KLX_N times over, klx_tick re-firing it. CODE8
 
 ; voice hint per effect: 0/1/2 = a forced tone voice, $FF = noise (auto, voice 7)
 VOICE_GUN   = 0
@@ -134,6 +137,10 @@ PRI_ALARM  = 3          ; the UFO alarm holds VOICE_ROCK for its three beeps:
                         ;   a rock tap or a UFO shot must not cut a warning
                         ;   in half. (Priorities only compare within a voice,
                         ;   so sharing PRI_KLANG's number is no clash.)
+PRI_KLAXON = 5          ; the discovery klaxon holds VOICE_ROCK against a
+                        ;   rock tap, the alarm and an enemy's death shriek for
+                        ;   its whole 1.4 s - a scenario moment, rarer than
+                        ;   any of them - and yields only to a ship lost
 PRI_DEATH  = 6          ; ...and above everything, on every voice it uses, a
                         ; ship being lost. It is the rarest event in the game and
                         ; the only one that ends something, so for the ~1.5 s it
@@ -159,6 +166,7 @@ LEN_EMP    = EMP_FRAMES ; se_emp is authored to the ring's own length
 LEN_ZAP    = 18
 LEN_TWSWEEP= 60         ; se_twdown and se_twup, each
 LEN_TWDIE_N= 46         ; the blast, the moment the tower is shot to pieces
+LEN_KLAXON = 28         ; ONE cycle of the klaxon - klx_tick re-fires on it
 
 ; -----------------------------------------------------------------------------
 ; sfx_fire — A = SE_* id. Play that effect on its assigned voice.
@@ -236,20 +244,20 @@ sfx_lo: .byte   <se_shot, <se_rock_boom, <se_rock_hit, <se_klang
         .byte   <se_death, <se_death_low, <se_death_n, <se_ufo_shot
         .byte   <se_alarm, <se_laser, <se_wswitch, <se_satn
         .byte   <se_screech, <se_emp, <se_zap, <se_twdown
-        .byte   <se_twup, <se_twdie_n
+        .byte   <se_twup, <se_twdie_n, <se_klaxon
 sfx_hi: .byte   >se_shot, >se_rock_boom, >se_rock_hit, >se_klang
         .byte   >se_psst, >se_boost, >se_teleport, >se_klang_n
         .byte   >se_death, >se_death_low, >se_death_n, >se_ufo_shot
         .byte   >se_alarm, >se_laser, >se_wswitch, >se_satn
         .byte   >se_screech, >se_emp, >se_zap, >se_twdown
-        .byte   >se_twup, >se_twdie_n
+        .byte   >se_twup, >se_twdie_n, >se_klaxon
 sfx_voice:
         .byte   VOICE_GUN, VOICE_NOISE, VOICE_ROCK, VOICE_SHIP
         .byte   VOICE_NOISE, VOICE_NOISE, VOICE_SHIP, VOICE_NOISE
         .byte   VOICE_SHIP, VOICE_GUN, VOICE_NOISE, VOICE_ROCK
         .byte   VOICE_ROCK, VOICE_GUN, VOICE_GUN, VOICE_NOISE
         .byte   VOICE_ROCK, VOICE_SHIP, VOICE_NOISE, VOICE_SHIP
-        .byte   VOICE_SHIP, VOICE_NOISE
+        .byte   VOICE_SHIP, VOICE_NOISE, VOICE_ROCK
 
 ; ...the same voice again as a 0-3 CLAIM INDEX, because sfx_voice's $FF is a
 ; firmware hint ("noise, allocate it yourself") and not a table row. Derived by
@@ -260,7 +268,7 @@ sfx_vi: .byte   VOICE_GUN, 3, VOICE_ROCK, VOICE_SHIP
         .byte   VOICE_SHIP, VOICE_GUN, 3, VOICE_ROCK
         .byte   VOICE_ROCK, VOICE_GUN, VOICE_GUN, 3
         .byte   VOICE_ROCK, VOICE_SHIP, 3, VOICE_SHIP
-        .byte   VOICE_SHIP, 3
+        .byte   VOICE_SHIP, 3, VOICE_ROCK
         .assert VOICE_N = 4, error, "sfx.s: sfx_vi's noise rows say 3; VOICE_N moved"
 
 ; ...and the arbiter's own two, in the same order. Every effect has a real row
@@ -272,15 +280,15 @@ sfx_pri:
         .byte   PRI_DEATH, PRI_FEEDBACK, PRI_DEATH, PRI_FEEDBACK
         .byte   PRI_ALARM, PRI_FEEDBACK, PRI_FEEDBACK, PRI_BOOM
         .byte   PRI_BOOM, PRI_KLANG, PRI_KLANG, PRI_BOOM
-        .byte   PRI_BOOM, PRI_BOOM
+        .byte   PRI_BOOM, PRI_BOOM, PRI_KLAXON
 sfx_len:
         .byte   LEN_SHOT, LEN_BOOM, LEN_ROCKHIT, LEN_KLANG
         .byte   LEN_PSST, LEN_BOOST, LEN_TELE, LEN_KLANG_N
         .byte   LEN_DEATH, LEN_DEATH, LEN_DEATH, LEN_SHOT
         .byte   LEN_ALARM, LEN_LASER, LEN_WSWITCH, LEN_SATN
         .byte   LEN_SCREECH, LEN_EMP, LEN_ZAP, LEN_TWSWEEP
-        .byte   LEN_TWSWEEP, LEN_TWDIE_N
-        .assert * - sfx_len = SE_TWDIE_N + 1, error, "sfx.s: an effect is missing a row"
+        .byte   LEN_TWSWEEP, LEN_TWDIE_N, LEN_KLAXON
+        .assert * - sfx_len = SE_KLAXON + 1, error, "sfx.s: an effect is missing a row"
 
 ; --- the field tower's three (ffield.s), in CODE8: the run area is always mapped,
 ; as the IRQ that plays them needs, and UPPER and the field's slots are full ----
@@ -333,6 +341,46 @@ se_twdie_n:
         .byte   4, 6, 15,  4, 6, 15,  4, 6, 14,  5, 6, 12
         .byte   6, 6, 10,  7, 6, 7,  8, 6, 4,  8, 6, 2
         .byte   $FF                     ; 106 frames = LEN_TWDIE_N
+
+; SE_KLAXON - SOMETHING NEW IS FOUND (open_questions F11, the user 2026-11-30:
+; tools/sfx_preview.py's candidate 2). ONE cycle: A2 warbling a semitone every
+; two frames for 14 frames, then D3 the same - a low two-tone klaxon. The whole
+; sound is KLX_N cycles: the program holds one, and klx_tick fires it again as
+; each ends, so the run area pays for 28 frames and not 84 (the user: no copying
+; it about either). The music plays on under it.
+se_klaxon:
+        .byte   $00                     ; tone
+        .byte   2, 45, 12,  2, 46, 12,  2, 45, 12,  2, 46, 12
+        .byte   2, 45, 12,  2, 46, 12,  2, 45, 12
+        .byte   2, 50, 12,  2, 51, 12,  2, 50, 12,  2, 51, 12
+        .byte   2, 50, 12,  2, 51, 12,  2, 50, 12
+        .byte   $FF                     ; 28 frames = LEN_KLAXON
+
+KLX_N       = 3                 ; cycles in the whole klaxon, ~1.4 s
+KLXN:   .byte   0               ; cycles still to fire...
+KLXT:   .byte   0               ; ...and frames to the next one
+
+; klx_start - play the discovery klaxon (from the next frame). Clobbers A.
+klx_start:
+        lda     #KLX_N
+        sta     KLXN
+        lda     #$01
+        sta     KLXT
+        rts
+
+; klx_tick - cart_frame, once a frame: the next cycle, on the frame the last one
+; ends. Clobbers A.
+klx_tick:
+        lda     KLXN
+        beq     @r
+        dec     KLXT
+        bne     @r
+        dec     KLXN
+        lda     #LEN_KLAXON
+        sta     KLXT
+        lda     #SE_KLAXON
+        jmp     sfx_fire                ; tail (X and Y kept)
+@r:     rts
         .popseg
 
 ; --- the effect programs -----------------------------------------------------

@@ -15,6 +15,9 @@
 ;   LEFT    the laser arrives, exactly as a pickup would (pk_arrive) - on the press
 ;   FIRE    the EMP arrives, exactly as a pickup would (pk_arrive) - on the press,
 ;           so EMP ACQUIRED is spoken and the hold comes full with it
+;   FIRE2   the discovery klaxon (sfx.s klx_start) - on the press. In the outer
+;           zone and the void FIRE2 also wakes the ghosts / turns the field
+;           visible (ghosts.s, ffield.s): the klaxon goes with it
 ;
 ; Runs from cart_frame after do_input, inside the bracket: SATN lives under the
 ; window.
@@ -55,6 +58,10 @@ trainer_tick:
         lda     #SPT_EMP                ; FIRE: the EMP, through the REAL arrival -
         jsr     pk_arrive               ;   the whoosh, the flag, the full hold and
         plx                             ;   EMP ACQUIRED, none of it duplicated here
+:       lda     JOY1_PRESS,x
+        and     #JOY_FIRE2
+        beq     :+
+        jsr     klx_start               ; FIRE2: the klaxon
 :       lda     JOY1_PRESS,x
         and     #JOY_DOWN
         beq     @done

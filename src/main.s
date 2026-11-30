@@ -1428,6 +1428,7 @@ frame_body:
                                         ;   breaks a rock - and inside the
                                         ;   bracket, because their state lives
                                         ;   under the window too
+        jsr     klx_tick                ; the discovery klaxon's next cycle (sfx.s)
         jsr     rsv_tick                ; ...and, while few are alive, one more
                                         ;   wakes out of the reserve (ghosts.s)
         jsr     win_on                  ; do_explosions reads EXPL_OFF straight

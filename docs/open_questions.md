@@ -985,8 +985,29 @@ the hull warnings. Only for these scenario cases, never for an ordinary event. I
 belongs with the mission script (F10, `levels_missions.md`): most of these firsts
 are already event bits there (field touched, ghost rock revealed, tower seen, near
 the base), so an action "play the discovery sound" on those steps is the natural
-trigger. Open: the SN/YM patch, its length, and whether the voice line it goes with
-waits for it.
+trigger. **Decided (the user, 2026-11-30): candidate 2, the KLAXON, on the effects
+PSG** (SN76489 #2, an sfx.s program) - NOT a YM jingle: the OS's VGM player plays one
+stream and cannot resume a song where it was cut (the YM's patches and held notes
+would be the jingle's), only restart it, and that was not wanted. So the music is
+NOT stopped for it either - stopping it has the same restart problem; the klaxon
+plays over it. **BUILT 2026-11-30** (`src/sfx.s`): `SE_KLAXON` is ONE 28-frame
+cycle (A2 then D3, each warbling a semitone every two frames, 44 B in CODE8 - the run
+area, always mapped, as the IRQ that plays it needs), and `klx_start` plays it
+`KLX_N` = 3 times over: `klx_tick` (cart_frame) re-fires it as each cycle ends, so
+the whole 84 frames cost one cycle's bytes and no copying. On `VOICE_ROCK` at
+`PRI_KLAXON` (5): a rock tap, the alarm and a death shriek wait; only a ship lost
+cuts it. ~76 B in all - the run area has 19 B left. Nothing calls it yet but the
+TRAINER's FIRE2 (other pad): the mission script (F10) will, on each first. Open:
+whether the voice line it goes with waits for it.
+**Candidates to listen to** (2026-11-30): `python tools/sfx_preview.py` renders them
+as sfx.s step programs on the effects PSG into `sfx_preview/*.wav` - 1 a slow low
+siren (A2-A3 twice), 2 a two-tone klaxon with a semitone warble, 3 the siren's sweep
+on two voices a semitone apart (they beat at ~6 Hz), 4 one quicker sweep and then a
+sonar ping with its echo. **Size is the catch:** the OS plays a program LIVE from the
+IRQ, so it must sit in always-mapped RAM, and they are 128-218 B as drawn against
+~94 B left in the run area - the chosen one is to be thinned (two semitones a step
+halves it) or given a home that is mapped while a sector runs. The klaxon as drawn
+is 44 steps, ~134 B; two warble cycles instead of three is ~30 steps, ~92 B.
 
 ## G. HUD & radar
 
