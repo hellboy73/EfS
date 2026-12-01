@@ -227,6 +227,40 @@ wyżej (propozycje):
 Na styk (37): TELEPORT TO PENETRATE THE FORCE FIELD, USE 2ND FIRE TO ACTIVATE
 LASER WEAPON, DEFEND THE BASE, DESTROY ALL ENEMIES.
 
+## Stan (2026-12-01)
+
+Zbudowane w `mission.s`: tor B w 1-2, 1-3, 2-1, 2-2, 2-3, 3-1, 3-2, 4-3, 5-2.
+Odstępstwa od tabel:
+
+- **2-1, "wieża zobaczona"** = środek wieży na framebufferze w 0..511 px w obie
+  strony (`tw_seen`, run area; w `FFWALL` został tylko `jsr`). "Statek wewnątrz
+  pola" = kwadrat 44 strony wpisany w koło pola.
+- **Budzenie** to akcja `MA_CAP+n`: ustawia pułap rezerwy `FCAP` na n. Sektor
+  trzymany na `FCAP 0` (2-1, 5-2) zaczyna wtedy budzić uśpionych. 2-1: pułap 8
+  (UFO przy wyjściu), 5-2: pułap 10 (6 min + obcy).
+- **5-2** ma dwa tory, nie jeden: A "DEFEAT ALL ENEMIES" od startu (miny już są),
+  B "REPORT TO BASE" → budzenie. Brama nadal czeka na wszystkich.
+- **1-3, "ghost rock odkryty"** = któryś żywy ghost rock trafiony lub zderzony,
+  albo żadnego już nie ma (skan slotów, `ms_ghost`).
+- **Rezerwa budzi z kolejki:** tyknięcie (co 64 klatki), które znajdzie miejsce,
+  tylko zapisuje budzenie, następne je wykonuje – nowy wróg 1–2 s po zabiciu,
+  potem co sekundę.
+
+- **Start sektora:** "CLEAR THE SECTOR" i cel toru A to jeden komunikat w dwóch
+  częściach – idą do kolejki razem (`lb_hud` → `ms_ann`), nic nie wchodzi między
+  nie; cel toru B przychodzi po nich.
+- **3-2:** znajdźka z wieży leci jako kapsuła (`MA_POD`, sprite z `capsule.s`,
+  tempo klatek znajdźek); 4-3 – sześcian.
+- **4-1:** tor A ma własny rekord, "DEFEND THE BASE, DESTROY ALL ENEMIES"; po
+  wykonaniu "BASE SECURED", potem "EXIT GATE OPEN".
+- **Znajdźki misyjne** (`SPT_FIND`) lecą w świecie, nie względem statku –
+  prędkość statku nie skraca ich lotu (`satn.s` `do_satn`).
+- **Kamera** traktuje wieżę albo bazę jak cel, gdy nie ma wroga, a statek jest
+  w 32 stronach (512 px przy 1:1) od niej: oddala się, żeby ją pokazać, bez
+  strzałki (`cam.s` `cam_tower`, `CAM_TWR`). Transportery nie.
+
+Brakuje: raport lecący do bazy (2-3).
+
 ## Otwarte
 
 - 2-1: czy duże skały (0..1) są tylko wewnątrz pola (te z pająkami), czy też na

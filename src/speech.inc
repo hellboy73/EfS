@@ -1048,6 +1048,267 @@ IM_DELIV_PH:
         .byte   SPK_LONG   | SPK_PH_D
         .byte   $00
 
+; IM_ANOM (id 57) - "FIND THE ANOMALY": 17 phonemes, roughly 68 frames
+IM_ANOM_PH:
+        .byte   SPK_NORM   | SPK_PH_F   ; FIND   /faInd/
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_SHORT  | SPK_PH_AX   ; ANOMALY   /@-nO-m@-li/
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   $00
+
+; IM_ANFND (id 59) - "ANOMALY FOUND": 14 phonemes, roughly 56 frames
+IM_ANFND_PH:
+        .byte   SPK_SHORT  | SPK_PH_AX   ; ANOMALY   /@-nO-m@-li/
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FOUND   /faUnd/
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
+; IM_GHROCK (id 60) - "DESTROY GHOST ROCKS FOR SAMPLES": 36 phonemes, roughly 144 frames
+IM_GHROCK_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DESTROY   /dIs-trOI/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; GHOST   /goUst/
+        .byte   SPK_NORM   | SPK_PH_G
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_R   ; ROCKS
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FOR   /fO:r/
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_S   ; SAMPLES   /sAm-plz/
+        .byte   SPK_STRESS | SPK_PH_AE
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_LONG   | SPK_PH_Z
+        .byte   $00
+
+; IM_EXPLORE (id 62) - "EXPLORE THE AREA": 17 phonemes, roughly 68 frames
+IM_EXPLORE_PH:
+        .byte   SPK_SHORT  | SPK_PH_IH   ; EXPLORE   /Ik-splO:r/
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_EH   ; AREA   /eE-ri-@/
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   $00
+
+; IM_TPFF (id 64) - "TELEPORT TO PENETRATE THE FORCE FIELD": 42 phonemes, roughly 168 frames
+IM_TPFF_PH:
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TELEPORT   /tE-lI-pO:rt/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TO
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; PENETRATE   /pE-nI-treIt/
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FORCE   /fO:rs/
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FIELD   /fi:ld/
+        .byte   SPK_STRESS | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
+; IM_TOWER (id 66) - "FIND THE ALIEN TOWER": 22 phonemes, roughly 88 frames
+IM_TOWER_PH:
+        .byte   SPK_NORM   | SPK_PH_F   ; FIND   /faInd/
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_EH   ; ALIEN   /eI-li-@n/
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TOWER   /taU-@r/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   $00
+
+; IM_TWLOC (id 68) - "ALIEN TOWER LOCATED": 25 phonemes, roughly 100 frames
+IM_TWLOC_PH:
+        .byte   SPK_STRESS | SPK_PH_EH   ; ALIEN   /eI-li-@n/
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TOWER   /taU-@r/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_L   ; LOCATED   /loU-keI-tId/
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
+; IM_DEFBASE (id 69) - "DEFEND THE BASE, DESTROY ALL ENEMIES": 37 phonemes, roughly 148 frames
+IM_DEFBASE_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DEFEND   /dI-fEnd/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_F
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; BASE   /beIs/
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DESTROY   /dIs-trOI/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_AO   ; ALL
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_EH   ; ENEMIES   /E-nI-miz/
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_LONG   | SPK_PH_Z
+        .byte   $00
+
+; IM_BASESEC (id 71) - "BASE SECURED": 15 phonemes, roughly 60 frames
+IM_BASESEC_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; BASE   /beIs/
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_S   ; SECURED   /sI-kjU@d/
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_Y
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
 ; The pointer table: one entry per IM_* id, IN ID ORDER, $00 where the
 ; message is not spoken. Read INSIDE the message bank's window (speech.s).
 SPK_LO:
@@ -1108,6 +1369,21 @@ SPK_LO:
         .byte   <IM_TWDIS_PH    ; 54 TOWER DEFENCE DISABLED
         .byte   <IM_DATA_PH     ; 55 ALIEN DATA PICKED UP
         .byte   <IM_DELIV_PH    ; 56 REPORT DELIVERED
+        .byte   <IM_ANOM_PH     ; 57 FIND THE ANOMALY
+        .byte   $00             ; 58 FIND THE ANOMALY
+        .byte   <IM_ANFND_PH    ; 59 ANOMALY FOUND
+        .byte   <IM_GHROCK_PH   ; 60 DESTROY GHOST ROCKS FOR SAMPLES
+        .byte   $00             ; 61 DESTROY GHOST ROCKS FOR SAMPLES
+        .byte   <IM_EXPLORE_PH  ; 62 EXPLORE THE AREA
+        .byte   $00             ; 63 EXPLORE THE AREA
+        .byte   <IM_TPFF_PH     ; 64 TELEPORT TO PENETRATE THE FORCE FIELD
+        .byte   $00             ; 65 TELEPORT TO PENETRATE THE FORCE FIELD
+        .byte   <IM_TOWER_PH    ; 66 FIND THE ALIEN TOWER
+        .byte   $00             ; 67 FIND THE ALIEN TOWER
+        .byte   <IM_TWLOC_PH    ; 68 ALIEN TOWER LOCATED
+        .byte   <IM_DEFBASE_PH  ; 69 DEFEND THE BASE, DESTROY ALL ENEMIES
+        .byte   $00             ; 70 DEFEND THE BASE, DESTROY ALL ENEMIES
+        .byte   <IM_BASESEC_PH  ; 71 BASE SECURED
 SPK_HI:
         .byte   $00             ;  0 HULL BREACH
         .byte   >IM_CRITICAL_PH ;  1 WARNING! HULL CRITICAL
@@ -1166,8 +1442,23 @@ SPK_HI:
         .byte   >IM_TWDIS_PH    ; 54 TOWER DEFENCE DISABLED
         .byte   >IM_DATA_PH     ; 55 ALIEN DATA PICKED UP
         .byte   >IM_DELIV_PH    ; 56 REPORT DELIVERED
+        .byte   >IM_ANOM_PH     ; 57 FIND THE ANOMALY
+        .byte   $00             ; 58 FIND THE ANOMALY
+        .byte   >IM_ANFND_PH    ; 59 ANOMALY FOUND
+        .byte   >IM_GHROCK_PH   ; 60 DESTROY GHOST ROCKS FOR SAMPLES
+        .byte   $00             ; 61 DESTROY GHOST ROCKS FOR SAMPLES
+        .byte   >IM_EXPLORE_PH  ; 62 EXPLORE THE AREA
+        .byte   $00             ; 63 EXPLORE THE AREA
+        .byte   >IM_TPFF_PH     ; 64 TELEPORT TO PENETRATE THE FORCE FIELD
+        .byte   $00             ; 65 TELEPORT TO PENETRATE THE FORCE FIELD
+        .byte   >IM_TOWER_PH    ; 66 FIND THE ALIEN TOWER
+        .byte   $00             ; 67 FIND THE ALIEN TOWER
+        .byte   >IM_TWLOC_PH    ; 68 ALIEN TOWER LOCATED
+        .byte   >IM_DEFBASE_PH  ; 69 DEFEND THE BASE, DESTROY ALL ENEMIES
+        .byte   $00             ; 70 DEFEND THE BASE, DESTROY ALL ENEMIES
+        .byte   >IM_BASESEC_PH  ; 71 BASE SECURED
 
-SPK_IDS     = 57                 ; ...and how many, for speech.s's assert
+SPK_IDS     = 72                 ; ...and how many, for speech.s's assert
 
 ; The ending's lines (ENDING in mkspeech.py), spoken by gate.s sector_frame.
 ; "SECTOR CLEARED": 15 phonemes

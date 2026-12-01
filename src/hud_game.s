@@ -221,7 +221,22 @@ IM_PILOTS    = 53
 IM_TWDIS     = 54 
 IM_DATA      = 55 
 IM_DELIV     = 56 
-IM_COUNT     = 57               ; ...and HOW MANY, which is ABI: THREE tables
+IM_ANOM      = 57               ; 1-3: FIND THE ANOMALY...
+IM_ANOM_Q    = 58
+IM_ANFND     = 59               ; ...ANOMALY FOUND
+IM_GHROCK    = 60               ; ...DESTROY GHOST ROCKS FOR SAMPLES
+IM_GHROCK_Q  = 61
+IM_EXPLORE   = 62               ; 2-1: EXPLORE THE AREA...
+IM_EXPLORE_Q = 63
+IM_TPFF      = 64               ; ...TELEPORT TO PENETRATE THE FORCE FIELD...
+IM_TPFF_Q    = 65
+IM_TOWER     = 66               ; ...FIND THE ALIEN TOWER...
+IM_TOWER_Q   = 67
+IM_TWLOC     = 68               ; ...ALIEN TOWER LOCATED
+IM_DEFBASE   = 69               ; 4-1's track A: DEFEND THE BASE, DESTROY ALL ENEMIES
+IM_DEFBASE_Q = 70
+IM_BASESEC   = 71               ; ...and BASE SECURED when it is done
+IM_COUNT     = 72               ; ...and HOW MANY, which is ABI: THREE tables
                                 ;   are indexed by these ids - IND_LO/IND_HI
                                 ;   below and speech.s's SPK_LO/SPK_HI, which
                                 ;   is generated from its own list in
@@ -1184,6 +1199,9 @@ IND_LO:     .byte   <IM_HULL_S, <IM_CRIT_S, <IM_LEVEL_S, <IM_LIFE_S, <IM_ENEMY_S
             .byte   <IM_MINE_S, <IM_EMPUSE_S, <IM_EMPUSE_S, <IM_TWOFF_S, <IM_TWOFF_S
             .byte   <IM_BIGROCK_S, <IM_BIGROCK_S, <IM_TWKILL_S, <IM_TWKILL_S, <IM_REPORT_S
             .byte   <IM_REPORT_S, <IM_PILOTS_S, <IM_TWDIS_S, <IM_DATA_S, <IM_DELIV_S
+            .byte   <IM_ANOM_S, <IM_ANOM_S, <IM_ANFND_S, <IM_GHROCK_S, <IM_GHROCK_S
+            .byte   <IM_EXPLORE_S, <IM_EXPLORE_S, <IM_TPFF_S, <IM_TPFF_S, <IM_TOWER_S
+            .byte   <IM_TOWER_S, <IM_TWLOC_S, <IM_DEFBASE_S, <IM_DEFBASE_S, <IM_BASESEC_S
 IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_GUN_S, >IM_LASER_S, >IM_EMP_NA_S, >IM_SHIELD_ON_S
             .byte   >IM_SHIELD_OFF_S, >IM_GATE_S, >IM_LASER_GOT_S, >IM_EMP_GOT_S
@@ -1197,6 +1215,9 @@ IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_MINE_S, >IM_EMPUSE_S, >IM_EMPUSE_S, >IM_TWOFF_S, >IM_TWOFF_S
             .byte   >IM_BIGROCK_S, >IM_BIGROCK_S, >IM_TWKILL_S, >IM_TWKILL_S, >IM_REPORT_S
             .byte   >IM_REPORT_S, >IM_PILOTS_S, >IM_TWDIS_S, >IM_DATA_S, >IM_DELIV_S
+            .byte   >IM_ANOM_S, >IM_ANOM_S, >IM_ANFND_S, >IM_GHROCK_S, >IM_GHROCK_S
+            .byte   >IM_EXPLORE_S, >IM_EXPLORE_S, >IM_TPFF_S, >IM_TPFF_S, >IM_TOWER_S
+            .byte   >IM_TOWER_S, >IM_TWLOC_S, >IM_DEFBASE_S, >IM_DEFBASE_S, >IM_BASESEC_S
         .assert (IND_HI - IND_LO) = IM_COUNT, error, "hud_game.s: IND_LO is not IM_COUNT bytes long"
         .assert (* - IND_HI) = IM_COUNT, error, "hud_game.s: IND_HI is not IM_COUNT bytes long"
 

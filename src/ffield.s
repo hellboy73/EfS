@@ -1190,7 +1190,9 @@ ff_ship_hit:
         sta     FFHC
         lda     #RAM_DMG
         jsr     ship_hurt
-@lit:   jmp     ff_lit                  ; (after the klang: the zap takes the
+@lit:   lda     #EV_FFHIT               ; the mission: the field touched (2-1)
+        tsb     MSEV
+        jmp     ff_lit                  ; (after the klang: the zap takes the
                                         ;   noise voice from its crunch)
 
 ; -----------------------------------------------------------------------------
@@ -1205,6 +1207,8 @@ ff_shot_p:
         jsr     expl_spawn              ; the puff on its tip; spent, paying nothing
         ldx     FFI
         stz     SHTLIVE,x
+        lda     #EV_FFHIT               ; the mission: the field shot at (2-1)
+        tsb     MSEV
         lda     FFAM                    ; ...unless it was the tower, off for good
         bne     :+
         lda     #SHOT_DMG
@@ -1325,6 +1329,7 @@ tw_frame:
 @draw:  jsr     ff_p0
         jsr     ff_view
         bcs     @r
+        jsr     tw_seen                 ; the mission's TOWER SEEN (mission.s)
         lda     #TW_DISC                ; the stars kept out of it (occlude.s, a
         sta     MQA                     ;   rock's way): the radius with the zoom,
         lda     ZOOMH                   ;   the centre halved

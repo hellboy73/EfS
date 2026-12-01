@@ -105,6 +105,20 @@ _W_BIG = ('BIG', 'CLZ B IH:S CLZ G:L')
 _W_INSIDE = ('INSIDE   /In-saId/', 'IH:X N S AA:S I CLZ D:L')
 _W_FIELD = ('FIELD   /fi:ld/', 'F I:S L CLZ D:L')
 _W_GET = ('GET', 'CLZ G EH:S CLS T')
+_W_FIND = ('FIND   /faInd/', 'F AA:S I N CLZ D:L')
+_W_ANOMALY = ('ANOMALY   /@-nO-m@-li/', 'AX:X N AO:S M AX:X L I')
+_W_FOUND = ('FOUND   /faUnd/', 'F AA:S UH N CLZ D:L')
+_W_GHOST = ('GHOST   /goUst/', 'CLZ G AO:S UH S CLS T:L')
+_W_SAMPLES = ('SAMPLES   /sAm-plz/', 'S AE:S M CLS P AX:X L Z:L')
+_W_EXPLORE = ('EXPLORE   /Ik-splO:r/', 'IH:X CLS K S CLS P L AO:S R')
+_W_AREA = ('AREA   /eE-ri-@/', 'EH:S R I AX:X')
+_W_PENETRATE = ('PENETRATE   /pE-nI-treIt/', 'CLS P EH:S N IH:X CLS T R EH I CLS T:L')
+_W_FORCE = ('FORCE   /fO:rs/', 'F AO:S R S:L')
+_W_DEFEND = ('DEFEND   /dI-fEnd/', 'CLZ D IH:X F EH:S N CLZ D:L')
+_W_ALL = ('ALL', 'AO:S L')
+_W_ENEMIES = ('ENEMIES   /E-nI-miz/', 'EH:S N IH:X M I Z:L')
+_W_SECURED = ('SECURED   /sI-kjU@d/', 'S IH:X CLS K Y UW:S ER CLZ D:L')
+_W_LOCATED = ('LOCATED   /loU-keI-tId/', 'L AO:S UH CLS K EH I CLS T IH:X CLZ D:L')
 
 
 # (IM_* id name, the text on the bar, phonemes or None for a silent message)
@@ -641,6 +655,21 @@ MESSAGES = [
     ("IM_TWDIS", "TOWER DEFENCE DISABLED", _utt(_W_TOWER, _W_DEFENCE, _W_DISABLED)),
     ("IM_DATA", "ALIEN DATA PICKED UP", _utt(_W_ALIEN, _W_DATA, _W_PICKED, _W_UP)),
     ("IM_DELIV", "REPORT DELIVERED", _utt(_W_REPORT, _W_DELIVERED)),
+    ("IM_ANOM", "FIND THE ANOMALY", _utt(_W_FIND, _W_THE, _W_ANOMALY)),
+    ("IM_ANOM_Q", "FIND THE ANOMALY", None),
+    ("IM_ANFND", "ANOMALY FOUND", _utt(_W_ANOMALY, _W_FOUND)),
+    ("IM_GHROCK", "DESTROY GHOST ROCKS FOR SAMPLES", _utt(_W_DESTROY, _W_GHOST, _W_ROCKS, _W_FOR, _W_SAMPLES)),
+    ("IM_GHROCK_Q", "DESTROY GHOST ROCKS FOR SAMPLES", None),
+    ("IM_EXPLORE", "EXPLORE THE AREA", _utt(_W_EXPLORE, _W_THE, _W_AREA)),
+    ("IM_EXPLORE_Q", "EXPLORE THE AREA", None),
+    ("IM_TPFF", "TELEPORT TO PENETRATE THE FORCE FIELD", _utt(_W_TELEPORT, _W_TO, _W_PENETRATE, _W_THE, _W_FORCE, _W_FIELD)),
+    ("IM_TPFF_Q", "TELEPORT TO PENETRATE THE FORCE FIELD", None),
+    ("IM_TOWER", "FIND THE ALIEN TOWER", _utt(_W_FIND, _W_THE, _W_ALIEN, _W_TOWER)),
+    ("IM_TOWER_Q", "FIND THE ALIEN TOWER", None),
+    ("IM_TWLOC", "ALIEN TOWER LOCATED", _utt(_W_ALIEN, _W_TOWER, _W_LOCATED)),
+    ("IM_DEFBASE", "DEFEND THE BASE, DESTROY ALL ENEMIES", _utt(_W_DEFEND, _W_THE, _W_BASE, _W_DESTROY, _W_ALL, _W_ENEMIES)),
+    ("IM_DEFBASE_Q", "DEFEND THE BASE, DESTROY ALL ENEMIES", None),
+    ("IM_BASESEC", "BASE SECURED", _utt(_W_BASE, _W_SECURED)),
 ]
 
 

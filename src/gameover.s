@@ -353,8 +353,12 @@ lg_head:
         stz     SATN                    ; ...and an empty hold: a NEW GAME's,
         stz     SATARM                  ;   where a sector keeps what it had
         stz     LSRHAVE                 ; ...and no laser, until one is found
-        stz     EMPHAVE                 ; ...nor an EMP, the same way
-        rts
+        stz     EMPHAVE                 ; ...nor an EMP, the same way - unless
+        cmp     #LV_FIRST + 5           ;   the game starts PAST the sector that
+        rol     LSRHAVE                 ;   gives it (the user, 2026-12-01): the
+        cmp     #LV_FIRST + 7           ;   laser is taken in 2-2, so from 2-3 on
+        rol     EMPHAVE                 ;   it is in hand; the EMP in 3-1, so
+        rts                             ;   from 3-2 on. A = CURLEV; C = past it
 
 ; -----------------------------------------------------------------------------
 ; level_begin - a sector from its first frame: the ship, the field, the enemies
@@ -547,10 +551,11 @@ lb_hud:
                                         ;   tenth of a second, and visible. The
                                         ;   two readouts it delays instead are
                                         ;   not urgent on the frame a game starts
-        lda     #IM_LEVEL               ; ...and the bar opens with a word; the goals
-                                        ;   follow from mission.s once the sector runs
-        WCALL   indicate_msg
-        rts
+        lda     #IM_LEVEL               ; ...and the bar opens with a word, and track
+        WCALL   indicate_msg            ;   A's goal straight behind it: two halves
+        ldx     #$00                    ;   of one message (mission.s ms_ann). B's
+        ldy     MSI                     ;   follows once the sector runs
+        jmp     ms_ann                  ; tail
 
         .segment "CODE2"                ; back to the segment main.s included
                                         ;   this file inside

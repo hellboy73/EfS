@@ -232,6 +232,9 @@ do_satn:
         bne     @live
         jmp     @next
 @live:  stx     SATI
+        and     #SPT_MASK               ; a mission's FIND flies in the world, at
+        cmp     #SPT_FIND               ;   its own pace (the user, 2026-12-01):
+        beq     @rode                   ;   the ship's speed is not added to it
         clc                             ; the ship's own step, first
         lda     SATPXL,x
         adc     VELXH
@@ -246,7 +249,7 @@ do_satn:
         lda     SATPYH,x
         adc     VELYT
         sta     SATPYH,x
-        sec                             ; d = ship - object, signed: the wrap
+@rode:  sec                             ; d = ship - object, signed: the wrap
         lda     SHXL                    ;   is free
         sbc     SATPXL,x
         sta     SATDXL

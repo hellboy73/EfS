@@ -664,7 +664,7 @@ L19_FF_X    = $8000
 L19_FF_Y    = $8000
 L19_FF_VIS  = 1
 L19_ZONE    = 1
-L19_FCAP    = 4
+L19_FCAP    = 0
 
 ; level 20 - "53 THE RINGS"
 L20_N192    = 5

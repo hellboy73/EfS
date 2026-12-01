@@ -104,6 +104,7 @@ RSVN:   .byte   0                       ; enemies held in the RESERVE...
 RSVLO:  .byte   0                       ; ...the walk to the next one, a window
 RSVHI:  .byte   0                       ;   address in the level's records
 FCAP:   .byte   0                       ; the sector's cap (levels.s FCAP)
+RSVQ:   .byte   0                       ; 1: a wake is queued (rsv_tick)
 
 ; -----------------------------------------------------------------------------
 ; rsv_tick - cart_frame, inside the bracket, after do_foes. THE GRADUAL WAKING
@@ -111,7 +112,10 @@ FCAP:   .byte   0                       ; the sector's cap (levels.s FCAP)
 ; alive - every kind counts, mines and spiders too - ONE held enemy wakes: a
 ; ghost off the list first (the outer zone's pictures), then the reserve's next
 ; record. It arrives with the teleport's sound, as a jumping pulsar does. FCAP 0
-; never wakes anything. Clobbers A, X, Y.
+; never wakes anything. THE QUEUE (the user, 2026-12-01): a tick that finds room
+; only queues a wake (RSVQ), the NEXT one takes it - so a replacement comes 1-2 s
+; after a kill, not on its explosion's sound, and then one a second while there
+; is still room. A tick at the cap empties the queue. Clobbers A, X, Y.
 ; -----------------------------------------------------------------------------
 rsv_tick:
         lda     FRAME
@@ -129,8 +133,14 @@ rsv_tick:
         iny
         bra     @c
 @n:     cpy     FCAP
-        bcs     @r
-        lda     GHN
+        bcs     @full
+        lda     RSVQ                    ; room: queued last tick? then wake now
+        bne     @wake
+        inc     RSVQ
+        rts
+@full:  stz     RSVQ
+        rts
+@wake:  lda     GHN
         beq     @rom
         jsr     gh_wake1                ; (GHWALL: GHN is nonzero only in the
         bra     @snd                    ;   outer zone, whose tenant it is)

@@ -160,14 +160,32 @@ pk_arrive:
         jmp     indicate_msg            ; tail
 
 ; -----------------------------------------------------------------------------
-; pk_draw - satn.s do_satn: X = a pickup's slot, FX/FY its full-res screen
-; centre. The sprite, centred there; the GPU clips it. Clobbers A.
+; pk_draw - satn.s do_satn: A = the pickup's tag (SATPT), FX/FY its full-res
+; screen centre. The sprite, centred there; the GPU clips it. A mission's FIND
+; is the CUBE, or the escape CAPSULE's own frames (capsule.s) when the step that
+; sent it said so (mission.s MA_POD, EV_POD in MSEV: 3-2's pilots). Clobbers A, Y.
 ; -----------------------------------------------------------------------------
+        .assert CAP_W = PK_W && CAP_FRAMES = 4 && CAP_HOLD = 8, error, "pickup.s: pk_draw gives the capsule the cube's width, and its pace is FRAME >> 3 & 3"
 pk_draw:
-        lda     PKPH                    ; the frame
+        ldy     #PK_HEIGHT / 2
+        and     #SPT_MASK
+        cmp     #SPT_FIND
+        bne     @cube
+        bit     MSEV                    ; V = EV_POD
+        bvc     @cube
+        ldy     #CAP_HEIGHT / 2
+        lda     FRAME                   ; the capsule's own pace: CAP_HOLD
+        lsr     a                       ;   frames a picture (capsule.s), off
+        lsr     a                       ;   the frame counter - one find at a
+        lsr     a                       ;   time, so it needs no clock of its own
+        and     #CAP_FRAMES - 1
+        clc
+        adc     #CAP_SLOT0
+        bra     @go
+@cube:  lda     PKPH                    ; the frame
         clc
         adc     #PK_SLOT0
-        sta     OS_ARG+0
+@go:    sta     OS_ARG+0
         sec
         lda     FXL
         sbc     #PK_W / 2
@@ -175,9 +193,10 @@ pk_draw:
         lda     FXH
         sbc     #$00
         sta     OS_ARG+2
+        sty     OS_ARG+3                ; the half-height
         sec
         lda     FYL
-        sbc     #PK_HEIGHT / 2
+        sbc     OS_ARG+3
         sta     OS_ARG+3
         lda     FYH
         sbc     #$00

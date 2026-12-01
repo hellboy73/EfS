@@ -281,6 +281,8 @@ cam_foe:
         jsr     cam_pick
         ldx     CAMT
         bne     cf_have
+        jsr     cam_tower               ; no enemy: the tower or the base, when near
+        bcc     cf_tw
         ldx     CAMK                    ; no target. Lost one this frame: the
         bmi     :+                      ;   way home runs at half the ease's
         lda     #$FF                    ;   pace, and the next target starts
@@ -297,8 +299,6 @@ cam_foe:
         jmp     cf_slew
 
 cf_have:
-        lda     #ZOOM_LAG
-        sta     CAMZLAG
         dex
         sec                             ; the wrap is free: a 16-bit subtract is
         lda     FOEXL,x                 ;   the short way round
@@ -314,6 +314,8 @@ cf_have:
         lda     FOEYH,x
         sbc     SHYH
         sta     PYH
+cf_tw:  lda     #ZOOM_LAG
+        sta     CAMZLAG
         jsr     view_xform
         lda     VYL
         sta     CAMVL
@@ -542,6 +544,48 @@ sw_down:
 CAM_FLIP:   .byte   $00, $80        ; along: V < 0 is toward fb 0; across, V >= 0
 CAM_BASE:   .byte   FBCX, CAM_XMAX - FBCX, FBCY, CAM_YMAX - FBCY
                                     ; [axis*2 + away]: centre to that edge
+
+; -----------------------------------------------------------------------------
+; cam_tower - the force field's tower, or the human base (the user, 2026-12-01),
+; as a target, so the camera widens to show it: carry CLEAR when the sector has
+; one and the ship is within CAM_TWR pages of it on both axes, with P = it - ship.
+; Second to any enemy, and no arrow (CAMT stays 0). A sector has the base or the
+; field, never both (slots.s). Not the freighters: freight.s swaps one into the
+; base's body only inside its wall calls. BS*/FF* are under the window: the bracket.
+; -----------------------------------------------------------------------------
+CAM_TWR     = 32                ; pages: 512 px at 1:1
+        .assert FFCXL > BSXL && FFCXL - BSXL < 256 && BSXH = BSXL + 1 && BSYL = BSXL + 2 && BSYH = BSXL + 3 && FFCXH = FFCXL + 1 && FFCYL = FFCXL + 2 && FFCYH = FFCXL + 3, error, "cam.s: cam_tower reads both centres off BSXL,y"
+cam_tower:
+        lda     SHIPGONE
+        bne     @no
+        ldy     #$00                    ; the base...
+        lda     BSON
+        bne     @have
+        ldy     #FFCXL - BSXL           ; ...or the field's tower
+        lda     FFON
+        beq     @no
+@have:  sec
+        lda     BSXL,y
+        sbc     SHXL
+        sta     PXL
+        lda     BSXH,y
+        sbc     SHXH
+        sta     PXH
+        jsr     @far
+        bcs     @r
+        sec
+        lda     BSYL,y
+        sbc     SHYL
+        sta     PYL
+        lda     BSYH,y
+        sbc     SHYH
+        sta     PYH
+@far:   bpl     :+                      ; C set: |d| is CAM_TWR pages or more
+        eor     #$FF
+:       cmp     #CAM_TWR
+        rts
+@no:    sec
+@r:     rts
 
 ; -----------------------------------------------------------------------------
 ; cam_pick - CAMT = the nearest enemy that has seen the ship, slot + 1, or 0.

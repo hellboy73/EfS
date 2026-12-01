@@ -183,9 +183,10 @@ joins them, **offered, not decided**:
 2. ~~What is carried out in chapter 5?~~ **Decided (2026-11-27): an artefact falls
    from the 4-3 tower - perhaps the plans of the aliens' bases.** That fits
    "hundreds of towers": it is the proof, a map of where they are, and the
-   thing story.md's "get out with what is known" needs. Still open: what the
-   pickup is on the screen (a new pickup, as the capsule/Saturnium are), when it
-   drops (tower destroyed), and whether losing it costs anything.
+   thing story.md's "get out with what is known" needs. **Settled (built,
+   `mission.s` 4-3):** it drops when the tower is destroyed (`MA_FIND`), it is a
+   pickup drawn as the cube, and it flies to the ship; losing a ship costs
+   nothing, since the step is already done (G2).
 3. ~~1-3's rock~~ **Decided:** the gate opens on all the largest rocks, ghosts
    among them (`MS_ROCKS`, no new rule).
 4. ~~2-3's turn~~ **Decided:** no abduction scene. The pilots are known to be in the tower from the remains of their SOS signals (radio/message, `A_MSG` + voice, built; the picture between sectors can show the signal's trace).
@@ -298,9 +299,13 @@ F2. **Why the pilot carries the map** (2026-11-29): the link with Titan is poor
    to bring it.
 G2. **The map is a hard condition of 4-3** (2026-11-29): it falls from tower C and
    **has to be picked up - without it the exit does not open**, so the campaign
-   cannot go on. Picking it up sets a mission-state flag kept to the win screen:
-   after that it is not an object, and losing a ship does not lose it. (Where the flag lives - the sector carry-over of gameover.s - is to be
-   settled when it is built.)
+   cannot go on. **No flag is kept (2026-12-01):** 4-3's track B waits for the
+   find's arrival (`EV_FIND`, `mission.s`), so every player past 4-3 has the
+   map; after that it is not an object, and losing a ship does not lose it.
+
+G3. **A game started past a sector has what that sector gives (the user,
+   2026-12-01):** from 2-3 on the laser is in hand, from 3-2 on the EMP
+   (`gameover.s` `lg_head`) - starting at level 10 never asks to win them again.
 
 **Still to decide:**
 

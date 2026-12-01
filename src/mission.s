@@ -43,19 +43,29 @@ MC_TELEP    = 5                 ; ...a teleport has been made since the sector b
 MC_EV       = 6                 ; ...an event bit (MSEV) PAR is set by a hook
 MC_LSR      = 7                 ; ...the laser has been taken
 MC_EMP      = 8                 ; ...the EMP has been taken
-MC_NEAR     = 9                 ; ...the ship is near the base
+MC_NEAR     = 9                 ; ...the ship is within PAR pages of the base, both
+                                ;   ways; PAR bit 7: of the force field's centre
 MC_TWDOWN   = 10                ; ...the tower has been taken down by the EMP (at least once)
 MC_TWDEAD   = 11                ; ...the tower is destroyed
 MC_EMPUSE   = 12                ; ...the EMP is being fired (its ring is growing: 31 frames,
                                 ;   so the check every 8th frame cannot miss it)
 MC_LSRUSE   = 13                ; ...the beam is lit (20 frames, the same)
+MC_GHOST    = 14                ; ...PAR 0: a ghost rock found out (bumped or hit),
+                                ;   or none left; PAR 1: none left (ms_ghost)
 
 ; ACT, what a finished step also does (ms_act, resident)
 MA_FIND     = 1                 ; a FIND leaves the tower for the ship (pickup.s SPT_FIND)
 MA_LIVES    = 2                 ; the ships lost come back: up to 5, at least one more
+MA_POD      = 3                 ; MA_FIND, drawn as the escape capsule (EV_POD)
+MA_CAP      = $80               ; + n: the enemy cap (ghosts.s FCAP) becomes n - a
+                                ;   sector held at FCAP 0 starts waking its reserve
 
 ; the event bits the hooks set in MSEV
 EV_FIND     = 1                 ; a find reached the ship (pickup.s pk_arrive)
+EV_FFHIT    = 2                 ; the ship or its bullet struck the field (ffield.s)
+EV_TOWER    = 4                 ; the tower came onto the screen (tw_seen)
+EV_POD      = $40               ; not an event: the find is drawn as a capsule (pk_draw
+                                ;   reads it as BIT's V)
 
 MS_STEP     = 5
 MS_PERIOD   = 14                ; ticks between reminders: 14 * 256 / 60.317 = 59 s
@@ -69,6 +79,18 @@ MST:    .byte   0, 0            ; ticks to its next reminder; $FF = not announce
 MSV:    .byte   0, 0            ; 1 = its next reminder is spoken, 0 = the silent twin
 MSTP:   .byte   0               ; TPCNT at the sector's start
 MSEV:   .byte   0               ; event bits, set by hooks (tsb), read by MC_EV
+
+; tw_seen - ffield.s tw_frame, FX/FY = the tower's centre on the framebuffer: within
+; 0..511 px both ways (on the screen or just off it) is EV_TOWER. Here and not in
+; tw_frame because FFWALL is full; it keeps X and Y.
+tw_seen:
+        lda     FXH
+        ora     FYH
+        and     #$FE
+        bne     @r
+        lda     #EV_TOWER
+        tsb     MSEV
+@r:     rts
         .popseg
 
 ; -----------------------------------------------------------------------------
@@ -99,6 +121,36 @@ ms_foes:                                ; A = 1 when no enemy is left, held back
 @yes:   lda     #$01
         rts
 @no:    lda     #$00
+        rts
+
+; ms_ghost - A = 0: no ghost rock left; 1: some, none found out yet; 2: one found
+; out (bumped, GH_SEEN, or hit, under its class's ROCK_HP - gh_lit's test). Walks
+; the slots below NROCK, the field's high-water mark. Y kept; T0 clobbered.
+ms_ghost:
+        phy
+        stz     T0
+        ldx     NROCK
+        beq     @end
+@l:     dex
+        lda     OBJTYPE,x
+        bpl     @n                      ; not a ghost
+        ldy     OBJSHP,x
+        cpy     #BODY_SPIDER            ; a live rock: classes 0..4 (not dead, not
+        bcs     @n                      ;   a carrier)
+        lda     #1
+        sta     T0
+        lda     OBJTYPE,x
+        and     #GH_SEEN
+        bne     @f
+        lda     OBJHP,x
+        cmp     ROCK_HP,y
+        bcc     @f
+@n:     txa
+        bne     @l
+@end:   lda     T0
+        bra     @r
+@f:     lda     #2
+@r:     ply
         rts
 
 ; ms_ld - A = 0: the tower's state (TWST), 1: the EMP's ring (EMPN) - both under the window.
@@ -149,12 +201,7 @@ ms_win:
         inc     a
 @say:   jsr     ms_say
         bra     @skip
-@ann:   lda     MSTAB+2,y
-        jsr     ms_say
-        lda     ms_t0,x
-        sta     MST,x
-        lda     #1                      ; the next reminder is the silent one
-        sta     MSV,x
+@ann:   jsr     ms_ann
         bra     @skip
 @done:  lda     MSTAB+3,y
         jsr     ms_say
@@ -191,6 +238,18 @@ ms_win:
 
 ms_t0:  .byte   MS_PERIOD, MS_PERIOD + 7   ; the first reminder: B's is ~30 s behind A's
 
+; ms_ann - X = a track, Y = its step: its goal said, and its reminders wound.
+; Also gameover.s lb_hud's, for track A: the sector's line and A's goal are ONE
+; message in two parts (the user, 2026-12-01), queued together so that nothing
+; comes between them. Keeps X and Y.
+ms_ann: lda     MSTAB+2,y
+        jsr     ms_say
+        lda     ms_t0,x
+        sta     MST,x
+        lda     #1                      ; the next reminder is the silent one
+        sta     MSV,x
+        rts
+
 ; ms_say - A = a message id, 0 = none. Preserves X and Y.
 ms_say: beq     @r
         phx
@@ -199,8 +258,19 @@ ms_say: beq     @r
 @r:     rts
 
 ; ms_act - A = MA_*, a finished step's action. Clobbers A, X, Y.
-ms_act: cmp     #MA_FIND
+ms_act: tax
+        bpl     :+
+        and     #$7F                    ; MA_CAP + n
+        sta     FCAP
+        rts
+:       cmp     #MA_POD
+        bne     :+
+        lda     #EV_POD
+        tsb     MSEV
+        bra     @find
+:       cmp     #MA_FIND
         bne     @lives
+@find:
         ldx     CURLEV                  ; a find at the tower's middle: it is a pickup,
         lda     LVL_FF_XL,x             ;   so it homes on the ship from any distance
         sta     EXTXL
@@ -235,8 +305,9 @@ ms_eval:
         jmp     (ms_ct,x)
 ms_ct:  .addr   mev_rocks, mev_foes, mev_open, mev_both, mev_satn, mev_tel, mev_ev
         .addr   mev_lsr, mev_emp, mev_near, mev_twd, mev_twx, mev_empu, mev_lsru
+        .addr   mev_ghost
 MC_COUNT = (* - ms_ct) / 2
-        .assert MC_COUNT = MC_LSRUSE + 1, error, "mission.s: ms_ct has a row for every MC_*"
+        .assert MC_COUNT = MC_GHOST + 1, error, "mission.s: ms_ct has a row for every MC_*"
 
 mev_open:
         sec
@@ -272,6 +343,15 @@ mev_twd:
         lda     #0
 mev_ld: WCALL   ms_ld
         bra     mev_c                   ; C = the tower is down / the ring is up
+mev_ghost:
+        WCALL   ms_ghost
+        tax                             ; 0 none left, 1 all hidden, 2 one found
+        beq     mev_open                ; none left: done, either PAR
+        lda     MSTAB+1,y
+        bne     mev_no                  ; PAR 1: some are left
+        dex                             ; PAR 0: done once one is found
+        bne     mev_open
+        bra     mev_no
 mev_twx:
         lda     #0
         WCALL   ms_ld
@@ -290,26 +370,32 @@ mev_both:
         bcs     mev_foes
         rts
 mev_near:
-        ldx     CURLEV                  ; within 12 pages (192 px) of the base, either way
-        sec
-        lda     SHXL
-        sbc     LVL_BASE_XL,x
+        ldx     CURLEV                  ; the centre's high bytes: the base's, or
+        lda     MSTAB+1,y               ;   with PAR bit 7 the field's
+        bmi     @ff
+        lda     LVL_BASE_XH,x
+        sta     T0
+        lda     LVL_BASE_YH,x
+        bra     @c
+@ff:    lda     LVL_FF_XH,x
+        sta     T0
+        lda     LVL_FF_YH,x
+@c:     sta     T1
+        lda     MSTAB+1,y
+        and     #$7F
+        tax                             ; X = the half-size, pages
         lda     SHXH
-        sbc     LVL_BASE_XH,x
-        clc
-        adc     #12
-        cmp     #24
-        bcs     mev_no
         sec
-        lda     SHYL
-        sbc     LVL_BASE_YL,x
+        sbc     T0
+        jsr     @in
+        bcc     mev_no
         lda     SHYH
-        sbc     LVL_BASE_YH,x
-        clc
-        adc     #12
-        cmp     #24                     ; C is set when it is 24 or more: too far
-        bcs     mev_no
         sec
+        sbc     T1
+@in:    bpl     :+                      ; |d| (one short when negative: a page)
+        eor     #$FF
+:       sta     T0
+        cpx     T0                      ; C set: within
         rts
 mev_no: clc
         rts
@@ -338,6 +424,7 @@ ms_load:
         lda     TPCNT
         sta     MSTP
         stz     MSEV
+        stz     RSVQ                    ; ...and no wake queued from the last one
         rts
 
 ; =============================================================================
@@ -371,7 +458,10 @@ MSTAB:
         MSAREC  L12_MISN, L12_MPAR
         MSAREC  L13_MISN, L13_MPAR
         MSAREC  L14_MISN, L14_MPAR
-        MSAREC  L15_MISN, L15_MPAR
+        MSTEP   MC_FOES, L15_MPAR, IM_DEFBASE, IM_BASESEC, 0 ; 4-1: the base under siege
+                                        ;   says so, and BASE SECURED comes before
+                                        ;   EXIT GATE OPEN (the same pass opens it)
+        .assert L15_MISN = MS_FOES, error, "mission.s: 4-1's own track A record is MC_FOES"
         MSAREC  L16_MISN, L16_MPAR
         MSAREC  L17_MISN, L17_MPAR
         MSAREC  L18_MISN, L18_MPAR
@@ -391,14 +481,14 @@ MS_S2   = * - MSTAB                     ; 2-2: the laser
         MSEND
 MS_S3   = * - MSTAB                     ; 2-3: the report to the base
         MSTEP   MC_FOES,   0, IM_DEFEAT, 0, 0
-        MSTEP   MC_NEAR,   0, IM_REPORT, IM_DELIV, 0
+        MSTEP   MC_NEAR,  12, IM_REPORT, IM_DELIV, 0
         MSEND
 MS_S4   = * - MSTAB                     ; 3-1: the EMP
         MSTEP   MC_EMP,    0, IM_MINE, 0, 0
         MSTEP   MC_EMPUSE, 0, IM_EMPUSE, 0, 0
         MSEND
 MS_S5   = * - MSTAB                     ; 3-2: the tower gives up its pilots
-        MSTEP   MC_TWDOWN, 0, IM_TWOFF, 0, MA_FIND
+        MSTEP   MC_TWDOWN, 0, IM_TWOFF, 0, MA_POD
         MSTEP   MC_EV,     EV_FIND, 0, IM_PILOTS, MA_LIVES
         MSEND
 MS_S6   = * - MSTAB                     ; 4-3: the tower's data
@@ -407,15 +497,27 @@ MS_S6   = * - MSTAB                     ; 4-3: the tower's data
         MSTEP   MC_TWDEAD, 0, IM_TWKILL, 0, MA_FIND
         MSTEP   MC_EV,     EV_FIND, 0, IM_DATA, 0
         MSEND
+MS_S7   = * - MSTAB                     ; 1-3: the ghost rocks
+        MSTEP   MC_GHOST,  0, IM_ANOM, IM_ANFND, 0
+        MSTEP   MC_GHOST,  1, IM_GHROCK, 0, 0
+        MSEND
+MS_S8   = * - MSTAB                     ; 2-1: into the field, a look at the tower
+        MSTEP   MC_EV,     EV_FFHIT, IM_EXPLORE, 0, 0
+        MSTEP   MC_NEAR,   $80 | 44, IM_TPFF, 0, 0     ; inside: the square in R's circle
+        MSTEP   MC_EV,     EV_TOWER, IM_TOWER, IM_TWLOC, MA_CAP | 8  ; the UFO by the exit
+        MSEND
+MS_S9   = * - MSTAB                     ; 5-2: the report wakes them (FCAP 0 until then)
+        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_CAP | 10
+        MSEND
         .assert * - MSTAB < 255, error, "mission.s: an offset into MSTAB is a byte"
 
 ; LVL_MSO: the script of each level, by CURLEV (0..NLEVELS-1)
 LVL_MSO:    .byte   MS_S0, MS_S0, MS_S0, MS_S0, MS_S0, MS_S0    ; the test levels
-            .byte   MS_S0, MS_S1, MS_S0                         ; 1-1 .. 1-3
-            .byte   MS_S0, MS_S2, MS_S3                         ; 2-1 .. 2-3
+            .byte   MS_S0, MS_S1, MS_S7                         ; 1-1 .. 1-3
+            .byte   MS_S8, MS_S2, MS_S3                         ; 2-1 .. 2-3
             .byte   MS_S4, MS_S5, MS_S0                         ; 3-1 .. 3-3
             .byte   MS_S0, MS_S0, MS_S6                         ; 4-1 .. 4-3
-            .byte   MS_S0, MS_S0, MS_S0                         ; 5-1 .. 5-3
+            .byte   MS_S0, MS_S9, MS_S0                         ; 5-1 .. 5-3
         .assert * - LVL_MSO = NLEVELS, error, "mission.s: LVL_MSO is not one byte a level"
         .popseg
 
@@ -440,4 +542,13 @@ IM_PILOTS_S:    .byte   "PILOTS RESCUED", 0
 IM_TWDIS_S:     .byte   "TOWER DEFENCE DISABLED", 0
 IM_DATA_S:      .byte   "ALIEN DATA PICKED UP", 0
 IM_DELIV_S:     .byte   "REPORT DELIVERED", 0
+IM_ANOM_S:      .byte   "FIND THE ANOMALY", 0
+IM_ANFND_S:     .byte   "ANOMALY FOUND", 0
+IM_GHROCK_S:    .byte   "DESTROY GHOST ROCKS FOR SAMPLES", 0
+IM_EXPLORE_S:   .byte   "EXPLORE THE AREA", 0
+IM_TPFF_S:      .byte   "TELEPORT TO PENETRATE THE FORCE FIELD", 0
+IM_TOWER_S:     .byte   "FIND THE ALIEN TOWER", 0
+IM_TWLOC_S:     .byte   "ALIEN TOWER LOCATED", 0
+IM_DEFBASE_S:   .byte   "DEFEND THE BASE, DESTROY ALL ENEMIES", 0
+IM_BASESEC_S:   .byte   "BASE SECURED", 0
         .popseg
