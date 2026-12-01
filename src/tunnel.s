@@ -3535,17 +3535,20 @@ tunnel_frame:
 .endif
         ldx     CURLEV                  ; the next sector, as sector_frame does
         inx
-        cpx     #NLEVELS
-        bcc     :+
-        ldx     #LV_FIRST               ; after 5-3, 1-1 (levels.s)
-:       stx     CURLEV
 .if LSEL_ON
+        stx     CURLEV                  ; after 5-3 it is NLEVELS, one past the
+                                        ;   last: brief_frame's 16th picture, the
+                                        ;   WIN, and from it the title
         lda     #SC_BRIEF               ; the next sector's PICTURE first
         sta     SCR_STATE               ;   (screens.s brief_frame - frame_body
         stz     SCR_PH                  ;   loads SCREEN next frame); its FIRE
         stz     SCR_T                   ;   flies the sector
         rts
 .else
+        cpx     #NLEVELS
+        bcc     :+
+        ldx     #LV_FIRST               ; after 5-3, 1-1 (levels.s)
+:       stx     CURLEV
         ldx     #FE_NEXTSECTOR          ; a tail JMP, never a jsr: this code is
         jmp     set_state_field         ;   about to be overwritten (overlay.s)
 .endif

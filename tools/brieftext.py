@@ -66,7 +66,7 @@ def main():
             if l:
                 o.append('        .byte   "%s"' % l)
             o.append("        .res    %d, 0" % (STRIDE - len(l)))
-    names = ["BRT_%d" % i for i in range(len(SECTORS))]
+    names = ["BRT_%d" % i for i in range(len(SECTORS))] + ["BRT_WIN"]   # the 16th: the ending
     o += ["", '        .segment "UICODE"',
           "BRT_LO:     .lobytes " + ", ".join(names),
           "BRT_HI:     .hibytes " + ", ".join(names), ""]

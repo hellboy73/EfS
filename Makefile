@@ -135,14 +135,15 @@ src/screens_art.s: $(LOGO_PNG) $(TITLE_PNG) tools/artgen.py tools/bggen.py
 # brief_frame). tools/briefgen.py: artgen's raster and RLE, packed into banks 13..28
 # (cart.cfg, BRF0..BRF15), every picture at portrait (0,16). Tracked, like
 # screens_art.s. Redraw a PNG and run make.
-BRIEF_PNG = $(foreach c,1 2 3 4 5,$(foreach s,1 2 3,assets/png/bitmaps/$(c)-$(s).png))
+BRIEF_PNG = $(foreach c,1 2 3 4 5,$(foreach s,1 2 3,assets/png/bitmaps/$(c)-$(s).png))             assets/png/bitmaps/efs_win.png   # the 16th: the WIN screen, after 5-3
 src/brief_art.s: $(BRIEF_PNG) tools/briefgen.py tools/artgen.py tools/bggen.py
 	python tools/briefgen.py $@ 13 16 BRF 0,16 $(BRIEF_PNG)
 
 # The text typed under each sector's picture (screens.s brief_frame), from the file
-# the author edits. Its record are in bank 27 (BRF14), where the pictures leave room.
+# the author edits. Its records are in bank 28 (BRF15), where the pictures leave room
+# (bank 27 filled up when the WIN picture joined them).
 src/brief_text.s: docs/briefings.txt tools/brieftext.py
-	python tools/brieftext.py $@ BRF14 27 $<
+	python tools/brieftext.py $@ BRF15 28 $<
 
 # The tunnel's HUD: the same tool, a second set - its bands in bank 29 (TUNART, its own),
 # its tables in TUNCODE, TUN_ART_* names. The 300 x 300 cockpit is centred: portrait

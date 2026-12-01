@@ -728,7 +728,10 @@ brief_frame:
         stz     SCR_BI                  ; nothing typed yet
         jmp     @next
 
-@p2:    jsr     @open                   ; 2: CHAPTER c, LEVEL n, LOCATION
+@p2:    lda     SC_PTRL                 ; 2: the WIN (past 5-3, the tunnel's) has
+        cmp     #LV_COUNT               ;   no CHAPTER / LEVEL / LOCATION screen:
+        bcs     @pic                    ;   its picture at once
+        jsr     @open                   ; CHAPTER c, LEVEL n, LOCATION
         lda     SC_PTRL
         ldx     #LS_CHAPS - 1
         sec
@@ -904,7 +907,16 @@ brief_frame:
         lda     JOY1_PRESS,x            ; consume the edge, or the press that
         and     #<~JOY_FIRE             ;   ends the screen also fires the gun
         sta     JOY1_PRESS,x
-        lda     BRFNEW
+        lda     SC_PTRL                 ; THE WIN: the game is over, won - back to
+        cmp     #LV_COUNT               ;   the title, the way the demo's loops
+        bcc     :+                      ;   come back (no intro: SCR_SKIP)
+        sta     SCR_SKIP
+        lda     #SC_INTRO
+        sta     SCR_STATE
+        stz     SCR_PH
+        stz     SCR_T
+        rts
+:       lda     BRFNEW
         beq     :+
         stz     BRFNEW
         jmp     scr_newgame             ; a new game (title_frame's way in)

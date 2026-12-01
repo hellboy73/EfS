@@ -247,6 +247,11 @@ for the lost ending (decided): GAME OVER and back to the title.
 | 5-3 | eight UFOs in battle formation over the rings | everything they have, between us and the exit |
 | win | the ship leaves the tunnel, Titan behind | out, with what is known |
 
+**The win screen is built (2026-12-01):** after 5-3's gate and tunnel, the WIN
+picture with its typed text (`briefings.txt` `[WIN]`) is the 16th briefing
+(`screens.s` brief_frame, no chapter/level screen before it); its FIRE goes back to
+the title. No hall-of-fame sign-up yet - there is none after GAME OVER either.
+
 ### What this changes in the outline above
 
 * **The reveal moved.** I had put "one of hundreds" before 4-1. The pictures put it

@@ -6,9 +6,9 @@
 BRT_LINES   = 4           ; lines a briefing
 BRT_STRIDE  = 37          ; bytes a line, NUL-padded
 BRT_LEN     = 148         ; a briefing's record
-BRT_BANK    = 27          ; ...and the bank they are all in
+BRT_BANK    = 28          ; ...and the bank they are all in
 
-        .segment "BRF14"
+        .segment "BRF15"
 BRT_0:      ; [1-1]
         .byte   "CONTROL SAYS: NO THREAT ON THE SCAN."
         .res    1, 0
@@ -153,5 +153,5 @@ BRT_WIN:      ; [WIN]
         .res    19, 0
 
         .segment "UICODE"
-BRT_LO:     .lobytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14
-BRT_HI:     .hibytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14
+BRT_LO:     .lobytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14, BRT_WIN
+BRT_HI:     .hibytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14, BRT_WIN
