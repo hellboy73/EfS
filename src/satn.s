@@ -985,7 +985,8 @@ satn_teleport:
         lda     #SATN_TP_COST
         jsr     satn_spend
         bcc     :+
-        jmp     do_teleport
+        ldx     #LD_TELE                ; do_teleport, in the window (ship.s)
+        jmp     ld_enter
 :       lda     #IM_NO_SATN             ; nothing spent - and it says so (tail)
         jmp     indicate_urgent
 

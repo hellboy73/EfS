@@ -29,8 +29,9 @@
 ; ld_enter (LD_MS) from do_gate, and it reads its steps straight out of MSTAB in
 ; the same bank - so it keeps NO copy of a script: the whole state is the eight
 ; bytes below, in the run area. What lives under the window - the enemies, the
-; Saturnium, the gate - it reaches by WCALL (ms_foes, ms_satn, gate_open,
-; indicate_msg), as the loader always does.
+; Saturnium, the gate - it reaches by WCALL (ms_foes, ms_satn, ms_ld - which
+; live under the window themselves - gate_open, indicate_msg), as the loader
+; always does.
 ; =============================================================================
 
 MC_ROCKS    = MS_ROCKS          ; COND: the rocks of classes 0..PAR are gone
@@ -72,10 +73,12 @@ MSEV:   .byte   0               ; event bits, set by hooks (tsb), read by MC_EV
 
 ; -----------------------------------------------------------------------------
 ; Resident helpers: what the engine needs of the RAM under the window. Reached
-; by WCALL, so A is the answer.
+; by WCALL, so A is the answer. They live UNDER the window themselves (SHAPES,
+; $9800+, copied at power-on): WCALL has already turned the window off when it
+; jumps, and nothing else ever calls them - so they cost no flight RAM at all.
 ; -----------------------------------------------------------------------------
         .pushseg
-        .segment "CODE6"
+        .segment "SHAPES"
 ms_satn:                                ; A = 1 when the hold has a teleport's worth
         lda     SATN
         cmp     #SATN_TP_COST

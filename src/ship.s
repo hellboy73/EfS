@@ -363,7 +363,13 @@ do_ship:
 ; way they do for the world objects. star_rebase_full recomputes every base from
 ; whatever the camera point now is, so the question never has to be answered -
 ; and if the field does jump one frame, you did just teleport.
+;
+; LOADER CODE (bank 8): it runs once a jump, so it is entered through ld_enter
+; (LD_TELE, satn.s satn_teleport) and costs no flight RAM. Nothing it reads is
+; under the window - the ship's state, TPQ (UPPER), smul16q7, sfx_fire.
 ; -----------------------------------------------------------------------------
+        .pushseg
+        .segment "LDCODE"
 do_teleport:
         inc     TPCNT
         lda     #SE_TELEPORT            ; here and not at the FIRE2 edge: TPGO
@@ -471,6 +477,7 @@ do_teleport:
         eor     #$80
         sta     BASEHEAD
         rts
+        .popseg
 
 ; -----------------------------------------------------------------------------
 ; vel_shl — MA (signed 16) -> MA/MAT (signed 24), shifted by this tier's TIER_SHL.

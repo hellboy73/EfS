@@ -3312,126 +3312,94 @@ foe_nrm:
         lda     #$7F
 :       rts
 
-; foe_vn - FEVN = v . n.
+; foe_vn / foe_vt - FEVN = v . n, FEVT = v . t, with t = (-ny, nx). One body,
+; fe_vdot, for both: the tangent IS the normal turned a quarter, so it is the
+; same dot with (-ny, nx) handed in. Exactly what two copies computed:
+; smul16q7 is sign-magnitude, so x * (-ny) is -(x * ny) to the bit, and FENX /
+; FENY never reach -128 (foe_nrm stops at 127).
 foe_vn:
-        ldx     FEI
-        lda     FOEVXL,x
-        sta     MAL
-        lda     FOEVXH,x
-        sta     MAH
         lda     FENX
-        sta     MB
-        jsr     smul16q7
+        ldx     FENY
+        jsr     fe_vdot
         lda     MAL
         sta     FEVNL
         lda     MAH
-        sta     FEVNH
-        ldx     FEI
-        lda     FOEVYL,x
-        sta     MAL
-        lda     FOEVYH,x
-        sta     MAH
-        lda     FENY
-        sta     MB
-        jsr     smul16q7
-        clc
-        lda     MAL
-        adc     FEVNL
-        sta     FEVNL
-        lda     MAH
-        adc     FEVNH
         sta     FEVNH
         rts
-
-; foe_vt - FEVT = v . t, t = (-ny, nx): vy*nx - vx*ny.
 foe_vt:
-        ldx     FEI
-        lda     FOEVYL,x
-        sta     MAL
-        lda     FOEVYH,x
-        sta     MAH
-        lda     FENX
-        sta     MB
-        jsr     smul16q7
+        ldx     FENX
+        jsr     fe_tx                   ; A = -ny
+        jsr     fe_vdot
         lda     MAL
         sta     FEVTL
         lda     MAH
         sta     FEVTH
+        rts
+
+; fe_vdot - MA = vx * A + vy * X (Q0.7 each), v = this UFO's (FEI) velocity.
+; The first product and the Y weight wait on the stack. Y is not touched.
+fe_vdot:
+        phx                             ; the Y weight
+        sta     MB
         ldx     FEI
         lda     FOEVXL,x
         sta     MAL
         lda     FOEVXH,x
         sta     MAH
-        lda     FENY
-        sta     MB
         jsr     smul16q7
-        sec
-        lda     FEVTL
-        sbc     MAL
-        sta     FEVTL
-        lda     FEVTH
-        sbc     MAH
-        sta     FEVTH
+        lda     MAH                     ; vx * A, high byte first so the low
+        pha                             ;   byte comes off first
+        lda     MAL
+        pha
+        tsx
+        lda     $0103,x                 ; (under the product: the Y weight)
+        sta     MB
+        ldx     FEI
+        lda     FOEVYL,x
+        sta     MAL
+        lda     FOEVYH,x
+        sta     MAH
+        jsr     smul16q7
+        pla
+        clc
+        adc     MAL
+        sta     MAL
+        pla
+        adc     MAH
+        sta     MAH
+        pla                             ; (the Y weight, dropped)
         rts
 
-; foe_addn - v += FET * n.
+; fe_tx - A = -FENY: the tangent's X weight.
+fe_tx:  lda     FENY
+        eor     #$FF
+        inc     a
+        rts
+
+; foe_addn / foe_addt - v += FET * n, v += FET * t, t = (-ny, nx): fe_vadd with
+; the direction in A/X, the same way.
 foe_addn:
-        lda     FET0
-        sta     MAL
-        lda     FET1
-        sta     MAH
         lda     FENX
-        sta     MB
-        jsr     smul16q7
-        ldx     FEI
-        clc
-        lda     FOEVXL,x
-        adc     MAL
-        sta     FOEVXL,x
-        lda     FOEVXH,x
-        adc     MAH
-        sta     FOEVXH,x
-        lda     FET0
-        sta     MAL
-        lda     FET1
-        sta     MAH
-        lda     FENY
-        sta     MB
-        jsr     smul16q7
-        ldx     FEI
-        clc
-        lda     FOEVYL,x
-        adc     MAL
-        sta     FOEVYL,x
-        lda     FOEVYH,x
-        adc     MAH
-        sta     FOEVYH,x
-        rts
-
-; foe_addt - v += FET * t, t = (-ny, nx).
+        ldx     FENY
+        bra     fe_vadd
 foe_addt:
-        lda     FET0
-        sta     MAL
-        lda     FET1
-        sta     MAH
-        lda     FENY
-        sta     MB
-        jsr     smul16q7
+        ldx     FENX
+        jsr     fe_tx
+
+; fe_vadd - v += FET * (A, X), FET signed 16, the weights Q0.7.
+fe_vadd:
+        phx
+        jsr     fe_fmul
         ldx     FEI
-        sec
+        clc
         lda     FOEVXL,x
-        sbc     MAL
+        adc     MAL
         sta     FOEVXL,x
         lda     FOEVXH,x
-        sbc     MAH
+        adc     MAH
         sta     FOEVXH,x
-        lda     FET0
-        sta     MAL
-        lda     FET1
-        sta     MAH
-        lda     FENX
-        sta     MB
-        jsr     smul16q7
+        pla
+        jsr     fe_fmul
         ldx     FEI
         clc
         lda     FOEVYL,x
@@ -3441,6 +3409,13 @@ foe_addt:
         adc     MAH
         sta     FOEVYH,x
         rts
+fe_fmul:                                ; MA = FET * A
+        sta     MB
+        lda     FET0
+        sta     MAL
+        lda     FET1
+        sta     MAH
+        jmp     smul16q7
 
 ; foe_vcap - each axis of the velocity clamped to +/-FOE_VCAP.
 foe_vcap:
