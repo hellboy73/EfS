@@ -544,6 +544,7 @@ MESSAGES = [
         ("AX",  X, ""),
         ("S",   L, ""),
     ]),
+    ("IM_NO_SATN",    "NOT ENOUGH SATURNIUM", None),
 ]
 
 

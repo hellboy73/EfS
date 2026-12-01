@@ -105,7 +105,7 @@ run-tunnel: tunnel.bin
 	./madsim.exe --mix 0 --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart tunnel.bin
 
 run: $(CART)
-	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart $(CART)
+	./madsim.exe --mix 0 --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart $(CART)
 
 # Builds the cart itself first (preview.py runs make), so this is safe to call
 # on a clean tree.

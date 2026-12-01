@@ -548,6 +548,7 @@ SPK_LO:
         .byte   <IM_TUN_DUST_PH ; 24 COLLECT SATURNIUM DUST
         .byte   <IM_TUN_CLEAN_PH; 25 CLEAN RUN BONUS
         .byte   <IM_EXTRA_PH    ; 26 EXTRA SHIP BONUS
+        .byte   $00             ; 27 NOT ENOUGH SATURNIUM
 SPK_HI:
         .byte   $00             ;  0 HULL BREACH
         .byte   >IM_CRITICAL_PH ;  1 WARNING! HULL CRITICAL
@@ -576,8 +577,9 @@ SPK_HI:
         .byte   >IM_TUN_DUST_PH ; 24 COLLECT SATURNIUM DUST
         .byte   >IM_TUN_CLEAN_PH; 25 CLEAN RUN BONUS
         .byte   >IM_EXTRA_PH    ; 26 EXTRA SHIP BONUS
+        .byte   $00             ; 27 NOT ENOUGH SATURNIUM
 
-SPK_IDS     = 27                 ; ...and how many, for speech.s's assert
+SPK_IDS     = 28                 ; ...and how many, for speech.s's assert
 
 ; The ending's lines (ENDING in mkspeech.py), spoken by gate.s sector_frame.
 ; "SECTOR CLEARED": 15 phonemes

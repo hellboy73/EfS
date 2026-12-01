@@ -985,7 +985,13 @@ satn_teleport:
         jsr     satn_spend
         bcc     :+
         jmp     do_teleport
-:       rts
+:       lda     #IM_NO_SATN             ; nothing spent - and it says so (tail)
+        jmp     indicate_urgent
+
+        .pushseg
+        .segment "MSGDATA"
+IM_NO_SATN_S: .byte "NOT ENOUGH SATURNIUM", 0
+        .popseg
 
 ; -----------------------------------------------------------------------------
 ; satn_spend - A = a price. Carry SET: paid, SATN is that much lower. Carry
