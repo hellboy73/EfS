@@ -544,14 +544,14 @@ emit_ship:
 :       clc
         lda     SHOFFH
         adc     #<FBCX
-        sta     PBUF+0
+        pha
         tya
         adc     #>FBCX
-        sta     PBUF+1
-
-        jsr     shk_fold_ship_x         ; the screen shake - the ship never goes
-                                        ;   through zoom_fb, so it has to be
-                                        ;   folded in here explicitly, same "after
+        tay
+        pla
+        jsr     shk_add_x               ; the screen shake - the ship never goes
+        sta     PBUF+0                  ;   through zoom_fb, so it has to be
+        sty     PBUF+1                  ;   folded in here explicitly, same "after
                                         ;   the zoom" rule as a rock's (objects.s)
 
         ldy     #$00                    ; cy = FBCY + SHOFX, the cross lean
@@ -561,12 +561,14 @@ emit_ship:
 :       clc
         lda     SHOFXH
         adc     #<FBCY
-        sta     PBUF+2
+        pha
         tya
         adc     #>FBCY
-        sta     PBUF+3
-
-        jsr     shk_fold_ship_y         ; ...and its Y half
+        tay
+        pla
+        jsr     shk_add_y               ; ...and its Y half
+        sta     PBUF+2
+        sty     PBUF+3
 
         stz     PBUF+4                  ; ANGLE: nose fixed up (4.3) - no spin
                                         ;   to fold in, unlike a rock's

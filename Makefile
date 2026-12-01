@@ -9,7 +9,6 @@
 # cartridge is one image and the paths it needs — roms/, assets/ — hang off the
 # root too. proto/ is frozen; nothing in this build reads from it.
 
-DEMO ?= 0
 TUNTEST ?= 0                    # 1: power on straight into the tunnel (make run-tunnel)
 CART  = cart.bin
 
@@ -52,20 +51,20 @@ all: $(CART)
 # (rock_destroy, foe_kill) instead of poking the state those routines would
 # have left behind - which is how a bench ends up agreeing with itself.
 $(CART): $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln cart.lbl --asm-define DEMO=$(DEMO) --asm-define TUNTEST=$(TUNTEST) $(UNITS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln cart.lbl --asm-define TUNTEST=$(TUNTEST) $(UNITS)
 
 # THE TUNNEL ALONE, for working on it: a second image that powers on straight into
 # the tunnel - no intro, no title, no sector, no hunting for the gate - and flies it
 # again and again (FIRE restarts it). Its own files, so the real cart.bin and
 # cart.lbl are left as they were. `make run-tunnel`, or run_tunnel.bat.
 tunnel.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln tunnel.lbl --asm-define DEMO=0 --asm-define TUNTEST=1 $(UNITS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln tunnel.lbl --asm-define TUNTEST=1 $(UNITS)
 
 # THE FORCE FIELD'S TEST LEVEL: a third image whose new game starts in level 2,
 # FORCE FIELD TEST (levels.s) - the trainer's FIRE2 on the other pad turns the
 # field visible / invisible. `make run-fftest`.
 fftest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln fftest.lbl --asm-define DEMO=0 --asm-define TUNTEST=0 --asm-define FFTEST=1 $(UNITS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln fftest.lbl --asm-define TUNTEST=0 --asm-define FFTEST=1 $(UNITS)
 
 run-fftest: fftest.bin
 	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart fftest.bin
@@ -74,7 +73,7 @@ run-fftest: fftest.bin
 # ghost rocks round the start and four dormant enemies ahead; the trainer's FIRE2
 # on the other pad wakes them (ghosts.s). `make run-ghtest`.
 ghtest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln ghtest.lbl --asm-define DEMO=0 --asm-define TUNTEST=0 --asm-define GHTEST=1 $(UNITS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln ghtest.lbl --asm-define TUNTEST=0 --asm-define GHTEST=1 $(UNITS)
 
 run-ghtest: ghtest.bin
 	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart ghtest.bin
@@ -83,7 +82,7 @@ run-ghtest: ghtest.bin
 # human base wrecked (a segment gone, sparking), two wrecked freighters and a live
 # one going by. `make run-wrtest`.
 wrtest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln wrtest.lbl --asm-define DEMO=0 --asm-define TUNTEST=0 --asm-define WRTEST=1 $(UNITS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln wrtest.lbl --asm-define TUNTEST=0 --asm-define WRTEST=1 $(UNITS)
 
 run-wrtest: wrtest.bin
 	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart wrtest.bin
@@ -92,7 +91,7 @@ run-wrtest: wrtest.bin
 # for it while the ship is farther off (base.s bs_think); the ship starts to the
 # south. `make run-sgtest`.
 sgtest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln sgtest.lbl --asm-define DEMO=0 --asm-define TUNTEST=0 --asm-define SGTEST=1 $(UNITS)
+	cl65 -g -t none -C cart.cfg -o $@ -Ln sgtest.lbl --asm-define TUNTEST=0 --asm-define SGTEST=1 $(UNITS)
 
 run-sgtest: sgtest.bin
 	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart sgtest.bin

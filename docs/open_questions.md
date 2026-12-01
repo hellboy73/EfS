@@ -694,7 +694,7 @@ remains open is the implementation of the three mission types the script needs:
 each shows on the HUD.
 
 One piece of "clear the field" is settled and built: **what counts as a rock
-left**. `shots.s rocks_left` is the sum of `RKLIVE` over classes 0 to 3 — the
+left**. the count is the sum of `RKLIVE` over classes 0 to 3 — the
 smallest class is debris and is excluded (`design_technical.md` 11.6), because
 counting it would make the remaining work jump *upwards* every time the player
 destroyed something and the game itself removes it off camera. Nothing reads the
@@ -784,11 +784,11 @@ class only, separate from "clear the field" (TBD, from a design conversation
 2026-09-16).** The idea: split "destroy the rocks" into two objectives that pay
 out differently, instead of one shared counter.
 
-- **Level completion stays exactly as F1 has it** — `rocks_left` over classes
+- **Level completion stays exactly as F1 has it** — `RKLIVE` over classes
   0-3, a percentage of the larger clusters, untouched by this. Nothing here
   changes what finishes a level.
 - **Only the smallest class (4, already debris — design_technical.md 11.6,
-  already excluded from `rocks_left` because the game removes it off-camera on
+  already excluded from `RKLIVE` because the game removes it off-camera on
   its own, F1) pays a resource.** The larger classes pay nothing. That makes
   finishing off debris the one thing worth doing to it, and closes off farming
   by over-fragmenting a big rock for reward, since none of the intermediate
@@ -890,7 +890,7 @@ and run.
   zoom-out puts more on the screen: with a cap, the zoom cannot be what brings the
   crowd, but does the budget still assume the widest zoom?
 * **The cost table.** One number an appearance, measured by replaying a dump's
-  command list on the GPU (as 11.49 did), stored beside `EN_R` in `enemies.s`, or
+  command list on the GPU (as 11.49 did), stored beside the `EN_*_R` constants in `enemies.s`, or
   worked out by the enemy editor from the vertex count. The clipping penalty is real
   (a UFO half off the edge cost 14.8 k for its hull against 9 k) and is not in a
   per-appearance number.
@@ -1524,7 +1524,7 @@ the Saturnium collected in this passage, never a pod. Open:
 * Its music (none now; the effects stay as they are).
 * ~~The ship for points~~ - settled 2026-10-15: every 20,000 points, up to 9 ships (11.45).
 * **Built 2026-10-13: the tunnel flies (`src/tunnel.s`, TUNCODE bank 10 -> TUNRAM, the third DEMO_RAM tenant).**
-  Entered by flying into the exit gate (DEMO=0), `make run-tunnel` / `run_tunnel.bat` boots straight into it
+  Entered by flying into the exit gate, `make run-tunnel` / `run_tunnel.bat` boots straight into it
   (TUNTEST=1, FIRE skips to the rush), `make tunnel-test` = `tools/tunnel_bench.py` is its own bench (minutes
   less than `preview.py`). What is in: the 300 x 300 cockpit (`tunnel_hud.png`, background layer, centred),
   32 DUST stars (the near field, a torus, born at 510 and projected rel*F/z) + 32 FAR stars (pixels at infinity,
@@ -1562,7 +1562,7 @@ the Saturnium collected in this passage, never a pod. Open:
   5. **The states round it**: the picture / summary / story between the tunnel and the next sector (the
      tunnel now exits straight to `set_state_field`); the 0.1 s reload hitch hidden under a blind.
   6. **Entry**: only the exit gate (and `run-tunnel`); the original idea was a test tunnel at the start of the
-     test level, straight ahead of the ship. DEMO=1 (the expo build) still skips the tunnel.
+     test level, straight ahead of the ship.
   7. **Sound**: the effects stay as they are for now (the user, 2026-10-15); the tunnel's own music comes
      later (the title theme is stopped on entry).
   8. **Budget**: 16 rocks at once have been measured only for CPU and for a typical frame; the GPU worst case

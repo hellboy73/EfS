@@ -424,9 +424,11 @@ add_radar_occluder:
         rts
 
 ; -----------------------------------------------------------------------------
-; radar_census / radar_alloc - who gets this frame's RAD_MAX slots.
+; radar_alloc - who gets this frame's RAD_MAX slots.
 ; -----------------------------------------------------------------------------
-; RKLIVE is the population per class, counted once when the level loads; the
+; RKLIVE is the population per class, counted once when the level loads (by
+; objects.s rock_kin, as load_level places each rock - lb_field then calls this
+; once, a plain jsr from the loader: nothing here is under the window); the
 ; moment anything destroys a rock it decrements that, so the allocation below
 ; retunes itself with no event and nothing to remember to call.
 ;
@@ -443,26 +445,6 @@ add_radar_occluder:
 ; That is the cheap way to be wrong: the alternative is plotting every small rock
 ; in the field to discover the big ones were going to take every slot anyway.
 ; -----------------------------------------------------------------------------
-radar_census:
-        stz     RADDOWN                 ; a restart must not inherit an outage,
-        ldx     #$04                    ;   and nothing zeroes cartridge RAM
-:       stz     RKLIVE,x
-        dex
-        bpl     :-
-        ldx     NROCK
-        beq     radar_alloc
-@lp:    dex
-        ldy     OBJSHP,x                ; read-add-write, because INC abs,y does
-        cpy     #$05                    ;   not exist - the same trap occ_bands
-        bcs     @skip                   ;   documents. SHP_DEAD is past the end
-        lda     RKLIVE,y                ;   of the table too; this only matters
-        inc     a                       ;   if a census is ever taken AFTER
-        sta     RKLIVE,y                ;   something has been shot, which today
-@skip:                                  ;   nothing does
-        cpx     #$00
-        bne     @lp
-        ; fall through
-
 radar_alloc:
         lda     #RAD_MAX
         sta     RADLEFT                 ; slots still to hand out

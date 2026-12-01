@@ -2218,8 +2218,8 @@ spl_clamp:
 ; into, and so that a hit has something to scatter; they are a special effect
 ; with collision, not part of the field the player is clearing. So the moment
 ; one has drifted RECYC_FAR from the ship it is dropped, without ceremony and
-; without ever being seen to go - and `rocks_left` does not count them in the
-; first place.
+; without ever being seen to go - and the mission's rock count (RKLIVE, classes
+; 0..3, mission.s) does not count them in the first place.
 ;
 ; That is what makes the split affordable. A destroyed rock becomes two of the
 ; next class down, so the field multiplies, and the leaf of that cascade is
@@ -2307,27 +2307,6 @@ recyc_drop:
         inc     NRECYC
         rts
 
-; -----------------------------------------------------------------------------
-; rocks_left — A = how many rocks the player still has to break.
-; -----------------------------------------------------------------------------
-; Classes 0 to 3, and NOT the smallest: the 16s are debris (see rock_sweep) and
-; counting them would make a level's remaining work jump upwards every time
-; something was destroyed. RKLIVE is maintained by rock_kill, rock_split and
-; recyc_drop between them, so this is a sum and never a walk of the field.
-;
-; Nothing reads it yet - the mission types are open (open_questions.md F1) - and
-; it is here because "how many are left" is the one number all three of them
-; need and it must mean the same thing to all three.
-rocks_left:
-        lda     RKLIVE+0
-        clc
-        adc     RKLIVE+1
-        clc
-        adc     RKLIVE+2
-        clc
-        adc     RKLIVE+3
-        rts
-
 ; A, a signed byte of position HIGH bytes. Carry SET if it is at least RECYC_FAR
 ; away - and the wrap is free, because a high-byte subtract read as signed is
 ; already the short way round the torus.
@@ -2405,8 +2384,12 @@ SHOT_PUSH:  .word     $0200,   $0200,   $0300,   $0400,   $0500
 ; and SPIN_G is worked out from it by the ASSEMBLER, so the two can never drift
 ; apart and there is nothing here to mistype. The same reason physics.s writes
 ; RECIP64 as an expression instead of sixty-four numbers.
-SPIN_RIM:   .word    48,     96,    192,    384,    768
-SPIN_G:     .word   128*48/78, 128*96/52, 128*192/26, 128*384/14, 128*768/6
+SPIN_RIM0   = 48                ; (constants, not a table: only SPIN_G and
+SPIN_RIM1   = 96                ;   preview.py read them)
+SPIN_RIM2   = 192
+SPIN_RIM3   = 384
+SPIN_RIM4   = 768
+SPIN_G:     .word   128*SPIN_RIM0/78, 128*SPIN_RIM1/52, 128*SPIN_RIM2/26, 128*SPIN_RIM3/14, 128*SPIN_RIM4/6
 
 ; block group -> its first block in EXPL_OFF, so expl_one needs no multiply to
 ; find one. The same shape as shapes.s's CLASS_BASE, and for the same reason.

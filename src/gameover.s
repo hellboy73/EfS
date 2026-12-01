@@ -77,11 +77,6 @@ IDLE_DIST   = 350*16            ; where it appears, world units straight down
 IDLE_SPD    = 120               ; ...and the course it opens on, px/s
         .assert IDLE_DIST < FOE_SEE, error, "gameover.s: the hunter must appear inside FOE_SEE, or it patrols past"
 
-IDLE_FRAMES = 603               ; 10 s at 60.317 Hz: how long GAME OVER and the
-                                ;   ending wait for FIRE before the demo goes
-                                ;   back to the title. The clock is PF_WAITL/H
-                                ;   (screens.s), which nothing uses in flight
-
 GO_BLANK    = 0                 ; what OVWANT and OVC can be
 GO_OVER     = 1
 GO_FIRE     = 2
@@ -280,22 +275,6 @@ over_wait:
         jmp     ld_request              ;   its steps on the next frames
 
 over_idle:
-.if DEMO
-        lda     PF_WAITL
-        bne     :+
-        dec     PF_WAITH
-:       dec     PF_WAITL
-        lda     PF_WAITL
-        ora     PF_WAITH
-        bne     @ret
-        lda     #SC_INTRO               ; its dark-and-clear steps, and then
-        sta     SCR_STATE               ;   with SCR_SKIP set the title, not the
-        stz     SCR_PH                  ;   logo: the intro is power-on's only
-        stz     SCR_T
-        lda     #1
-        sta     SCR_SKIP
-@ret:
-.endif
         rts
 
 ; -----------------------------------------------------------------------------
@@ -459,17 +438,11 @@ lb_state:
         sta     HUD_L2+C_LABEL_NUM+1
         lda     #'1'
         bra     @tag
-@test:  adc     #LV_FIRST + '1' - 2 * DEMO  ; ...a test level 1-based too (C clear)
+@test:  adc     #LV_FIRST + '1'  ; ...a test level 1-based too (C clear)
 @one:   ldx     #' '                    ;   - the demo flies level 1 of levels.s
         stx     HUD_L2+C_LABEL_NUM+1    ;   and calls it LEVEL: 0
 @tag:   sta     HUD_L2+C_LABEL_NUM
         .assert LV_COUNT <= 19, error, "gameover.s: lb_state prints a level number as at most 1 and a digit"
-.if DEMO
-        lda     #<IDLE_FRAMES           ; the demo's idle clock (over_idle) starts
-        sta     PF_WAITL                ;   full: nothing counts it down until
-        lda     #>IDLE_FRAMES           ;   GAME OVER is up
-        sta     PF_WAITH
-.endif
         stz     IDLEC                   ; ...nobody has been idle yet
         stz     GSTATE                  ; ...the game is a game again
         stz     SHIPGONE
@@ -521,8 +494,10 @@ lb_state:
         stz     KNBXH
         stz     KNBYL
         stz     KNBYH
+.if RAM_ROCK_HP
         lda     #$FF
         sta     SHIPKILL_PEND
+.endif
         stz     BGFLASH                 ; idle - nothing zeroes cartridge RAM
                                         ;   for us, and a stray 1 here would
                                         ;   open the game on a lit screen
@@ -536,7 +511,7 @@ lb_state:
         jsr     shots_init              ; every gun and puff slot free - nothing
                                         ;   zeroes cartridge RAM for us
         jsr     lsr_reset               ; ...the gun chosen, the beam dark
-        WCALL   satn_reset              ; ...no Saturnium in flight - but the
+        jsr     satn_reset              ; ...no Saturnium in flight - but the
                                         ;   hold and the armour's carry are the
                                         ;   ship's, and it keeps them: satn_reset
                                         ;   leaves SATN/SATARM alone, and
@@ -552,9 +527,10 @@ lb_field:
         sta     BASEHEAD                ;   level can start on (128, FORCE FIELD
                                         ;   TEST), and then nothing was built and
                                         ;   the whole field drew on the ship
-        WCALL   radar_census            ;   The radar's per-class rock count is
-        rts                             ;   taken here, once, off the field
-                                        ;   load_level just built - see radar_sens.
+        stz     RADDOWN                 ; a restart must not inherit an outage
+        jmp     radar_alloc             ;   The radar's per-class rock count
+                                        ;   (RKLIVE) was taken as load_level
+                                        ;   placed the field - see radar_sens.
                                         ;   load_foes comes AFTER it: it places
                                         ;   enemies on rocks (foe_mount)
 

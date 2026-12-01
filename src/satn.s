@@ -1053,9 +1053,12 @@ satn_armour:
 ; the circle with their ages staggered, so it never starts in step. NOT the hold:
 ; SATN and SATARM are the ship's and a sector keeps them - game_start zeroes them
 ; for a new game. (level_begin used to read them back round this call; it runs
-; in the cartridge window now and cannot read under it - loader.s.) Reads its
-; own state under the window, so the loader calls it through WCALL.
+; in the cartridge window now and cannot read under it - loader.s.) LOADER
+; CODE (bank 8, a plain jsr from lb_state): it only WRITES the state under the
+; window, and its one scratch byte is LVTMP, the loader's own.
 ; -----------------------------------------------------------------------------
+        .pushseg
+        .segment "LDCODE"
 satn_reset:
         stz     EMPN                    ; ...and no EMP still growing (emp.s)
         stz     SATHMP
@@ -1064,24 +1067,23 @@ satn_reset:
 :       stz     SATPT,x
         dex
         bpl     :-
-        stz     SATCL                   ; direction 23i mod 64, age i mod 4
-        ldx     #$00
-:       lda     SATCL
-        asl     a
-        asl     a
-        sta     SATCH
+        ldy     #$00                    ; direction 23i mod 64, age i mod 4:
+        ldx     #$00                    ;   Y = direction << 2, stepping 23 << 2
+:       sty     LVTMP                   ;   (the << 2 drops the mod 64 for free)
         txa
         and     #SATR_LIFE-1
-        ora     SATCH
+        ora     LVTMP
         sta     SATRS,x
-        lda     SATCL
+        tya
         clc
-        adc     #23
-        sta     SATCL
+        adc     #23 << 2
+        tay
         inx
         cpx     #SATR_N
         bne     :-
         rts
+        .popseg
+        .assert SATR_LIFE <= 4, error, "satn.s: satn_reset packs the age into the direction's two low bits"
 
 ; --- tables -------------------------------------------------------------------
 SATR_TIER:  .byte   SATN_LSR_COST, 50, 100, 150, SATN_FULL ; tier = thresholds cleared

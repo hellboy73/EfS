@@ -16,65 +16,6 @@
 ; over an object it has already moved.
 ; =============================================================================
 ; -----------------------------------------------------------------------------
-; rock_kin — the part of a rock a level does not get to choose. Y = the object
-; slot and OBJSHP,y already set; A and X are clobbered, Y is not.
-; -----------------------------------------------------------------------------
-; A level says WHICH rock and WHERE. How that rock moves is a property of its
-; size class, so it is read here out of AST_VEL / AST_PHASE rather than stored
-; per rock: one of four drift vectors per class by (slot & 3), one of eight
-; starting spin phases by (slot & 7). Both hardcoded, so the field is identical
-; on every run and any oddity in it can be reproduced — and two rocks of the
-; same class in the same level still differ from each other.
-; -----------------------------------------------------------------------------
-rock_kin:
-        lda     #$00                    ; (stz has no abs,y mode)
-        sta     OBJXF,y
-        sta     OBJYF,y
-        sta     OBJANGF,y
-
-        lda     OBJSHP,y                ; velocity: AST_VEL[class][slot & 3],
-        asl     a
-        asl     a                       ;   four bytes per vector, four vectors
-        asl     a                       ;   per class -> class * 16
-        asl     a
-        sta     LVTMP
-        tya
-        and     #$03
-        asl     a
-        asl     a
-        clc
-        adc     LVTMP
-        tax
-        lda     AST_VEL+0,x
-        sta     OBJVXL,y
-        lda     AST_VEL+1,x
-        sta     OBJVXH,y
-        lda     AST_VEL+2,x
-        sta     OBJVYL,y
-        lda     AST_VEL+3,x
-        sta     OBJVYH,y
-
-        tya                             ; a spread of starting spin phases, also
-        and     #$07                    ;   from a table rather than the LFSR
-        tax
-        lda     AST_PHASE,x
-        sta     OBJANG,y
-
-        ldx     OBJSHP,y                ; ...and its HIT POINTS, by size class -
-        lda     ROCK_HP,x               ;   the one rock property that has to
-        sta     OBJHP,y                 ;   survive going off camera, which is
-                                        ;   why it is an array and not derived
-
-        txa                             ; ...and its SPIN, COPIED out of the
-        asl     a                       ;   class's rate rather than read from it
-        tax                             ;   every frame. A hit twists this one
-        lda     AST_SPIN,x               ;   rock and must not twist its class,
-        sta     OBJSPNL,y               ;   so the rate has to belong to the rock
-        lda     AST_SPIN+1,x
-        sta     OBJSPNH,y
-        rts
-
-; -----------------------------------------------------------------------------
 ; load_level — build one level's opening state. X = the level (0..NLEVELS-1).
 ; -----------------------------------------------------------------------------
 ; Everything a level SAYS about its own start is in levels.s; this is the code
@@ -91,13 +32,12 @@ rock_kin:
 ; SHAPE_PICK, which gave the mix only in expectation; it is the pour below now,
 ; so a level that asks for four 192s gets four.
 ;
-; Velocity and spin stay out of the level data entirely — see rock_kin, which
-; is not called here: it reads the slot back, and this is LOADER CODE (loader.s)
-; - run in the cartridge window, in the level tables' own bank, so it reads
-; LVL_* straight but may only WRITE the object pool under the window.
-; field_settle, resident, does every rock's rock_kin and then init_cells, once
-; the field is placed. rock_kin reads only the slot and its class - no prng -
-; so doing them all afterwards lays out the same field the interleaved order did.
+; Velocity and spin stay out of the level data entirely — see rock_kin, called
+; for each rock as it is placed, with the class in A: this is LOADER CODE
+; (loader.s) - run in the cartridge window, in the level tables' own bank, so it
+; reads LVL_* straight but may only WRITE the object pool under the window, and
+; rock_kin is written to need nothing back from it. init_cells, resident (it
+; reads the positions back), buckets the field once it is placed.
 ; -----------------------------------------------------------------------------
         .pushseg
         .segment "LDCODE"
@@ -133,6 +73,10 @@ load_level:
         lda     LVL_N16,x
         sta     SCATN+4
 
+        ldx     #$04                    ; the radar's per-class census (RKLIVE,
+:       stz     RKLIVE,x                ;   radar.s): rock_kin counts every rock
+        dex                             ;   in as it is placed
+        bpl     :-
         stz     SLOT
         stz     SCATC                   ; pour class 0 (the 192s) first, one
                                         ;   class at a time. That makes the field
@@ -161,6 +105,8 @@ load_level:
         tax                             ;   still a draw, because which variant
         lda     TYPE_PICK,x             ;   a rock wears is not something a level
         sta     OBJTYPE,y               ;   has an opinion about
+        lda     SCATC
+        jsr     rock_kin                ; ...and how it moves (keeps Y)
         inc     SLOT
         bra     @clslp
 @clsnxt:
@@ -203,6 +149,8 @@ load_level:
         lda     LVREC+5
         and     LVTMP
         sta     OBJTYPE,y
+        lda     LVREC+4
+        jsr     rock_kin                ; ...and how it moves (keeps Y)
         inc     SLOT
         clc                             ; ...and on to the next six bytes
         lda     T0
@@ -218,9 +166,9 @@ load_level:
         jsr     free_init               ; ...and every slot it did not fill goes
                                         ;   on the free stack, for the split to
                                         ;   draw on
-        WCALL   field_settle            ; ...and the field is placed: each rock's
-        rts                             ;   motion, then the grid - both read the
-                                        ;   pool back, so resident (loader.s)
+        WCALL   init_cells              ; ...and the field is placed: the grid,
+        rts                             ;   which reads the pool back, so
+                                        ;   resident (loader.s)
 
 ; -----------------------------------------------------------------------------
 ; free_init / rock_alloc / rock_free — which slots are not carrying a rock.
@@ -263,20 +211,72 @@ free_init:
 @none:  lda     NFREE
         sta     NFREEMIN
         rts
-        .popseg
 
 ; -----------------------------------------------------------------------------
-; field_settle — load_level's resident half: rock_kin for every placed slot,
-; then fall into init_cells. Inside the window bracket (WCALL from the loader).
+; rock_kin — the part of a rock a level does not get to choose. Y = the object
+; slot, A = its class (0..4); X and A are clobbered, Y is not.
 ; -----------------------------------------------------------------------------
-field_settle:
-        ldy     NROCK                   ; count down: Y is rock_kin's slot, and
-        beq     init_cells              ;   the count can exceed 128
-:       dey
-        jsr     rock_kin                ; (keeps Y)
-        cpy     #$00
-        bne     :-
-        ; fall through
+; A level says WHICH rock and WHERE. How that rock moves is a property of its
+; size class, so it is read here out of AST_VEL / AST_PHASE rather than stored
+; per rock: one of four drift vectors per class by (slot & 3), one of eight
+; starting spin phases by (slot & 7). Both hardcoded, so the field is identical
+; on every run and any oddity in it can be reproduced — and two rocks of the
+; same class in the same level still differ from each other.
+;
+; LOADER CODE, and it only WRITES the pool: the class comes in A instead of
+; being read back out of OBJSHP (under the window), and the one scratch byte it
+; needs is on the stack. Its tables are in this bank with it.
+; -----------------------------------------------------------------------------
+rock_kin:
+        pha                             ; the class, for the HP and the spin
+        asl     a                       ; velocity: AST_VEL[class][slot & 3],
+        asl     a                       ;   four bytes per vector, four vectors
+        pha                             ;   per class -> (class*4 | slot&3) * 4
+        tya
+        and     #$03
+        tsx
+        ora     $0101,x                 ; (class*4, just pushed)
+        asl     a
+        asl     a
+        tax
+        pla
+        lda     AST_VEL+0,x
+        sta     OBJVXL,y
+        lda     AST_VEL+1,x
+        sta     OBJVXH,y
+        lda     AST_VEL+2,x
+        sta     OBJVYL,y
+        lda     AST_VEL+3,x
+        sta     OBJVYH,y
+
+        lda     #$00                    ; (stz has no abs,y mode)
+        sta     OBJXF,y
+        sta     OBJYF,y
+        sta     OBJANGF,y
+
+        tya                             ; a spread of starting spin phases, also
+        and     #$07                    ;   from a table rather than the LFSR
+        tax
+        lda     AST_PHASE,x
+        sta     OBJANG,y
+
+        plx                             ; the class
+        inc     RKLIVE,x                ; ...counted in (radar.s - not under the
+                                        ;   window, so INC is allowed)
+        lda     ROCK_HP,x               ; ...and its HIT POINTS - the one rock
+        sta     OBJHP,y                 ;   property that has to survive going
+                                        ;   off camera, which is why it is an
+                                        ;   array and not derived
+
+        txa                             ; ...and its SPIN, COPIED out of the
+        asl     a                       ;   class's rate rather than read from it
+        tax                             ;   every frame. A hit twists this one
+        lda     AST_SPIN,x              ;   rock and must not twist its class,
+        sta     OBJSPNL,y               ;   so the rate has to belong to the rock
+        lda     AST_SPIN+1,x
+        sta     OBJSPNH,y
+        rts
+        .popseg
 
 ; -----------------------------------------------------------------------------
 ; init_cells — bucket the whole field into the sector grid, once.
@@ -1011,67 +1011,28 @@ shk_scale:
         inc     a                       ;   other way round
         rts
 
-; shk_fold_ship/shk_fold_flame - fold SHAKEX/SHAKEY into the two objects that
-; never pass through zoom_fb (ship.s emit_ship, thrust.s do_flames both place
-; themselves relative to the screen centre directly). Four tiny subroutines
-; rather than the inline 16-bit signed-add idiom repeated at each of the four
-; call sites - CODE was already at the $2000-$5FFF ceiling, and a `jsr` here
-; costs 3 bytes there against ~24 inline; the bodies cost nothing HIDATA
-; would miss.
-shk_fold_ship_x:
-        ldy     #$00
-        bit     SHAKEX
-        bpl     :+
-        ldy     #$FF
-:       clc
-        lda     PBUF+0
+; shk_add_x/shk_add_y - A:Y (low:high) += SHAKEX/SHAKEY, signed. Folds the
+; screen shake into the two things that never pass through zoom_fb (ship.s
+; emit_ship, thrust.s do_flames place themselves relative to the screen centre
+; directly): each computes its centre into A:Y and stores what comes back. One
+; body for both axes and both callers - it used to be four copies of it. X is
+; untouched; the flags are not kept.
+shk_add_x:
+        clc
         adc     SHAKEX
-        sta     PBUF+0
-        tya
-        adc     PBUF+1
-        sta     PBUF+1
-        rts
-
-shk_fold_ship_y:
-        ldy     #$00
-        bit     SHAKEY
-        bpl     :+
-        ldy     #$FF
-:       clc
-        lda     PBUF+2
+        pha
+        lda     SHAKEX                  ; (C survives the lda)
+        bra     shk_hi
+shk_add_y:
+        clc
         adc     SHAKEY
-        sta     PBUF+2
-        tya
-        adc     PBUF+3
-        sta     PBUF+3
-        rts
-
-shk_fold_flame_x:
-        ldy     #$00
-        bit     SHAKEX
-        bpl     :+
-        ldy     #$FF
-:       clc
-        lda     FLCXL
-        adc     SHAKEX
-        sta     FLCXL
-        tya
-        adc     FLCXH
-        sta     FLCXH
-        rts
-
-shk_fold_flame_y:
-        ldy     #$00
-        bit     SHAKEY
-        bpl     :+
-        ldy     #$FF
-:       clc
-        lda     FLCYL
-        adc     SHAKEY
-        sta     FLCYL
-        tya
-        adc     FLCYH
-        sta     FLCYH
+        pha
+        lda     SHAKEY
+shk_hi: bpl     :+                      ; a negative shake: the high byte's -1
+        dey
+:       bcc     :+                      ; ...and the low byte's carry
+        iny
+:       pla
         rts
 
         .segment "CODE"                ; back to bank 0 for the rest of this file
@@ -1540,7 +1501,10 @@ TYPE_STEP:  .repeat 8, i
 ; per size class, picked by (index & 3): hardcoded, not random, so the field is
 ; the same every run and any oddity in it can be reproduced. Big rocks are slow;
 ; the 16-px chips are the fastest thing in the world that is not the ship.
+; In bank 8 with rock_kin, its only reader: none of these three tables costs RAM.
 ;                 vx        vy            class / px/s
+        .pushseg
+        .segment "LDCODE"
 AST_VEL:
         .word    $0220,  $0090           ; 192:  8.0 / 1.3
         .word   $FF20,   $01C0           ;      -3.4 / 6.6
@@ -1577,6 +1541,7 @@ AST_SPIN:
         .word   $0090           ;   0.56     7.5 s
         .word   $FF00           ;  -1.00     4.2 s
         .word   $0180           ;   1.50     2.8 s - the chips are frantic
+        .popseg
 
 ; HIT POINTS, per size class, written in HIT_HP (main.s) - one bullet's worth -
 ; so they still say how many shots a rock takes before it is gone: the smallest
@@ -1594,6 +1559,9 @@ ROCK_HP:    .byte  5*HIT_HP, 4*HIT_HP, 3*HIT_HP, 2*HIT_HP, 1*HIT_HP
 
 ; Starting spin phases, spread over the circle by (index & 7). Hardcoded for the
 ; same reason the velocities are: a reproducible field.
+        .pushseg
+        .segment "LDCODE"
 AST_PHASE:  .byte   0, 32, 64, 96, 128, 160, 192, 224
+        .popseg
 
         .segment "CODE"

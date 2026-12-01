@@ -492,7 +492,6 @@ def render_generated(model):
         ("EN_PW", [f"EN_{n}_PW" for n in names], "...of which become wreck pieces"),
         ("EN_AN", [f"EN_{n}_AN" for n in names], "playlist steps"),
         ("EN_AHOLD", [f"EN_{n}_AHOLD" for n in names], "game frames a step lasts"),
-        ("EN_R", [f"EN_{n}_R" for n in names], "collision circle, collision units"),
         ("EN_RBASE", [f"EN_{n}_RBASE" for n in names], "first row in EN_PLO/EN_PHI"),
         ("EN_ABASE", [f"EN_{n}_ABASE" for n in names], "first step in EN_ANIM"),
     ):

@@ -154,9 +154,9 @@ START_LEVEL = 4                 ; WRECK TEST (levels.s)
 .elseif SGTEST
 START_LEVEL = 5                 ; SIEGE TEST (levels.s)
 .else
-START_LEVEL = DEMO              ; (0 = MINING ZONE, 1 = SECTOR ZERO - the demo's)
+START_LEVEL = 0                 ; MINING ZONE
 .endif
-LSEL_ON = (!DEMO) && (!(FFTEST || GHTEST || WRTEST || SGTEST))
+LSEL_ON = (!(FFTEST || GHTEST || WRTEST || SGTEST))
                                 ; 1: the title's FIRE opens the SECTOR SELECT
                                 ;   (screens.s) and a new game starts in the
                                 ;   sector picked there - START_LEVEL is then
@@ -219,27 +219,23 @@ DBG_SATN_CELL = 0
 ; TEMPORARY - THE TRAINER: test cheats on the SECOND pad (trainer.s says which
 ; is which, and what each control does). 1 while the game is being tuned; 0
 ; takes every byte of it out of the image, and it ships at 0.
-; DEMO = 1 builds the expo demo (alpha v0.6): the trainer out, three ships, the
-; radar showing only the mission's rocks, the idle loop back to the title, the
-; spoken ending, and sector zero (level 1) as the only sector. 0 is the game as
-; it is developed: trainer on, five ships, the full radar, MINING ZONE, and
-; SECTOR COMPLETED leading to the next sector. Build the demo with:
-;     make DEMO=1 -B        (and the game again with plain  make -B)
-.ifndef DEMO
-DEMO          = 0
-.endif
-TRAINER       = 1 - DEMO
+TRAINER       = 1
+
+; PARKED: a ram costs the ROCK hit points too (physics.s ship_respond), the
+; kill deferred to after do_objects' grid walk (rock_take_hit_deferred,
+; ship_kill_pending). Disabled by request; 0 takes every byte of it out - 60 B
+; of UPPER and a call every frame - and 1 brings it back.
+RAM_ROCK_HP   = 0
 
 ; TEMPORARY, likewise: one letter on the BACKGROUND at line 3, cell 36 - C while CPU1 is degraded (fuse.s DEGR), G while
 ; the zoom brake holds after a real GPU overrun (GPU_LAST), Z while ZCAP is
-; above 0 for any reason, blank when the brake is off. cam.s dbg_brake. Off in
-; the demo build; 0 takes every byte of it out.
+; above 0 for any reason, blank when the brake is off. cam.s dbg_brake. 0 takes every byte of it out.
 DBG_BRAKE     = TRAINER
 
 ; TEMPORARY, likewise: the CPU load's high-water marks, kept in RAM at
 ; $70CB-$70CE for an F2 dump - the highest FRAME_LOAD, that frame's checkpoint,
 ; the highest tail cost, the late-frame count (fuse.s dbg_load). Nothing on
-; screen. Off in the demo build.
+; screen.
 DBG_LOAD      = TRAINER
 
 ; Which opcode draws a rock. All three are the SAME command - one closed figure
@@ -1407,9 +1403,11 @@ frame_body:
         jsr     emit_asteroids          ; ...which also registers their occluder
                                         ;   discs, which do_stars needs: it is the
                                         ;   one pass that has to run after them
+.if RAM_ROCK_HP
         jsr     ship_kill_pending        ; a rock a ship collision took to 0 HP
                                         ;   this frame (physics.s ship_respond)
                                         ;   waits until here for the same reason
+.endif
                                         ;   do_shots itself waits - see its note,
                                         ;   just below
         jsr     do_shots                ; the gun: fire, fly, hit, draw. AFTER

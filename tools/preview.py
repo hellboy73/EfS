@@ -950,7 +950,7 @@ EXPL_SETS = shots_const("EXPL_SETS")
 EXPL_SIZES = shots_const("EXPL_SIZES")
 EXLIVE, EXAGE, EXSET, EXN_A = 0x71A0, 0x71D0, 0x71C8, 0x71DB
 SPIN_MAX = shots_const("SPIN_MAX")      # the twist a hit puts on a rock
-SPIN_RIM = shots_words("SPIN_RIM")      # ...and what a hit on the rim is worth
+SPIN_RIM = [shots_const(f"SPIN_RIM{i}") for i in range(5)]      # ...and what a hit on the rim is worth
 OBJSPNL, OBJSPNH = 0x7400, 0x7600       # ...and the per-rock rate it changes
 NFREE_A, NFREEMIN_A, NRECYC_A = 0x62DC, 0x62DD, 0x62DE  # the free-slot stack
 FREEL_A, NBLOCK_A = 0x7700, 0x73A1      # ...its store, and the refusal counter
@@ -1346,7 +1346,7 @@ def hud_const(name):
     written in terms of - so the layout lives in ONE place and this bench cannot
     disagree with the cartridge about where a row is."""
     src = (SRC / "hud_game.s").read_text()
-    env = {"DEMO": 0}    # main.s's switch: the bench is the DEVELOPMENT build
+    env = {}
     for m in re.finditer("^([A-Z_][A-Z0-9_]*)" + chr(92) + "s*=" + chr(92) + "s*([^;" + chr(92) + "n]+)", src, re.M):
         try:
             env[m.group(1)] = int(eval(m.group(2).strip(), {}, dict(env)))

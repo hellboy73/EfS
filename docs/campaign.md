@@ -65,7 +65,7 @@ easy one**.
 
 Needs: freighters (built, `freight.s`); teleport on Saturnium (built);
 ghosts that sleep for good in this sector (built: `gh_wake` is never called);
-the gate is the ordinary `MS_ROCKS` on the largest class - the only check is that a ghost rock counts in `rocks_left` while it is hidden (to verify in `ghosts.s`).
+the gate is the ordinary `MS_ROCKS` on the largest class - the only check is that a ghost rock counts in `RKLIVE` while it is hidden (to verify in `ghosts.s`).
 
 ## Chapter 2 — CONTACT
 

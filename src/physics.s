@@ -1034,9 +1034,10 @@ ship_respond:
         sta     OBJVYH,x
 
         ; the rock's own HP is DISABLED here for now, by request - it still
-        ; gets its velocity share above and rock_take_hit_deferred is still
-        ; wired up (physics.s, below) for whenever this comes back; only the
-        ; jsr to it is pulled.
+        ; gets its velocity share above. rock_take_hit_deferred and
+        ; ship_kill_pending (below) are parked behind RAM_ROCK_HP (main.s)
+        ; for whenever this comes back: 1 assembles them, and the jsr to
+        ; rock_take_hit_deferred goes back in here.
         lda     #RAM_DMG
         jsr     ship_hurt               ; the ship still pays - then fall into
                                         ;   the separation below, same as
@@ -1474,6 +1475,7 @@ ship_separate:
         rts
 
 ; -----------------------------------------------------------------------------
+.if RAM_ROCK_HP
 ; rock_take_hit_deferred - X = the rock, A = the hit points the hit is worth.
 ; Same as shots.s's rock_take_hit (spend them, crack-shake on crossing
 ; CRACK_HP, a hit bigger than what is left is the last) EXCEPT the kill is
@@ -1504,6 +1506,7 @@ rock_take_hit_deferred:
 @dead:  stz     OBJHP,x
         stx     SHIPKILL_PEND
         rts
+.endif
 
 ; -----------------------------------------------------------------------------
 ; ship_hurt - A = the hit points this hit costs the ship. At 0, it breaks apart.
@@ -1598,6 +1601,7 @@ ship_hurt_pay:
         rts
 
 ; -----------------------------------------------------------------------------
+.if RAM_ROCK_HP
 ; ship_kill_pending - the deferred half of rock_take_hit_deferred. Called from
 ; main.s right after do_objects returns - the grid walk that made an immediate
 ; rock_destroy unsafe is over by then, and emit_asteroids/do_shots have not
@@ -1613,6 +1617,7 @@ ship_kill_pending:
         sta     SHIPKILL_PEND
         jmp     rock_destroy            ; tail call: its own rts returns for us
 @none:  rts
+.endif
 
         .segment "CODE"                 ; back to bank 0 for the rest of this file
 

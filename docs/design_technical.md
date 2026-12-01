@@ -882,7 +882,7 @@ These are settled and should not be re-opened without a reason:
    fires" is a number rather than a hope.
 
    The consequence worth naming: **"how many rocks are left" excludes the smallest
-   class** — `shots.s rocks_left` sums classes 0 to 3 and nothing else. Counting
+   class** — `RKLIVE` (radar.s), summed over classes 0 to 3 by mission.s, and nothing else. Counting
    debris would make a level's remaining work jump *upwards* every time the player
    destroyed something. See `open_questions.md` F1.
 7. Broad phase is a **sector grid** indexed by masked high bits of position.
@@ -1965,7 +1965,7 @@ These are settled and should not be re-opened without a reason:
     Where the text above and this differ, this is what is built. The window is 300 x 300
     **centred** (no stat and radio bars yet: they are 50 + 50 px, later); the cockpit art is
     on the background layer, so the flight draws over its thin lines. Entered by flying into
-    the exit gate (DEMO=0; DEMO=1 still goes to SECTOR COMPLETED), left after 3,600 frames
+    the exit gate, left after 3,600 frames
     by `set_state_field`. **A rock hit costs no Saturnium** (the user, 2026-10-13): it knocks
     the ship, shakes the view, throws the rock aside at its own depth and plays the sector's
     ram - the Saturnium is only ever gained, from **clouds** (DOT_PIXELS the size of a rock,
@@ -2882,7 +2882,7 @@ These are settled and should not be re-opened without a reason:
       is zeroed in `ld_power_on`, before the first `game_start` reads it -
       zeroing it in `scr_boot` (after `power_on`) loaded a garbage level and
       hung the machine on CPU NOT READY.
-    * **Switch:** `LSEL_ON` (main.s) is 1 in the plain build only; `DEMO=1` and
+    * **Switch:** `LSEL_ON` (main.s) is 1 in the plain build only;
       the test images (`FFTEST` &c.) go straight in with `START_LEVEL`.
       **Bytes:** UICODE +548 (bank 6, 164 left); LDCODE +60 (bank 8, 142 left).
     * **Checked** in headless madsim: every sector started from the select,

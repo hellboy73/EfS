@@ -23,8 +23,8 @@
 ;     silently. `inc X`, `dec X`, `lda X` on anything at $8000-$9FFF is a bug.
 ;     levels.s's old rule 2 ("between lv_open and lv_close, write but never
 ;     read") is now the rule for the whole loader.
-;   * a RESIDENT routine that reads that RAM - rock_kin, init_cells, foe_spawn,
-;     radar_census, satn_reset, indicate_msg - is called through WCALL, which
+;   * a RESIDENT routine that reads that RAM - init_cells, foe_spawn,
+;     indicate_msg - is called through WCALL, which
 ;     borrows the window back to RAM around it (win_off/win_on). A resident
 ;     routine that touches no window RAM (prng, hud_reset, shield_reset...) is
 ;     a plain jsr.
