@@ -57,6 +57,7 @@ MC_GHOST    = 14                ; ...PAR 0: a ghost rock found out (bumped or hi
 MA_FIND     = 1                 ; a FIND leaves the tower for the ship (pickup.s SPT_FIND)
 MA_LIVES    = 2                 ; the ships lost come back: up to 5, at least one more
 MA_POD      = 3                 ; MA_FIND, drawn as the escape capsule (EV_POD)
+MA_REPORT   = 4                 ; a FIND leaves the SHIP for the BASE (EV_BASE)
 MA_CAP      = $80               ; + n: the enemy cap (ghosts.s FCAP) becomes n - a
                                 ;   sector held at FCAP 0 starts waking its reserve
 
@@ -66,6 +67,8 @@ EV_FFHIT    = 2                 ; the ship or its bullet struck the field (ffiel
 EV_TOWER    = 4                 ; the tower came onto the screen (tw_seen)
 EV_POD      = $40               ; not an event: the find is drawn as a capsule (pk_draw
                                 ;   reads it as BIT's V)
+EV_BASE     = $80               ; not an event: the find flies to the base (pk_aim,
+                                ;   BIT's N)
 
 MS_STEP     = 5
 MS_PERIOD   = 14                ; ticks between reminders: 14 * 256 / 60.317 = 59 s
@@ -263,6 +266,19 @@ ms_act: tax
         and     #$7F                    ; MA_CAP + n
         sta     FCAP
         rts
+:       cmp     #MA_REPORT
+        bne     :+
+        lda     #EV_BASE                ; the report: from the ship, to the base
+        tsb     MSEV
+        lda     SHXL
+        sta     EXTXL
+        lda     SHXH
+        sta     EXTXH
+        lda     SHYL
+        sta     EXTYL
+        lda     SHYH
+        sta     EXTYH
+        bra     @spawn
 :       cmp     #MA_POD
         bne     :+
         lda     #EV_POD
@@ -280,7 +296,7 @@ ms_act: tax
         sta     EXTYL
         lda     LVL_FF_YH,x
         sta     EXTYH
-        lda     #SPT_FIND
+@spawn: lda     #SPT_FIND
         WCALL   pk_spawn
         rts
 @lives: lda     LIVES                   ; up to 5, and at least one
@@ -425,7 +441,26 @@ ms_load:
         sta     MSTP
         stz     MSEV
         stz     RSVQ                    ; ...and no wake queued from the last one
-        rts
+        ldx     CURLEV                  ; THE RADAR shows the rocks the WHOLE
+        ldy     LVL_MSO,x               ;   mission asks for (the user,
+@rc:    lda     MSTAB,y                 ;   2026-12-01): gate_load took track A's,
+        cmp     #MS_END_ID              ;   and any track B step on rocks widens
+        beq     @rd                     ;   RADCL to its classes 0..PAR
+        cmp     #MC_ROCKS
+        beq     @rk
+        cmp     #MC_BOTH
+        bne     @rn
+@rk:    ldx     MSTAB+1,y
+        inx
+        cpx     RADCL
+        bcc     @rn
+        stx     RADCL
+@rn:    tya
+        clc
+        adc     #MS_STEP
+        tay
+        bra     @rc
+@rd:    rts
 
 ; =============================================================================
 ; The script table (bank 8, with the levels): track A's record for every level,
@@ -481,7 +516,8 @@ MS_S2   = * - MSTAB                     ; 2-2: the laser
         MSEND
 MS_S3   = * - MSTAB                     ; 2-3: the report to the base
         MSTEP   MC_FOES,   0, IM_DEFEAT, 0, 0
-        MSTEP   MC_NEAR,  12, IM_REPORT, IM_DELIV, 0
+        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_REPORT  ; the report leaves the ship...
+        MSTEP   MC_EV,     EV_FIND, 0, IM_DELIV, 0     ; ...and lands in the base
         MSEND
 MS_S4   = * - MSTAB                     ; 3-1: the EMP
         MSTEP   MC_EMP,    0, IM_MINE, 0, 0

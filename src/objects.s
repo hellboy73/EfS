@@ -202,6 +202,13 @@ free_init:
         sbc     NFREE
         ldx     NFREE
         sta     FREEL,x
+        tax                             ; ...and the slot stamped DEAD: a slot
+        lda     #SHP_DEAD               ;   the level did not place keeps the
+        sta     OBJSHP,x                ;   last sector's class, and a walk over
+                                        ;   all NOBJ (ffield.s ff_emp) read those
+                                        ;   as rocks - 4-3's tower kept coming
+                                        ;   back (2026-12-01). A write only: the
+                                        ;   loader may not READ under the window
         inc     NFREE
         lda     #NOBJ
         sec

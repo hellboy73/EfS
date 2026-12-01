@@ -191,7 +191,9 @@ RAD_ERR_N   = 6                 ; the longest word plus its trailing space
 ; broken (levels.s MISN/MPAR, classes 0..MPAR) and no others. A mission that
 ; does not ask for rocks (kill the enemies, open exit) shows none. RADCL is
 ; that count of classes, set once per sector by gate_load from the mission it
-; has just read; radar_alloc spends its 48 slots biggest first within it. It
+; has just read and widened by mission.s ms_load to the rocks track B's steps
+; ask for (4-3's 64s inside the field); radar_alloc spends its 48 slots biggest
+; first within it. It
 ; used to be a build switch (DEMO's RAD_ROCKCL, alpha v0.6): the same idea,
 ; now the level's own.
 

@@ -259,7 +259,16 @@ Odstępstwa od tabel:
   w 32 stronach (512 px przy 1:1) od niej: oddala się, żeby ją pokazać, bez
   strzałki (`cam.s` `cam_tower`, `CAM_TWR`). Transportery nie.
 
-Brakuje: raport lecący do bazy (2-3).
+- **2-3, raport:** przy bazie (`MC_NEAR 12`) znajdźka-sześcian wylatuje ze
+  statku (`MA_REPORT`), leci w świecie do środka bazy (`pk_aim`, `EV_BASE`), a
+  jej dotarcie (`EV_FIND`) mówi "REPORT DELIVERED".
+
+- **Radar** pokazuje zawsze wszystkich wrogów i skały, których wymaga cała
+  misja: klasy toru A (`gate_load`) poszerzone o kroki toru B na skałach
+  (`ms_load`) – w 4-3 więc 192, 128 i 64, te same, które liczy EMP wieży.
+  Bezpiecznik radaru może nadal część wyciąć.
+
+Silnik misji ma wszystko z tabel powyżej.
 
 ## Otwarte
 

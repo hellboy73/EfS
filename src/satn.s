@@ -234,8 +234,11 @@ do_satn:
 @live:  stx     SATI
         and     #SPT_MASK               ; a mission's FIND flies in the world, at
         cmp     #SPT_FIND               ;   its own pace (the user, 2026-12-01):
-        beq     @rode                   ;   the ship's speed is not added to it
-        clc                             ; the ship's own step, first
+        bne     @ride                   ;   the ship's speed is not added to it -
+        jsr     pk_aim                  ;   and 2-3's report homes on the BASE
+        bcs     @arr                    ;   (pickup.s): d is set already
+        bra     @rode
+@ride:  clc                             ; the ship's own step, first
         lda     SATPXL,x
         adc     VELXH
         sta     SATPXL,x
@@ -264,7 +267,7 @@ do_satn:
         sbc     SATPYH,x
         sta     SATDYH
 
-        ldy     #$00                    ; arrived?
+@arr:   ldy     #$00                    ; arrived?
         jsr     satp_near
         bcs     @step
         ldy     #$02

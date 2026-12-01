@@ -97,7 +97,17 @@ pk_spawn:
         iny
         lda     SATPT+1
         bpl     @take
-        lda     SATPT                   ; both are: the older goes
+        lda     SATPT                   ; both are: never a mission's FIND - its
+        and     #SPT_MASK               ;   step waits for it to land, and there
+        cmp     #SPT_FIND               ;   is only ever one in flight, so the
+        beq     @take                   ;   other slot goes (Y = 1)...
+        lda     SATPT+1
+        and     #SPT_MASK
+        cmp     #SPT_FIND
+        bne     :+
+        dey                             ;   ...(Y = 0)
+        bra     @take
+:       lda     SATPT                   ; ...else the older goes
         and     #SATP_AGE
         sta     PKAGE
         lda     SATPT+1
@@ -158,6 +168,38 @@ pk_arrive:
         sta     SATN
         lda     #IM_EMP_GOT
         jmp     indicate_msg            ; tail
+
+; -----------------------------------------------------------------------------
+; pk_aim - satn.s do_satn, X = a FIND's slot: carry SET when it is 2-3's REPORT
+; (EV_BASE in MSEV, mission.s MA_REPORT), with d = the base - it, so it flies
+; to the base and lands in its middle; CLEAR: it homes on the ship as ever.
+; Inside the bracket: BSX/BSY and the pool are under the window. Keeps X. In
+; CODE8 (the run area too, loaded from another bank): bank 4, CODE4's, is full.
+; -----------------------------------------------------------------------------
+        .pushseg
+        .segment "CODE8"
+pk_aim:
+        bit     MSEV                    ; N = EV_BASE
+        bpl     @r
+        sec
+        lda     BSXL
+        sbc     SATPXL,x
+        sta     SATDXL
+        lda     BSXH
+        sbc     SATPXH,x
+        sta     SATDXH
+        sec
+        lda     BSYL
+        sbc     SATPYL,x
+        sta     SATDYL
+        lda     BSYH
+        sbc     SATPYH,x
+        sta     SATDYH
+        sec
+        rts
+@r:     clc
+        rts
+        .popseg
 
 ; -----------------------------------------------------------------------------
 ; pk_draw - satn.s do_satn: A = the pickup's tag (SATPT), FX/FY its full-res
