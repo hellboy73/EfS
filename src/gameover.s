@@ -445,31 +445,24 @@ LD_NSTEPS   = (* - ld_steps) / 2
 LD_NALL     = (* - ld_all) / 2
 
 lb_state:
-        lda     CURLEV                  ; THE LEVEL'S TAG, HUD row 2 cells 5..8,
+        lda     CURLEV                  ; THE LEVEL'S NUMBER, HUD row 2 cells 7..8,
         sec                             ;   written here once a sector and never
-        sbc     #LV_FIRST               ;   by hud_build_row2: "LEVEL 1-1" ..
-        bcc     @test                   ;   "LEVEL 5-3" (levels.s LV_FIRST)...
-        ldx     #'0'
-:       inx                             ; (X = the chapter, A = the sector - 3)
-        sbc     #3
-        bcs     :-
-        adc     #3 + '1'                ; (C clear)
-        sta     HUD_L2+C_LABEL+8
-        stx     HUD_L2+C_LABEL+6
-        lda     #'-'
-        sta     HUD_L2+C_LABEL+7
-        lda     #' '
-        sta     HUD_L2+C_LABEL+5
-        bra     @tagd
-@test:  adc     #LV_FIRST + '1' - 2 * DEMO  ; ...a test level "LEVEL: n", 1-based (C
-        sta     HUD_L2+C_LABEL+7        ;   clear) - the demo flies level 1 of
-        lda     #':'                    ;   levels.s and calls it LEVEL: 0
-        sta     HUD_L2+C_LABEL+5
-        lda     #' '
-        sta     HUD_L2+C_LABEL+6
-        sta     HUD_L2+C_LABEL+8
-@tagd:
-        .assert C_LABEL_NUM = C_LABEL + 7 && C_RIGHT = C_LABEL + 10, error, "gameover.s: lb_state's tag is cells 5..8 of the left field"
+        sbc     #LV_FIRST               ;   by hud_build_row2 (bank 1 is full): the
+        bcc     @test                   ;   campaign's levels are 1..15 (levels.s
+        cmp     #9                      ;   LV_FIRST)...
+        bcs     @two
+        adc     #'1'                    ; (C clear) 1..9
+        bra     @one
+@two:   sbc     #9                      ; (C set) 10..15: a 1 and the units
+        ora     #'0'
+        sta     HUD_L2+C_LABEL_NUM+1
+        lda     #'1'
+        bra     @tag
+@test:  adc     #LV_FIRST + '1' - 2 * DEMO  ; ...a test level 1-based too (C clear)
+@one:   ldx     #' '                    ;   - the demo flies level 1 of levels.s
+        stx     HUD_L2+C_LABEL_NUM+1    ;   and calls it LEVEL: 0
+@tag:   sta     HUD_L2+C_LABEL_NUM
+        .assert LV_COUNT <= 19, error, "gameover.s: lb_state prints a level number as at most 1 and a digit"
 .if DEMO
         lda     #<IDLE_FRAMES           ; the demo's idle clock (over_idle) starts
         sta     PF_WAITL                ;   full: nothing counts it down until

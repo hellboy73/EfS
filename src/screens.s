@@ -374,29 +374,33 @@ scr_newgame:                            ; lsel_frame's FIRE comes in here
 
 .if LSEL_ON
 ; -----------------------------------------------------------------------------
-; lsel_frame - SECTOR SELECT: the fifteen sectors, the pick between two arrows.
+; lsel_frame - LEVEL SELECT: the five chapters and their fifteen levels, the
+; pick between two arrows.
 ; -----------------------------------------------------------------------------
 ; For designing and testing the levels (the user, 2026-11-30); in the end it is
-; to become a CHAPTER select. The list is BACKGROUND text, written once under
-; the blinder - one string a frame, each auto-replayed into the other buffer -
-; so the frames after cost the GPU two sprites: the enemy arrows (cam.s,
+; to start a game from one of the five CHAPTERS. Levels are numbered 1..15 in
+; the game; a chapter is only a heading here and on the level's start screen
+; (the user, 2026-12-01). The list is BACKGROUND text, written once under the
+; blinder - one string a frame, each auto-replayed into the other buffer - so
+; the frames after cost the GPU two sprites: the enemy arrows (cam.s,
 ; arrows.s), RIGHT on the left of the pick and LEFT on its right. UP / DOWN
-; step one sector, LEFT / RIGHT a chapter (three), round at the ends; a held
-; stick steps again after LS_REP1 frames and then every LS_REPN. FIRE starts a
-; game in sector LSEL (lg_head, gameover.s).
+; step one level, LEFT / RIGHT three (a chapter), round at the ends; a held
+; stick steps again after LS_REP1 frames and then every LS_REPN. FIRE: the
+; level's start screens (brief_frame), then a game in level LSEL.
 ;
 ;   SCR_PH 0  dark, and the title off the background
 ;          1  SETTLE frames for the clear's replay
-;          2  the heading and the fifteen lines, one a frame (SCR_T = which)
+;          2  the heading, the levels and the chapters, one a frame (SCR_T)
 ;          3  SETTLE frames for the last one's replay, then the blinder off
 ;          4  the arrows, and the stick
 ; -----------------------------------------------------------------------------
-LS_COL      = 8                 ; the lines' first cell...
-LS_W        = 20                ; ...and the widest of them (asserted)
-LS_HCOL     = 12                ; SELECT SECTOR, centred
-LS_HLINE    = 4
-LS_LINE0    = 8                 ; 1-1's line; a sector is 2 lines down, a
-LS_CHAP     = 8                 ;   chapter 8 (a blank pair between chapters)
+LS_COL      = 6                 ; the levels' first cell...
+LS_W        = 24                ; ...and the widest of them (asserted)
+LS_CCOL     = 4                 ; the chapters', two to the left
+LS_HLINE    = 2                 ; SELECT LEVEL, centred
+LS_LINE0    = 8                 ; level 1's line; a level is 2 lines down, a
+LS_CHAP     = 8                 ;   chapter 8 - its heading 2 above its first
+LS_NSTR     = 1 + 15 + 5        ; strings lsel writes: heading, levels, chapters
 LS_REP1     = 20                ; frames held before a held stick repeats...
 LS_REPN     = 6                 ; ...and between repeats
 LS_RTIP     = 2 + 8 * LS_COL - 5            ; portrait x of the RIGHT arrow's
@@ -417,23 +421,20 @@ lsel_frame:
         jsr     @tick                   ; 1: the clear has landed
         bcc     @ret
         bra     @next
-@p2:    ldx     SCR_T                   ; 2: line SCR_T onto the background
+@p2:    ldx     SCR_T                   ; 2: string SCR_T onto the background -
+        lda     ls_line,x               ;   the heading centred, a level at
+        jsr     ls_args                 ;   LS_COL, a chapter at LS_CCOL
+        txa
+        beq     :++
         lda     #LS_COL
-        cpx     #0
-        bne     :+
-        lda     #LS_HCOL
+        cpx     #1 + 15
+        bcc     :+
+        lda     #LS_CCOL
 :       sta     OS_ARG+0
-        lda     ls_line,x
-        sta     OS_ARG+1
-        stz     OS_ARG+2
-        lda     ls_lo,x
-        sta     OS_ARG+3
-        lda     ls_hi,x
-        sta     OS_ARG+4
-        jsr     API_GPU_VTEXT_BG
+:       jsr     API_GPU_VTEXT_BG
         inc     SCR_T
         lda     SCR_T
-        cmp     #LV_COUNT + 1
+        cmp     #LS_NSTR
         bcc     @ret
         bra     @next
 @p3:    cmp     #4
@@ -485,14 +486,38 @@ lsel_frame:
 
 @go:    and     #<~JOY_FIRE             ; consume the edge
         sta     JOY1_PRESS,x
-        lda     #SC_BRIEF               ; the sector's picture, then the game -
-        sta     SCR_STATE               ;   a NEW game's (BRFNEW)
+        lda     #SC_BRIEF               ; the level's start screens, then the
+        sta     SCR_STATE               ;   game - a NEW game's (BRFNEW)
         sta     BRFNEW
         stz     SCR_PH
         stz     SCR_T
         rts
 
 ls_dir:     .byte   <-1, 1, <-3, 3      ; UP, DOWN, LEFT, RIGHT
+
+; ls_args - OS_ARG for VTEXT / VTEXT_BG: string X (ls_lo/ls_hi) on line A,
+; CENTRED on the 37 cells. X is kept; T0/T1 are the pointer (nothing of the
+; game runs while a screen is up).
+ls_args:
+        sta     OS_ARG+1
+        stz     OS_ARG+2
+        lda     ls_lo,x
+        sta     OS_ARG+3
+        sta     T0
+        lda     ls_hi,x
+        sta     OS_ARG+4
+        sta     T1
+        ldy     #$FF                    ; Y = its length
+:       iny
+        lda     (T0),y
+        bne     :-
+        tya                             ; (37 - length) / 2
+        eor     #$FF
+        sec
+        adc     #37
+        lsr     a
+        sta     OS_ARG+0
+        rts
 
 ; ls_arrows - the two arrows level with line ls_line[LSEL+1].
 ls_arrows:
@@ -527,81 +552,107 @@ ls_atx:     .byte   ARW_RIGHT_TX - 4, ARW_LEFT_TX - 4
 ls_ayl:     .byte   <(CAM_YMAX - LS_RTIP - ARW_RIGHT_TY), <(CAM_YMAX - LS_LTIP - ARW_LEFT_TY)
 ls_ayh:     .byte   >(CAM_YMAX - LS_RTIP - ARW_RIGHT_TY), >(CAM_YMAX - LS_LTIP - ARW_LEFT_TY)
 
-; The heading, then 1-1 .. 5-3 - numbered as the HUD numbers them, named as
-; campaign.md names them (working titles; levels.s NAME, where they are 11..53).
-.define LS_STRS ls_h, ls_11, ls_12, ls_13, ls_21, ls_22, ls_23, ls_31, ls_32, ls_33, ls_41, ls_42, ls_43, ls_51, ls_52, ls_53
+; Every string of the select and of the start screens, by index:
+;   0 the heading, 1..15 the levels, 16..20 the chapters (campaign.md's working
+;   names), 21..23 the three zones (levels.s ZONE 1..3).
+LS_LEV      = 1
+LS_CHAPS    = 16
+LS_ZONES    = 21
+.define LS_STRS ls_h, ls_l1, ls_l2, ls_l3, ls_l4, ls_l5, ls_l6, ls_l7, ls_l8, ls_l9, ls_l10, ls_l11, ls_l12, ls_l13, ls_l14, ls_l15, ls_c1, ls_c2, ls_c3, ls_c4, ls_c5, ls_z1, ls_z2, ls_z3
 ls_lo:      .lobytes LS_STRS
 ls_hi:      .hibytes LS_STRS
 ls_line:    .byte   LS_HLINE
         .repeat 15, I                   ; (LV_COUNT: levels.s comes later)
             .byte   LS_LINE0 + (I / 3) * LS_CHAP + (I .mod 3) * 2
         .endrepeat
-        .assert LV_COUNT = 15, error, "screens.s: ls_line and LS_STRS are fifteen sectors"
+        .repeat 5, I
+            .byte   LS_LINE0 - 2 + I * LS_CHAP
+        .endrepeat
+        .assert LV_COUNT = 15, error, "screens.s: ls_line and LS_STRS are fifteen levels"
         .assert LS_LINE0 + 4 * LS_CHAP + 4 <= 47, error, "screens.s: the select runs into the bottom of the screen"
 
-ls_h:       .byte   "SELECT SECTOR", 0
-ls_11:      .byte   "1-1  PERIMETER", 0
-ls_12:      .byte   "1-2  FREIGHT LANE", 0
-ls_13:      .byte   "1-3  THE FALSE ROCK", 0
-ls_21:      .byte   "2-1  UNDER THE FIELD", 0
-ls_22:      .byte   "2-2  WAKING", 0
-ls_23:      .byte   "2-3  DEBRIEF", 0
-ls_31:      .byte   "3-1  MINES", 0
-ls_32:      .byte   "3-2  THE TOWER", 0
-ls_33:      .byte   "3-3  THE WAY BACK", 0
-ls_41:      .byte   "4-1  SIEGE", 0
-ls_42:      .byte   "4-2  OPEN GROUND", 0
-ls_43:      .byte   "4-3  GROUND ZERO", 0
-ls_51:      .byte   "5-1  RETREAT", 0
-ls_52:      .byte   "5-2  THE RUINS", 0
-ls_53:      .byte   "5-3  THE RINGS", 0
-ls_end:
-        .assert ls_22 - ls_21 - 1 = LS_W, error, "screens.s: LS_W is not the widest line (21's)"
-        .assert ls_11 - ls_h - 1 + 2 * LS_HCOL = 37, error, "screens.s: SELECT SECTOR is not centred"
-.endif
+ls_h:       .byte   "SELECT LEVEL", 0
+ls_l1:      .byte   "LEVEL 1: PERIMETER", 0
+ls_l2:      .byte   "LEVEL 2: FREIGHT LANE", 0
+ls_l3:      .byte   "LEVEL 3: THE FALSE ROCK", 0
+ls_l4:      .byte   "LEVEL 4: UNDER THE FIELD", 0
+ls_l5:      .byte   "LEVEL 5: WAKING", 0
+ls_l6:      .byte   "LEVEL 6: DEBRIEF", 0
+ls_l7:      .byte   "LEVEL 7: MINES", 0
+ls_l8:      .byte   "LEVEL 8: THE TOWER", 0
+ls_l9:      .byte   "LEVEL 9: THE WAY BACK", 0
+ls_l10:     .byte   "LEVEL 10: SIEGE", 0
+ls_l11:     .byte   "LEVEL 11: OPEN GROUND", 0
+ls_l12:     .byte   "LEVEL 12: GROUND ZERO", 0
+ls_l13:     .byte   "LEVEL 13: RETREAT", 0
+ls_l14:     .byte   "LEVEL 14: THE RUINS", 0
+ls_l15:     .byte   "LEVEL 15: THE RINGS", 0
+ls_c1:      .byte   "CHAPTER 1: SENSOR ANOMALY", 0
+ls_c2:      .byte   "CHAPTER 2: CONTACT", 0
+ls_c3:      .byte   "CHAPTER 3: RESCUE", 0
+ls_c4:      .byte   "CHAPTER 4: SIEGE", 0
+ls_c5:      .byte   "CHAPTER 5: ESCAPE", 0
+ls_z1:      .byte   "LOCATION: INNER ZONE", 0
+ls_z2:      .byte   "LOCATION: OUTER ZONE", 0
+ls_z3:      .byte   "LOCATION: VOID", 0
+        .assert ls_l5 - ls_l4 - 1 = LS_W, error, "screens.s: LS_W is not the widest level (4's)"
 
-.if LSEL_ON
 ; -----------------------------------------------------------------------------
-; brief_frame - THE SECTOR PICTURE: before every sector of the campaign, its
-; picture (brief_art.s, one 300 x 300 a sector), its number and name under it,
-; and PUSH FIRE. Its FIRE starts a new game in LSEL (BRFNEW, from the select) or
-; flies the next sector, CURLEV (from the tunnel). A test level has no picture
-; and goes straight in. The text under the picture is to come (level_design.md).
+; brief_frame - A LEVEL'S START SCREENS, before every level of the campaign:
 ;
-;   SCR_PH 0  dark, and the background cleared; which picture (SC_PTRL)
-;          1  SETTLE frames; then its table into BRF_TAB, and armed
-;          2  the bands, a batch every other frame (art_step)
-;          3  the name onto the background
-;          4  SETTLE frames, then the blinder off
-;          5  PUSH FIRE, and FIRE
-; SC_PTRL (the marquee's pointer, unused off the title) holds the picture.
+;   1. the TEXT screen, in the middle of the screen (the user, 2026-12-01):
+;                CHAPTER 1: SENSOR ANOMALY
+;                  LEVEL 1: PERIMETER
+;                 LOCATION: INNER ZONE     (levels.s ZONE, read from bank 8)
+;      the colons in one column, the space after them on the middle cell -
+;      until FIRE, or BRF_INFO frames (5 s);
+;   2. the PICTURE (brief_art.s, one 300 x 300 a level), the level under it,
+;      and PUSH FIRE. Its FIRE starts a new game in LSEL (BRFNEW, from the
+;      select) or flies the next level, CURLEV (from the tunnel).
+;
+; A test level has neither and goes straight in. The text under the picture
+; is to come (level_design.md).
+;
+;   SCR_PH 0  which level (SC_PTRL) and zone (SC_PTRH), the picture's table into
+;             BRF_TAB; dark, and the background cleared
+;          1  SETTLE frames, then the blinder off
+;          2  the text, every frame, until FIRE or BRF_INFO frames; then dark
+;             and the picture armed
+;          3  the bands, a batch every other frame (art_step)
+;          4  the level onto the background, under the picture
+;          5  SETTLE frames, then the blinder off
+;          6  PUSH FIRE, and FIRE
+; SC_PTRL/SC_PTRH (the marquee's, unused off the title) hold level and zone.
 ; -----------------------------------------------------------------------------
-BRF_LINE    = 41                ; the name: y 328, under the picture (16..315)
+BRF_INFO    = 302               ; frames of the text screen at most: 5 s at
+                                ;   60.317 Hz (PF_WAITL/H count them)
+BRF_MID     = 18                ; the screen's middle cell of 37: the space
+                                ;   after every colon there, so the three lines
+                                ;   make a column (the user, 2026-12-01)
+BRF_ILINE   = 22                ; its first line (of three, two apart): the
+                                ;   middle of the 50
+BRF_LINE    = 41                ; the level: y 328, under the picture (16..315)
 BRF_PFLINE  = 46                ; PUSH FIRE
 
 brief_frame:
         lda     SCR_PH
-        bne     @p1
-        lda     BRFNEW                  ; 0: which picture - the select's pick,
-        beq     :+                      ;   or the sector the tunnel set
+        asl     a
+        tax
+        jmp     (@ph,x)
+@ph:    .addr   @p0, @p1, @p2, @p3, @p4, @p5, @p6
+
+@p0:    lda     BRFNEW                  ; 0: which level - the select's pick,
+        beq     :+                      ;   or the one the tunnel set
         lda     LSEL
-        bra     @pic
+        bra     @lev
 :       lda     CURLEV
         sec
         sbc     #LV_FIRST
-        bcs     @pic
-        ldx     #FE_NEXTSECTOR          ; a test level: no picture, straight in
+        bcs     @lev
+        ldx     #FE_NEXTSECTOR          ; a test level: no screens, straight in
         jmp     set_state_field         ;   (a tail JMP - overlay.s)
-@pic:   sta     SC_PTRL
-        lda     #VR_BLIND_ON
-        jsr     API_GPU_VREG
-        jsr     API_GPU_CLEARBG
-        bra     @next
-@p1:    cmp     #1
-        bne     @p2
-        jsr     @tick                   ; 1: the clear has landed
-        bcc     @ret
-        ldx     SC_PTRL                 ; the picture's table, out of its bank
+@lev:   sta     SC_PTRL
+        tax                             ; the picture's table, out of its bank
         lda     BRF_TLO,x
         sta     T0
         lda     BRF_THI,x
@@ -615,33 +666,83 @@ brief_frame:
         sta     BRF_TAB,y
         dey
         bpl     :-
+        lda     #$80 | LVL_BANK         ; ...and the level's ZONE, out of levels.s
+        jsr     API_CART_BANK
+        ldx     SC_PTRL
+        lda     a:LVL_ZONE + LV_FIRST,x
+        sta     SC_PTRH
         pla
         jsr     API_CART_BANK
+        lda     #VR_BLIND_ON
+        jsr     API_GPU_VREG
+        jsr     API_GPU_CLEARBG
+        jmp     @next
+
+@p1:    jsr     @tick                   ; 1: the clear has landed - the text
+        bcs     :+                      ;   screen is up from the next frame
+        rts
+:
+        lda     #VR_BLIND_OFF
+        jsr     API_GPU_VREG
+        lda     #<BRF_INFO              ; the text screen's clock (the title's
+        sta     PF_WAITL                ;   PUSH FIRE wait - the title sets it
+        lda     #>BRF_INFO              ;   again whenever it is shown)
+        sta     PF_WAITH
+        bra     @next
+
+@p2:    lda     SC_PTRL                 ; 2: CHAPTER c, LEVEL n, LOCATION
+        ldx     #LS_CHAPS - 1
+        sec
+:       inx                             ; X = LS_CHAPS + level / 3
+        sbc     #3
+        bcs     :-
+        lda     #BRF_ILINE
+        jsr     @text
+        lda     SC_PTRL
+        clc
+        adc     #LS_LEV
+        tax
+        lda     #BRF_ILINE + 2
+        jsr     @text
+        lda     SC_PTRH
+        clc
+        adc     #LS_ZONES - 1
+        tax
+        lda     #BRF_ILINE + 4
+        jsr     @text
+        lda     PF_WAITL                ; 5 s...
+        bne     :+
+        dec     PF_WAITH
+:       dec     PF_WAITL
+        lda     PF_WAITL
+        ora     PF_WAITH
+        beq     @pic
+        ldx     JOYPORT                 ; ...or FIRE, its edge consumed so the
+        lda     JOY1_PRESS,x            ;   picture's PUSH FIRE wants a press of
+        and     #JOY_FIRE               ;   its own
+        beq     @ret
+        eor     JOY1_PRESS,x
+        sta     JOY1_PRESS,x
+@pic:   lda     #VR_BLIND_ON            ; dark, and the picture armed
+        jsr     API_GPU_VREG
         ldx     #ART_BRF
         jsr     art_arm
         bra     @next                   ; (SCR_T clear: art_step's replay flag)
-@p2:    cmp     #2
-        bne     @p3
-        jsr     art_step                ; 2: the bands
+
+@p3:    jsr     art_step                ; 3: the bands
         bcs     @ret
         bra     @next
-@p3:    cmp     #3
-        bne     @p4
-        lda     #LS_COL                 ; 3: "1-1  PERIMETER", as the select has it
-        sta     OS_ARG+0
+
+@p4:    lda     SC_PTRL                 ; 4: "LEVEL 1: PERIMETER" under it
+        clc
+        adc     #LS_LEV
+        tax
         lda     #BRF_LINE
-        sta     OS_ARG+1
-        stz     OS_ARG+2
-        ldx     SC_PTRL
-        lda     ls_lo+1,x
-        sta     OS_ARG+3
-        lda     ls_hi+1,x
-        sta     OS_ARG+4
+        jsr     ls_args
         jsr     API_GPU_VTEXT_BG
         bra     @next
-@p4:    cmp     #4
-        bne     @run
-        jsr     @tick                   ; 4: all of it has landed - shown
+
+@p5:    jsr     @tick                   ; 5: all of it has landed - shown
         bcc     @ret
         lda     #VR_BLIND_OFF
         jsr     API_GPU_VREG
@@ -654,7 +755,20 @@ brief_frame:
         cmp     #SETTLE
         rts
 
-@run:   lda     FRAME                   ; 5: PUSH FIRE, 32 frames lit, 32 dark
+@text:  jsr     ls_args                 ; string X on line A - the image layer,
+        ldy     #$FF                    ;   drawn every frame - its colon on cell
+:       iny                             ;   BRF_MID - 1, so the space after it is
+        lda     (T0),y                  ;   on the screen's middle cell
+        cmp     #':'
+        bne     :-
+        tya                             ; BRF_MID - 1 - (the colon's place)
+        eor     #$FF
+        sec
+        adc     #BRF_MID - 1
+        sta     OS_ARG+0
+        jmp     API_GPU_VTEXT
+
+@p6:    lda     FRAME                   ; 6: PUSH FIRE, 32 frames lit, 32 dark
         and     #$20
         bne     @fire
         lda     #PF_COL
@@ -678,7 +792,7 @@ brief_frame:
         beq     :+
         stz     BRFNEW
         jmp     scr_newgame             ; a new game (title_frame's way in)
-:       ldx     #FE_NEXTSECTOR          ; the next sector - a tail JMP, never a
+:       ldx     #FE_NEXTSECTOR          ; the next level - a tail JMP, never a
         jmp     set_state_field         ;   jsr (overlay.s)
 .endif
 

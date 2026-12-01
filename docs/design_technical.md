@@ -2544,7 +2544,7 @@ These are settled and should not be re-opened without a reason:
         loop) finds the tower; then the rocks inside the field are counted ONCE:
         every live slot of classes 0-2, the 192s, 128s and 64s - NOT the 32s
         or the 16s (the user, 2026-11-26 and 2026-11-29), nor the Saturnium motes - against `R^2` on the high bytes. One or more: the tower AND the
-        field are down for `TW_DOWN` = 180 frames (3 s, the user) - the tower dotted, the
+        field are down for `TW_DOWN` = 253 frames (4.2 s, the user, 2026-11-30) - the tower dotted, the
         whole shape; nothing stops at the edge meanwhile. None: OFF FOR GOOD
         (`TW_OFF`, the user, 2026-11-28) - dotted, the whole shape, the field
         gone for the sector - and only now can it be HURT.
@@ -2926,3 +2926,31 @@ These are settled and should not be re-opened without a reason:
     image is **32 banks, 256 KB**. Checked: `tunnel.bin` in headless madsim
     draws the whole cockpit, and `cart.bin` carries the song from bank 30 and
     the cockpit's first band at bank 29, byte for byte.
+
+61. **Levels are numbered 1..15; chapters are headings; a text screen opens a
+    level.** 2026-12-01 (the user, replacing 58's "1-1" numbering): in the
+    game a level is 1..15 - the HUD reads `SHIPS: 5` / `LEVEL: 13` again (the
+    colons back; `lb_state` writes the one or two digits into cells 7..8).
+    The five chapters (SENSOR ANOMALY, CONTACT, RESCUE, SIEGE, ESCAPE -
+    campaign.md's working names) are only headings: in the LEVEL SELECT, over
+    their three levels (for now it still lists all fifteen; it is meant to
+    start a game from a chapter), and on the level's start screen.
+    * **Before every picture** (59) a TEXT screen, in the middle:
+      ```
+            CHAPTER 2: CONTACT
+              LEVEL 5: WAKING
+             LOCATION: OUTER ZONE
+      ```
+      the colons in one column, the space after them on the screen's middle
+      cell (18 of 37) - so the words after the colons make a column (the user,
+      2026-12-01). LOCATION is INNER ZONE / OUTER ZONE / VOID - the level's
+      `ZONE`, read straight from levels.s in bank 8, so there is one source.
+      It waits for FIRE, or 5 s (BRF_INFO = 302 frames, counted in
+      PF_WAITL/H); the FIRE is consumed so the picture's PUSH FIRE wants a
+      press of its own. Under the picture: `LEVEL 5: WAKING`, centred; the
+      select writes `CHAPTER n: ...` / `LEVEL n: ...` the same way.
+    * All of it in `screens.s` (bank 12): every string is in one table
+      (`ls_lo/ls_hi` - heading, levels, chapters, zones) and `ls_args`
+      centres any of them. Checked in headless madsim: the select, the text
+      screen (and FIRE skipping it), the picture and the HUD for levels 5
+      and 13.

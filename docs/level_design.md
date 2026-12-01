@@ -65,31 +65,32 @@ Decided, for the art and the texts that go with each board:
 
 ## First drafts in `levels.s` (2026-11-30)
 
-All fifteen sectors exist as levels 6..20 (`design_technical.md` 58), picked
-from the title's SECTOR SELECT. They are **first drafts** to fly and argue
+All fifteen sectors exist as levels 6..20 of levels.s (`design_technical.md`
+58), picked from the title's LEVEL SELECT. In the game they are LEVEL 1..15
+(61); the chapter is a heading. They are **first drafts** to fly and argue
 with, built from `campaign.md` and `levels_missions.md` using only the gate's
 built missions - the second track (tutorial / story steps, F10) is not there
 yet. In the editor the names carry the number without the dash ("11
 PERIMETER"). "Reserve" = dormant records (KIND +128) woken while fewer than FCAP are
 alive; in the outer zone the first four are drawn ghosts.
 
-| sector | name | zone | gate | station | population (scatter 192/128/64/32/16 + placed) | FCAP |
+| level (chapter-sector) | name | zone | gate | station | population (scatter 192/128/64/32/16 + placed) | FCAP |
 |---|---|---|---|---|---|---|
-| 1-1 | PERIMETER | inner | rocks 0..1 | base | 6/8/12/12/12, three 192s round the base; a docked freighter | 0 |
-| 1-2 | FREIGHT LANE | inner | rocks 0..1 | base | 4/8/14/22/28 (Saturnium), a line of 128s on the lane; docked + two flying freighters | 0 |
-| 1-3 | THE FALSE ROCK | outer | rocks 0..1 | - | 3/6/14/16/16, two 192 + two 128 ghost rocks; three ghost UFOs that never wake | 0 |
-| 2-1 | UNDER THE FIELD | void | rocks 0..1 | field | small scatter; inside the field two 192s + two 128s + two 64s, spiders on three; one dormant UFO by the exit (never woken until the script) | 0 |
-| 2-2 | WAKING | outer | foes | - | two UFOs, two pulsars (laser); two 128 ghost rocks; six dormant (UFOs, pulsars) | 4 |
-| 2-3 | DEBRIEF | inner | rocks 0..1 + foes | base | a lone UFO by the base, two pulsars, docked freighter | 0 |
-| 3-1 | MINES | outer | foes | - | four mines in the open, two UFOs, a 192 ghost rock; four dormant | 4 |
-| 3-2 | THE TOWER | void | foes | field | inside: 192s with spiders, 128s, 64s and 32s for the EMP + jump out; two UFOs outside; four dormant | 3 |
-| 3-3 | THE WAY BACK | outer | foes | - | every kind: spiders on two rocks, UFO, pulsar, two mines; eight dormant | 5 |
-| 4-1 | SIEGE | inner | foes | base under siege | no freighters; four UFOs round the base, two pulsars; four dormant | 5 |
-| 4-2 | OPEN GROUND | outer | foes | - | denser rock (6/10/16/16/16), three ghost rocks with spider passengers; pulsar-heavy - unlike 33 | 5 |
-| 4-3 | GROUND ZERO | void | foes | field | only 32s and 16s outside; big rocks inside with four spiders; a ring of six mines round the field; four dormant | 5 |
-| 5-1 | RETREAT | outer | foes | - | three UFOs, a pulsar, two mines, a ghost rock; six dormant | 5 |
-| 5-2 | THE RUINS | inner | foes | base wreck | two wrecked freighters, six mines; five dormant aliens | 4 |
-| 5-3 | THE RINGS | outer | foes | - | the biggest pool: spider, three UFOs, two pulsars, two mines; eight dormant | 5 |
+| 1 (1-1) | PERIMETER | inner | rocks 0..1 | base | 6/8/12/12/12, three 192s round the base; a docked freighter | 0 |
+| 2 (1-2) | FREIGHT LANE | inner | rocks 0..1 | base | 4/8/14/22/28 (Saturnium), a line of 128s on the lane; docked + two flying freighters | 0 |
+| 3 (1-3) | THE FALSE ROCK | outer | rocks 0..1 | - | 3/6/14/16/16, two 192 + two 128 ghost rocks; three ghost UFOs that never wake | 0 |
+| 4 (2-1) | UNDER THE FIELD | void | rocks 0..1 | field | small scatter; inside the field two 192s + two 128s + two 64s, spiders on three; one dormant UFO by the exit (never woken until the script) | 0 |
+| 5 (2-2) | WAKING | outer | foes | - | two UFOs, two pulsars (laser); two 128 ghost rocks; six dormant (UFOs, pulsars) | 4 |
+| 6 (2-3) | DEBRIEF | inner | rocks 0..1 + foes | base | a lone UFO by the base, two pulsars, docked freighter | 0 |
+| 7 (3-1) | MINES | outer | foes | - | four mines in the open, two UFOs, a 192 ghost rock; four dormant | 4 |
+| 8 (3-2) | THE TOWER | void | foes | field | inside: 192s with spiders, 128s, 64s and 32s for the EMP + jump out; two UFOs outside; four dormant | 3 |
+| 9 (3-3) | THE WAY BACK | outer | foes | - | every kind: spiders on two rocks, UFO, pulsar, two mines; eight dormant | 5 |
+| 10 (4-1) | SIEGE | inner | foes | base under siege | no freighters; four UFOs round the base, two pulsars; four dormant | 5 |
+| 11 (4-2) | OPEN GROUND | outer | foes | - | denser rock (6/10/16/16/16), three ghost rocks with spider passengers; pulsar-heavy - unlike 33 | 5 |
+| 12 (4-3) | GROUND ZERO | void | foes | field | only 32s and 16s outside; big rocks inside with four spiders; a ring of six mines round the field; four dormant | 5 |
+| 13 (5-1) | RETREAT | outer | foes | - | three UFOs, a pulsar, two mines, a ghost rock; six dormant | 5 |
+| 14 (5-2) | THE RUINS | inner | foes | base wreck | two wrecked freighters, six mines; five dormant aliens | 4 |
+| 15 (5-3) | THE RINGS | outer | foes | - | the biggest pool: spider, three UFOs, two pulsars, two mines; eight dormant | 5 |
 
 To change: `tools/level_editor.py` (positions, seeds) or the numbers by hand.
 Bank 8 has 3,756 B left since the tunnel's picture moved out (`design_technical.md` 60).
