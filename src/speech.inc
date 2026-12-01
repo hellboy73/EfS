@@ -518,6 +518,117 @@ IM_EXTRA_PH:
         .byte   SPK_LONG   | SPK_PH_S
         .byte   $00
 
+; IM_SMALL (id 32) - "BREAK SMALL ROCKS FOR SATURNIUM": 33 phonemes, roughly 132 frames
+IM_SMALL_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; BREAK   /breIk/
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_S   ; SMALL   /smO:l/
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_AO
+        .byte   SPK_LONG   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_R   ; ROCKS
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FOR   /fO:r/
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_S   ; SATURNIUM   /s@-t3:-ni-@m/
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   $00
+
+; IM_TPAV (id 34) - "TELEPORT AVAILABLE": 22 phonemes, roughly 88 frames
+IM_TPAV_PH:
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TELEPORT   /tE-lI-pO:rt/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_SHORT  | SPK_PH_AX   ; AVAILABLE   /@-veI-l@-bl/
+        .byte   SPK_NORM   | SPK_PH_V
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_LONG   | SPK_PH_L
+        .byte   $00
+
+; IM_TPDO (id 35) - "DOUBLE CLICK 2ND FIRE TO TELEPORT": 44 phonemes, roughly 176 frames
+IM_TPDO_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DOUBLE   /dV-bl/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_STRESS | SPK_PH_AH
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; CLICK   /klIk/
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_STRESS | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_S   ; 2ND = SECOND   /sE-k@nd/
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FIRE   /faI-@r/
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TO
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TELEPORT   /tE-lI-pO:rt/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   $00
+
 ; The pointer table: one entry per IM_* id, IN ID ORDER, $00 where the
 ; message is not spoken. Read INSIDE the message bank's window (speech.s).
 SPK_LO:
@@ -549,6 +660,15 @@ SPK_LO:
         .byte   <IM_TUN_CLEAN_PH; 25 CLEAN RUN BONUS
         .byte   <IM_EXTRA_PH    ; 26 EXTRA SHIP BONUS
         .byte   $00             ; 27 NOT ENOUGH SATURNIUM
+        .byte   <IM_GOAL1_PH    ; 28 BREAK BIGGEST ROCKS
+        .byte   $00             ; 29 BREAK BIGGEST ROCKS
+        .byte   <IM_GOAL2_PH    ; 30 DEFEAT ALL ENEMIES
+        .byte   $00             ; 31 DEFEAT ALL ENEMIES
+        .byte   <IM_SMALL_PH    ; 32 BREAK SMALL ROCKS FOR SATURNIUM
+        .byte   $00             ; 33 BREAK SMALL ROCKS FOR SATURNIUM
+        .byte   <IM_TPAV_PH     ; 34 TELEPORT AVAILABLE
+        .byte   <IM_TPDO_PH     ; 35 DOUBLE CLICK 2ND FIRE TO TELEPORT
+        .byte   $00             ; 36 DOUBLE CLICK 2ND FIRE TO TELEPORT
 SPK_HI:
         .byte   $00             ;  0 HULL BREACH
         .byte   >IM_CRITICAL_PH ;  1 WARNING! HULL CRITICAL
@@ -578,8 +698,17 @@ SPK_HI:
         .byte   >IM_TUN_CLEAN_PH; 25 CLEAN RUN BONUS
         .byte   >IM_EXTRA_PH    ; 26 EXTRA SHIP BONUS
         .byte   $00             ; 27 NOT ENOUGH SATURNIUM
+        .byte   >IM_GOAL1_PH    ; 28 BREAK BIGGEST ROCKS
+        .byte   $00             ; 29 BREAK BIGGEST ROCKS
+        .byte   >IM_GOAL2_PH    ; 30 DEFEAT ALL ENEMIES
+        .byte   $00             ; 31 DEFEAT ALL ENEMIES
+        .byte   >IM_SMALL_PH    ; 32 BREAK SMALL ROCKS FOR SATURNIUM
+        .byte   $00             ; 33 BREAK SMALL ROCKS FOR SATURNIUM
+        .byte   >IM_TPAV_PH     ; 34 TELEPORT AVAILABLE
+        .byte   >IM_TPDO_PH     ; 35 DOUBLE CLICK 2ND FIRE TO TELEPORT
+        .byte   $00             ; 36 DOUBLE CLICK 2ND FIRE TO TELEPORT
 
-SPK_IDS     = 28                 ; ...and how many, for speech.s's assert
+SPK_IDS     = 37                 ; ...and how many, for speech.s's assert
 
 ; The ending's lines (ENDING in mkspeech.py), spoken by gate.s sector_frame.
 ; "SECTOR CLEARED": 15 phonemes

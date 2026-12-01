@@ -195,52 +195,16 @@ gate_open:
 :       rts
 
 ; -----------------------------------------------------------------------------
-; gate_check - C SET when this sector's mission is done.
-; -----------------------------------------------------------------------------
-gate_check:
-        lda     GTMIS                   ; the sector's own copy - see gate_load
-        beq     @rocks                  ; MS_ROCKS
-        cmp     #MS_FOES
-        beq     @foes
-        cmp     #MS_BOTH
-        beq     @both
-        sec                             ; MS_OPEN, or a type nothing knows:
-        rts                             ;   open rather than a sector with no exit
-@rocks: ldy     GTMPR                   ; classes MPAR down to 0, all empty
-:       lda     RKLIVE,y
-        bne     @no
-        dey
-        bpl     :-
-        sec
-        rts
-@both:  jsr     @rocks                  ; the rocks first; C clear = not yet, and
-        bcs     @foes                   ;   that C comes straight back out
-        rts
-@foes:  lda     RSVN                    ; one still held back - in the reserve
-        ora     GHN                     ;   or a ghost - is one still to kill
-        bne     @no
-        ldx     NFOE                    ; FOEST 0 is dead or never filled
-        beq     @yes
-:       dex
-        lda     FOEST,x
-        bne     @no
-        txa
-        bne     :-
-@yes:   sec
-        rts
-@no:    clc
-        rts
-
-; -----------------------------------------------------------------------------
 ; do_gate - once a frame, inside the bracket, after cam_arrow.
 ; -----------------------------------------------------------------------------
 do_gate:
         lda     GTON
         bne     @open
-        jsr     gate_check
-        bcs     :+
+        ldx     #LD_MS                  ; the goals (mission.s), every 8th frame
+        jsr     ld_enter                ;   in the window; they open the gate
+        lda     GTON
+        bne     @open
         rts                             ; closed, and it stays closed
-:       jsr     gate_open
 
 @open:  dec     GTACD                   ; the playlist, as foe_think_all ages a
         bne     @spin                   ;   foe's: a step holds EN_AHOLD frames

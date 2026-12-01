@@ -69,6 +69,7 @@ LD_OVLS     = 6                 ;   which only queue rows, out of this bank
 LD_OVLT     = 8
 LD_OVLFN    = 10                ; ...and FIELD flushed at once (the safety net)
 LD_WAKE     = 12                ; ...and one enemy out of the reserve (ghosts.s)
+LD_MS       = 14                ; ...and the sector's goals (mission.s ms_win)
 
 ; WCALL target - from the loader, call a resident routine that reads the RAM
 ; under the window. A goes in and comes back out; X and Y go in, and come back
@@ -141,6 +142,6 @@ wcall:
 ld_disp:
         jmp     (ld_tab,x)
 ld_tab: .addr   ld_power_on, ld_steps_run, ovl_load_field, ovl_load_screen
-        .addr   ovl_load_tunnel, ovl_field_now, rsv_wake
+        .addr   ovl_load_tunnel, ovl_field_now, rsv_wake, ms_win
 
         .popseg

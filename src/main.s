@@ -1666,6 +1666,9 @@ frame_body:
                                         ; it, and SECTOR COMPLETED. CODE6, after
                                         ; shield.s (its state follows that
                                         ; file's) and screens.s (SC_SECTOR)
+        .include "mission.s"            ; the sector's goals: two tracks of steps, their
+                                        ; reminders; what opens the gate (after gate.s,
+                                        ; whose MS_* it uses)
         .include "slots.s"              ; the wall slots: the base's code or the
                                         ; force field's, swapped per sector, and
                                         ; the vectors every caller goes through.

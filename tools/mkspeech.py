@@ -43,6 +43,38 @@ N, S, L, X = "SPK_NORM", "SPK_STRESS", "SPK_LONG", "SPK_SHORT"
 
 SPK_BUF_LEN = 64                 # the OS's buffer: 63 phonemes + terminator
 
+# A SHORTHAND for an utterance written as words (used from IM_SMALL on): each word is
+# "WORD", "ph ph:S ph:L ph:X ..." - a phoneme, and after a colon its length/stress
+# (S stress, L long, X short; none = normal) - and the words are joined by a PAU.
+# The first phoneme of each word carries the word as its comment, as above.
+_LS = {"S": S, "L": L, "X": X, "": N}
+
+
+def _utt(*words):
+    out = []
+    for i, (label, spec) in enumerate(words):
+        if i:
+            out.append(("PAU", N, ""))
+        for j, tok in enumerate(spec.split()):
+            ph, _, ls = tok.partition(":")
+            out.append((ph, _LS[ls], label if j == 0 else ""))
+    return out
+
+
+_W_BREAK = ("BREAK   /breIk/", "CLZ B R EH:S I CLS K")
+_W_SMALL = ("SMALL   /smO:l/", "S M AO:S AO L:L")
+_W_ROCKS = ("ROCKS", "R AA:S CLS K S:L")
+_W_FOR = ("FOR   /fO:r/", "F AO:S R")
+_W_SATURNIUM = ("SATURNIUM   /s@-t3:-ni-@m/", "S AX:X CLS T ER:S N I AX:X M")
+_W_TELEPORT = ("TELEPORT   /tE-lI-pO:rt/", "CLS T EH:S L IH:X CLS P AO:S R CLS T:L")
+_W_AVAILABLE = ("AVAILABLE   /@-veI-l@-bl/", "AX:X V EH:S I L AX:X CLZ B AX:X L:L")
+_W_DOUBLE = ("DOUBLE   /dV-bl/", "CLZ D AH:S CLZ B AX:X L")
+_W_CLICK = ("CLICK   /klIk/", "CLS K L IH:S CLS K:L")
+_W_SECOND = ("2ND = SECOND   /sE-k@nd/", "S EH:S CLS K AX:X N CLZ D:L")
+_W_FIRE = ("FIRE   /faI-@r/", "F AA:S I ER")
+_W_TO = ("TO", "CLS T UW:S")
+
+
 # (IM_* id name, the text on the bar, phonemes or None for a silent message)
 MESSAGES = [
     ("IM_HULL",       "HULL BREACH",       None),
@@ -545,6 +577,18 @@ MESSAGES = [
         ("S",   L, ""),
     ]),
     ("IM_NO_SATN",    "NOT ENOUGH SATURNIUM", None),
+    # THE SECTOR'S GOALS (src/mission.s). A string in place of the phonemes means
+    # "the same voice as that message"; a _Q is a goal's silent TWIN (id + 1), the
+    # reminder that is not spoken.
+    ("IM_ROCKS",      "BREAK BIGGEST ROCKS",  "IM_GOAL1"),
+    ("IM_ROCKS_Q",    "BREAK BIGGEST ROCKS",  None),
+    ("IM_DEFEAT",     "DEFEAT ALL ENEMIES",   "IM_GOAL2"),
+    ("IM_DEFEAT_Q",   "DEFEAT ALL ENEMIES",   None),
+    ("IM_SMALL", "BREAK SMALL ROCKS FOR SATURNIUM", _utt(_W_BREAK, _W_SMALL, _W_ROCKS, _W_FOR, _W_SATURNIUM)),
+    ("IM_SMALL_Q",    "BREAK SMALL ROCKS FOR SATURNIUM", None),
+    ("IM_TPAV", "TELEPORT AVAILABLE", _utt(_W_TELEPORT, _W_AVAILABLE)),
+    ("IM_TPDO", "DOUBLE CLICK 2ND FIRE TO TELEPORT", _utt(_W_DOUBLE, _W_CLICK, _W_SECOND, _W_FIRE, _W_TO, _W_TELEPORT)),
+    ("IM_TPDO_Q",     "DOUBLE CLICK 2ND FIRE TO TELEPORT", None),
 ]
 
 
@@ -635,7 +679,7 @@ def emit(path):
     spoken = 0
     phbytes = 0
     for idx, (name, text, u) in enumerate(MESSAGES):
-        if u is None:
+        if u is None or isinstance(u, str):
             continue
         assert len(u) < SPK_BUF_LEN, \
             "%s is %d phonemes; the OS buffer holds %d" \
@@ -656,7 +700,7 @@ def emit(path):
     for half, tab in (("<", "LO"), (">", "HI")):
         out.append("SPK_%s:" % tab)
         for idx, (name, text, u) in enumerate(MESSAGES):
-            ref = ("%s%s_PH" % (half, name)) if u else "$00"
+            ref = ("%s%s_PH" % (half, u if isinstance(u, str) else name)) if u else "$00"
             out.append("        .byte   %-16s; %2d %s" % (ref, idx, text))
     out.append("")
     out.append("SPK_IDS     = %d                 ; ...and how many, for speech.s's assert"
@@ -685,7 +729,7 @@ if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     spoken, phbytes = emit(os.path.join(root, 'src', 'speech.inc'))
     for name, text, u in MESSAGES:
-        if u:
+        if u and not isinstance(u, str):
             print('  %-14s "%s" - %d phonemes' % (name, text, len(u)))
     print('src/speech.inc written: %d of %d messages speak, %d bytes of phonemes '
           'and %d of pointers' % (spoken, len(MESSAGES), phbytes, 2 * len(MESSAGES)))

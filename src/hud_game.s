@@ -192,7 +192,16 @@ IM_TUN_DUST  = 24
 IM_TUN_CLEAN = 25               ; ...and, in the rush, the bonus for no rock hit
 IM_EXTRA     = 26               ; an extra ship for 20,000 points (score_add)
 IM_NO_SATN   = 27               ; a teleport with too little Saturnium (satn.s)
-IM_COUNT     = 28               ; ...and HOW MANY, which is ABI: THREE tables
+IM_ROCKS     = 28               ; THE SECTOR'S GOALS (mission.s): every one is said
+IM_ROCKS_Q   = 29               ;   when its step begins, and repeated each minute with
+IM_DEFEAT    = 30               ;   its silent TWIN (id + 1) every second time. These
+IM_DEFEAT_Q  = 31               ;   two reuse the demo's goal texts and voices
+IM_SMALL     = 32               ; BREAK SMALL ROCKS FOR SATURNIUM...
+IM_SMALL_Q   = 33
+IM_TPAV      = 34               ; ...TELEPORT AVAILABLE (said once, no twin)...
+IM_TPDO      = 35               ; ...DOUBLE CLICK 2ND FIRE TO TELEPORT
+IM_TPDO_Q    = 36
+IM_COUNT     = 37               ; ...and HOW MANY, which is ABI: THREE tables
                                 ;   are indexed by these ids - IND_LO/IND_HI
                                 ;   below and speech.s's SPK_LO/SPK_HI, which
                                 ;   is generated from its own list in
@@ -1149,6 +1158,8 @@ IND_LO:     .byte   <IM_HULL_S, <IM_CRIT_S, <IM_LEVEL_S, <IM_LIFE_S, <IM_ENEMY_S
             .byte   <IM_PILOT_LOST_S, <IM_TUN_GUN_S, <IM_TUN_POD1_S, <IM_TUN_POD2_S
             .byte   <IM_TUN_POD3_S, <IM_TUN_POD4_S, <IM_TUN_ROCKS_S, <IM_TUN_DUST_S
             .byte   <IM_TUN_CLEAN_S, <IM_EXTRA_S, <IM_NO_SATN_S
+            .byte   <IM_GOAL1_S, <IM_GOAL1_S, <IM_GOAL2_S, <IM_GOAL2_S, <IM_SMALL_S
+            .byte   <IM_SMALL_S, <IM_TPAV_S, <IM_TPDO_S, <IM_TPDO_S
 IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_GUN_S, >IM_LASER_S, >IM_EMP_NA_S, >IM_SHIELD_ON_S
             .byte   >IM_SHIELD_OFF_S, >IM_GATE_S, >IM_LASER_GOT_S, >IM_EMP_GOT_S
@@ -1156,6 +1167,8 @@ IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_PILOT_LOST_S, >IM_TUN_GUN_S, >IM_TUN_POD1_S, >IM_TUN_POD2_S
             .byte   >IM_TUN_POD3_S, >IM_TUN_POD4_S, >IM_TUN_ROCKS_S, >IM_TUN_DUST_S
             .byte   >IM_TUN_CLEAN_S, >IM_EXTRA_S, >IM_NO_SATN_S
+            .byte   >IM_GOAL1_S, >IM_GOAL1_S, >IM_GOAL2_S, >IM_GOAL2_S, >IM_SMALL_S
+            .byte   >IM_SMALL_S, >IM_TPAV_S, >IM_TPDO_S, >IM_TPDO_S
         .assert (IND_HI - IND_LO) = IM_COUNT, error, "hud_game.s: IND_LO is not IM_COUNT bytes long"
         .assert (* - IND_HI) = IM_COUNT, error, "hud_game.s: IND_HI is not IM_COUNT bytes long"
 

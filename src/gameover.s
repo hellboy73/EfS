@@ -435,6 +435,7 @@ ld_steps:                               ; ...FE_NEXTSECTOR here
         .addr   lb_field                ; the rocks and the sector grid
         .addr   load_foes               ; ...then the enemies (foes.s)
         .addr   gate_load               ; ...the exit, closed (gate.s)
+        .addr   ms_load                 ; ...and the goals that open it (mission.s)
         .addr   base_load               ; ...the human base, if any (base.s)
         .addr   ff_load                 ; ...or the force field (ffield.s), which
                                         ;   then asks the wall slots for itself
@@ -570,13 +571,8 @@ lb_hud:
                                         ;   tenth of a second, and visible. The
                                         ;   two readouts it delays instead are
                                         ;   not urgent on the frame a game starts
-        lda     #IM_LEVEL               ; ...and the bar opens with a word
-.if DEMO
-        WCALL   indicate_msg            ;   then the sector's two goals
-        lda     #IM_GOAL1
-        WCALL   indicate_msg
-        lda     #IM_GOAL2
-.endif
+        lda     #IM_LEVEL               ; ...and the bar opens with a word; the goals
+                                        ;   follow from mission.s once the sector runs
         WCALL   indicate_msg
         rts
 
