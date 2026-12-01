@@ -667,7 +667,7 @@ mover keeps the side its centre was on before its step.
 | `TW_R` | the tower's circle, world units: the enemy editor's `EN_ALIEN_TOWER_R` x32 | 1,056 |
 | `TW_PM` | pages from the centre, both axes, inside which `ff_f` measures the tower | 12 |
 | `TW_SPIN` | frames a brad of the tower's turn (a turn in 17 s) | 4 |
-| `TW_DOWN` | frames the EMP takes the tower and the field down with a rock inside (TBM) | 180 |
+| `TW_DOWN` | frames the EMP takes the tower and the field down with a rock inside (TBM) | 253 (4.2 s) |
 | `TW_HP` | the tower's hit points once the EMP has switched it off for good: a spider's (`SPD_HP`) | 150 |
 | `TW_SPK0` + 0..`TW_SPKJ` | frames between a dead tower's sparks | 15 + 0..31 |
 

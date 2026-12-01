@@ -119,7 +119,8 @@ TW_PM       = 12                ; ff_f: a mover within this many pages of the
                                 ;   high bytes' error, as FF_PM
         .assert TW_PM < FF_RIN, error, "ffield.s: the tower's box reaches the edge's band"
 TW_SPIN     = 4                 ; frames a brad: a turn in 17 s
-TW_DOWN     = 180               ; frames the EMP takes it down with rocks inside: 3 s
+TW_DOWN     = 253               ; frames the EMP takes it down with rocks inside:
+                                ;   4.2 s - the most a byte below TW_OFF holds
 TW_OFF      = $FE               ; TWST: off for good (no rock inside at the EMP) -
                                 ;   and only now can it be hurt (the user)
 TW_HP       = SPD_HP            ; ...its hit points then: a spider's, in TWSP
