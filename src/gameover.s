@@ -539,6 +539,14 @@ lb_field:
                                         ;   enemies on rocks (foe_mount)
 
 lb_hud:
+        lda     #AST_BUDGET             ; the rock budget FULL for the first frame:
+        sta     ABUDGET                 ;   cam_rockbrake reads LAST frame's
+                                        ;   leftover, and before the sector's first
+                                        ;   frame there is none - the byte held 0,
+                                        ;   which read as "spent" and put every
+                                        ;   sector's first second on the simpler
+                                        ;   rock outlines (LODH) and a rung wider
+                                        ;   (the user, 2026-12-01)
         jsr     indicate_reset          ; no message left over from the
         jsr     hud_reset               ;   last sector, and every row repaints
         lda     #HUD_PH_OVER - 1       ; ...and the paint schedule is wound to
