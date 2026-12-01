@@ -128,6 +128,7 @@ SPT_EMP     = $A0               ;   laser from shield with room to spare; the
                                 ;   third, so SPT_MASK below widened by one
                                 ;   bit - still clear of SATP_AGE, which
                                 ;   shrank the same day to make room
+SPT_FIND    = $E0               ; a FIND (mission.s): the fourth kind - it sets EV_FIND on arrival
 SPT_MASK    = $E0
 SATP_ACC    = 7                 ; the pull is d >> this: 9 units/frame^2 from
                                 ;   80 px away, and it fades as the mote closes

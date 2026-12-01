@@ -73,6 +73,38 @@ _W_CLICK = ("CLICK   /klIk/", "CLS K L IH:S CLS K:L")
 _W_SECOND = ("2ND = SECOND   /sE-k@nd/", "S EH:S CLS K AX:X N CLZ D:L")
 _W_FIRE = ("FIRE   /faI-@r/", "F AA:S I ER")
 _W_TO = ("TO", "CLS T UW:S")
+_W_DESTROY = ('DESTROY   /dIs-trOI/', 'CLZ D IH:X S CLS T R AO:S IH')
+_W_A = ('A', 'AX:X')
+_W_PULSAR = ('PULSAR   /pVl-sA:/', 'CLS P AH:S L S AA:S R')
+_W_TAKE = ('TAKE   /teIk/', 'CLS T EH:S I CLS K')
+_W_ITS = ('ITS', 'IH:S CLS T S')
+_W_LASER = ('LASER', 'L EH:S I Z ER')
+_W_USE = ('USE   /ju:z/', 'Y UW:S UW Z')
+_W_ARM = ('ARM', 'AA:S R M')
+_W_THE = ('THE', 'TH AX:X')
+_W_MINE = ('MINE', 'M AA:S I N')
+_W_EMP = ('EMP - E, M, P', 'I:S I:L PAU EH:S M:L PAU CLS P I:S I:L')
+_W_PRESS = ('PRESS', 'CLS P R EH:S S')
+_W_BOTH = ('BOTH   /boUT/', 'CLZ B AO:S UH TH')
+_W_BUTTONS = ('BUTTONS   /bV-t@nz/', 'CLZ B AH:S CLS T AX:X N Z')
+_W_TOWER = ('TOWER   /taU-@r/', 'CLS T AA:S UH ER')
+_W_DISABLE = ('DISABLE   /dIs-eI-bl/', 'CLZ D IH:X S EH:S I CLZ B AX:X L:L')
+_W_PILOTS = ('PILOTS', 'CLS P AA:S I L AX:X CLS T S:L')
+_W_RESCUED = ('RESCUED   /rEs-kju:d/', 'R EH:S S CLS K Y UW:S UW CLZ D:L')
+_W_DEFENCE = ('DEFENCE   /dI-fEns/', 'CLZ D IH:X F EH:S N S:L')
+_W_DISABLED = ('DISABLED', 'CLZ D IH:X S EH:S I CLZ B AX:X L CLZ D:L')
+_W_ALIEN = ('ALIEN   /eI-li-@n/', 'EH:S I L I AX:X N')
+_W_DATA = ('DATA   /deI-t@/', 'CLZ D EH:S I CLS T AX:X')
+_W_PICKED = ('PICKED   /pIkt/', 'CLS P IH:S CLS K CLS T')
+_W_UP = ('UP', 'AH:S CLS P:L')
+_W_REPORT = ('REPORT   /rI-pO:rt/', 'R IH:X CLS P AO:S R CLS T:L')
+_W_BASE = ('BASE   /beIs/', 'CLZ B EH:S I S:L')
+_W_DELIVERED = ('DELIVERED   /dI-lI-v@d/', 'CLZ D IH:X L IH:S V ER CLZ D:L')
+_W_CLEAR = ('CLEAR', 'CLS K L I:S ER')
+_W_BIG = ('BIG', 'CLZ B IH:S CLZ G:L')
+_W_INSIDE = ('INSIDE   /In-saId/', 'IH:X N S AA:S I CLZ D:L')
+_W_FIELD = ('FIELD   /fi:ld/', 'F I:S L CLZ D:L')
+_W_GET = ('GET', 'CLZ G EH:S CLS T')
 
 
 # (IM_* id name, the text on the bar, phonemes or None for a silent message)
@@ -589,6 +621,26 @@ MESSAGES = [
     ("IM_TPAV", "TELEPORT AVAILABLE", _utt(_W_TELEPORT, _W_AVAILABLE)),
     ("IM_TPDO", "DOUBLE CLICK 2ND FIRE TO TELEPORT", _utt(_W_DOUBLE, _W_CLICK, _W_SECOND, _W_FIRE, _W_TO, _W_TELEPORT)),
     ("IM_TPDO_Q",     "DOUBLE CLICK 2ND FIRE TO TELEPORT", None),
+    ("IM_PULSAR", "DESTROY A PULSAR, TAKE ITS LASER", _utt(_W_DESTROY, _W_A, _W_PULSAR, _W_TAKE, _W_ITS, _W_LASER)),
+    ("IM_PULSAR_Q", "DESTROY A PULSAR, TAKE ITS LASER", None),
+    ("IM_LSRUSE", "USE 2ND FIRE TO ARM THE LASER", _utt(_W_USE, _W_SECOND, _W_FIRE, _W_TO, _W_ARM, _W_THE, _W_LASER)),
+    ("IM_LSRUSE_Q", "USE 2ND FIRE TO ARM THE LASER", None),
+    ("IM_MINE", "DESTROY A MINE, TAKE ITS EMP", _utt(_W_DESTROY, _W_A, _W_MINE, _W_TAKE, _W_ITS, _W_EMP)),
+    ("IM_MINE_Q", "DESTROY A MINE, TAKE ITS EMP", None),
+    ("IM_EMPUSE", "PRESS BOTH FIRE BUTTONS FOR EMP", _utt(_W_PRESS, _W_BOTH, _W_FIRE, _W_BUTTONS, _W_FOR, _W_EMP)),
+    ("IM_EMPUSE_Q", "PRESS BOTH FIRE BUTTONS FOR EMP", None),
+    ("IM_TWOFF", "USE EMP TO DISABLE THE TOWER", _utt(_W_USE, _W_EMP, _W_TO, _W_DISABLE, _W_THE, _W_TOWER)),
+    ("IM_TWOFF_Q", "USE EMP TO DISABLE THE TOWER", None),
+    ("IM_BIGROCK", "CLEAR BIG ROCKS INSIDE THE FIELD", _utt(_W_CLEAR, _W_BIG, _W_ROCKS, _W_INSIDE, _W_THE, _W_FIELD)),
+    ("IM_BIGROCK_Q", "CLEAR BIG ROCKS INSIDE THE FIELD", None),
+    ("IM_TWKILL", "DESTROY THE TOWER TO GET THE DATA", _utt(_W_DESTROY, _W_THE, _W_TOWER, _W_TO, _W_GET, _W_THE, _W_DATA)),
+    ("IM_TWKILL_Q", "DESTROY THE TOWER TO GET THE DATA", None),
+    ("IM_REPORT", "REPORT TO BASE", _utt(_W_REPORT, _W_TO, _W_BASE)),
+    ("IM_REPORT_Q", "REPORT TO BASE", None),
+    ("IM_PILOTS", "PILOTS RESCUED", _utt(_W_PILOTS, _W_RESCUED)),
+    ("IM_TWDIS", "TOWER DEFENCE DISABLED", _utt(_W_TOWER, _W_DEFENCE, _W_DISABLED)),
+    ("IM_DATA", "ALIEN DATA PICKED UP", _utt(_W_ALIEN, _W_DATA, _W_PICKED, _W_UP)),
+    ("IM_DELIV", "REPORT DELIVERED", _utt(_W_REPORT, _W_DELIVERED)),
 ]
 
 

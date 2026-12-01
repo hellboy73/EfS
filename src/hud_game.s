@@ -201,7 +201,27 @@ IM_SMALL_Q   = 33
 IM_TPAV      = 34               ; ...TELEPORT AVAILABLE (said once, no twin)...
 IM_TPDO      = 35               ; ...DOUBLE CLICK 2ND FIRE TO TELEPORT
 IM_TPDO_Q    = 36
-IM_COUNT     = 37               ; ...and HOW MANY, which is ABI: THREE tables
+IM_PULSAR    = 37 
+IM_PULSAR_Q  = 38 
+IM_LSRUSE    = 39 
+IM_LSRUSE_Q  = 40 
+IM_MINE      = 41 
+IM_MINE_Q    = 42 
+IM_EMPUSE    = 43 
+IM_EMPUSE_Q  = 44 
+IM_TWOFF     = 45 
+IM_TWOFF_Q   = 46 
+IM_BIGROCK   = 47 
+IM_BIGROCK_Q = 48 
+IM_TWKILL    = 49 
+IM_TWKILL_Q  = 50 
+IM_REPORT    = 51 
+IM_REPORT_Q  = 52 
+IM_PILOTS    = 53 
+IM_TWDIS     = 54 
+IM_DATA      = 55 
+IM_DELIV     = 56 
+IM_COUNT     = 57               ; ...and HOW MANY, which is ABI: THREE tables
                                 ;   are indexed by these ids - IND_LO/IND_HI
                                 ;   below and speech.s's SPK_LO/SPK_HI, which
                                 ;   is generated from its own list in
@@ -1160,6 +1180,10 @@ IND_LO:     .byte   <IM_HULL_S, <IM_CRIT_S, <IM_LEVEL_S, <IM_LIFE_S, <IM_ENEMY_S
             .byte   <IM_TUN_CLEAN_S, <IM_EXTRA_S, <IM_NO_SATN_S
             .byte   <IM_GOAL1_S, <IM_GOAL1_S, <IM_GOAL2_S, <IM_GOAL2_S, <IM_SMALL_S
             .byte   <IM_SMALL_S, <IM_TPAV_S, <IM_TPDO_S, <IM_TPDO_S
+            .byte   <IM_PULSAR_S, <IM_PULSAR_S, <IM_LSRUSE_S, <IM_LSRUSE_S, <IM_MINE_S
+            .byte   <IM_MINE_S, <IM_EMPUSE_S, <IM_EMPUSE_S, <IM_TWOFF_S, <IM_TWOFF_S
+            .byte   <IM_BIGROCK_S, <IM_BIGROCK_S, <IM_TWKILL_S, <IM_TWKILL_S, <IM_REPORT_S
+            .byte   <IM_REPORT_S, <IM_PILOTS_S, <IM_TWDIS_S, <IM_DATA_S, <IM_DELIV_S
 IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_GUN_S, >IM_LASER_S, >IM_EMP_NA_S, >IM_SHIELD_ON_S
             .byte   >IM_SHIELD_OFF_S, >IM_GATE_S, >IM_LASER_GOT_S, >IM_EMP_GOT_S
@@ -1169,6 +1193,10 @@ IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_TUN_CLEAN_S, >IM_EXTRA_S, >IM_NO_SATN_S
             .byte   >IM_GOAL1_S, >IM_GOAL1_S, >IM_GOAL2_S, >IM_GOAL2_S, >IM_SMALL_S
             .byte   >IM_SMALL_S, >IM_TPAV_S, >IM_TPDO_S, >IM_TPDO_S
+            .byte   >IM_PULSAR_S, >IM_PULSAR_S, >IM_LSRUSE_S, >IM_LSRUSE_S, >IM_MINE_S
+            .byte   >IM_MINE_S, >IM_EMPUSE_S, >IM_EMPUSE_S, >IM_TWOFF_S, >IM_TWOFF_S
+            .byte   >IM_BIGROCK_S, >IM_BIGROCK_S, >IM_TWKILL_S, >IM_TWKILL_S, >IM_REPORT_S
+            .byte   >IM_REPORT_S, >IM_PILOTS_S, >IM_TWDIS_S, >IM_DATA_S, >IM_DELIV_S
         .assert (IND_HI - IND_LO) = IM_COUNT, error, "hud_game.s: IND_LO is not IM_COUNT bytes long"
         .assert (* - IND_HI) = IM_COUNT, error, "hud_game.s: IND_HI is not IM_COUNT bytes long"
 

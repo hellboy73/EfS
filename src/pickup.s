@@ -132,6 +132,8 @@ pk_arrive:
         lda     #SE_SATN
         jsr     sfx_fire
         pla
+        cmp     #SPT_FIND
+        beq     @find
         cmp     #SPT_SHIELD
         beq     @shield
         cmp     #SPT_EMP
@@ -141,6 +143,9 @@ pk_arrive:
         lda     #IM_LASER_GOT
         jmp     indicate_msg            ; tail
 @shield:jmp     shield_on               ; tail: SHIELD ENABLED
+@find:  lda     #EV_FIND                ; a mission's find (mission.s): the step that
+        tsb     MSEV                    ;   waits for it says what it was
+        rts
 @emp:   lda     #$01
         sta     EMPHAVE
         sta     EMPRDY                  ; ...and the hold's own line is SAID: this

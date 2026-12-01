@@ -40,6 +40,21 @@ MC_BOTH     = MS_BOTH           ; ...the rocks AND the enemies
 MC_SATN     = 4                 ; ...the hold has what a teleport costs
 MC_TELEP    = 5                 ; ...a teleport has been made since the sector began
 MC_EV       = 6                 ; ...an event bit (MSEV) PAR is set by a hook
+MC_LSR      = 7                 ; ...the laser has been taken
+MC_EMP      = 8                 ; ...the EMP has been taken
+MC_NEAR     = 9                 ; ...the ship is near the base
+MC_TWDOWN   = 10                ; ...the tower has been taken down by the EMP (at least once)
+MC_TWDEAD   = 11                ; ...the tower is destroyed
+MC_EMPUSE   = 12                ; ...the EMP is being fired (its ring is growing: 31 frames,
+                                ;   so the check every 8th frame cannot miss it)
+MC_LSRUSE   = 13                ; ...the beam is lit (20 frames, the same)
+
+; ACT, what a finished step also does (ms_act, resident)
+MA_FIND     = 1                 ; a FIND leaves the tower for the ship (pickup.s SPT_FIND)
+MA_LIVES    = 2                 ; the ships lost come back: up to 5, at least one more
+
+; the event bits the hooks set in MSEV
+EV_FIND     = 1                 ; a find reached the ship (pickup.s pk_arrive)
 
 MS_STEP     = 5
 MS_PERIOD   = 14                ; ticks between reminders: 14 * 256 / 60.317 = 59 s
@@ -82,6 +97,13 @@ ms_foes:                                ; A = 1 when no enemy is left, held back
         rts
 @no:    lda     #$00
         rts
+
+; ms_ld - A = 0: the tower's state (TWST), 1: the EMP's ring (EMPN) - both under the window.
+ms_ld:  lsr     a
+        lda     TWST
+        bcc     @r
+        lda     EMPN
+@r:     rts
         .popseg
 
         .pushseg
@@ -133,6 +155,14 @@ ms_win:
         bra     @skip
 @done:  lda     MSTAB+3,y
         jsr     ms_say
+        lda     MSTAB+4,y               ; ...and what else it does
+        beq     @adv
+        phx
+        phy
+        jsr     ms_act
+        ply
+        plx
+@adv:
         lda     #$FF
         sta     MST,x                   ; the next step announces itself
         txa
@@ -165,45 +195,120 @@ ms_say: beq     @r
         plx
 @r:     rts
 
+; ms_act - A = MA_*, a finished step's action. Clobbers A, X, Y.
+ms_act: cmp     #MA_FIND
+        bne     @lives
+        ldx     CURLEV                  ; a find at the tower's middle: it is a pickup,
+        lda     LVL_FF_XL,x             ;   so it homes on the ship from any distance
+        sta     EXTXL
+        lda     LVL_FF_XH,x
+        sta     EXTXH
+        lda     LVL_FF_YL,x
+        sta     EXTYL
+        lda     LVL_FF_YH,x
+        sta     EXTYH
+        lda     #SPT_FIND
+        WCALL   pk_spawn
+        rts
+@lives: lda     LIVES                   ; up to 5, and at least one
+        cmp     #5
+        bcc     @five
+        cmp     #LIVES_MAX
+        bcs     @r
+        inc     LIVES
+@r:     rts
+@five:  lda     #5
+        sta     LIVES
+        rts
+
 ; ms_eval - Y = a step's offset: C SET when its condition holds. Clobbers A, X.
+; One routine a condition, by a table: they are not all near each other.
 ms_eval:
         lda     MSTAB,y
-        beq     @rocks
-        cmp     #MC_FOES
-        beq     @foes
-        cmp     #MC_BOTH
-        beq     @both
-        cmp     #MC_SATN
-        beq     @satn
-        cmp     #MC_TELEP
-        beq     @tel
-        cmp     #MC_EV
-        beq     @ev
-        sec                             ; MC_OPEN, or a type nothing knows:
-        rts                             ;   open rather than a sector with no exit
-@satn:  WCALL   ms_satn
-        bra     @c
-@foes:  WCALL   ms_foes
-@c:     cmp     #1                      ; C = the answer was 1
+        cmp     #MC_COUNT
+        bcs     mev_open                ; a type nothing knows: open rather than a
+        asl     a                       ;   sector with no exit
+        tax
+        jmp     (ms_ct,x)
+ms_ct:  .addr   mev_rocks, mev_foes, mev_open, mev_both, mev_satn, mev_tel, mev_ev
+        .addr   mev_lsr, mev_emp, mev_near, mev_twd, mev_twx, mev_empu, mev_lsru
+MC_COUNT = (* - ms_ct) / 2
+        .assert MC_COUNT = MC_LSRUSE + 1, error, "mission.s: ms_ct has a row for every MC_*"
+
+mev_open:
+        sec
         rts
-@tel:   lda     TPCNT
+mev_c:  cmp     #1                      ; C = the answer was 1 or more
+        rts
+mev_satn:
+        WCALL   ms_satn
+        bra     mev_c
+mev_foes:
+        WCALL   ms_foes
+        bra     mev_c
+mev_tel:
+        lda     TPCNT
         eor     MSTP
-        cmp     #1                      ; C = they differ
-        rts
-@ev:    lda     MSTAB+1,y
+        bra     mev_c                   ; C = they differ
+mev_ev: lda     MSTAB+1,y
         and     MSEV
-        cmp     #1                      ; C = a bit of PAR is set
+        bra     mev_c                   ; C = a bit of PAR is set
+mev_lsr:
+        lda     LSRHAVE
+        bra     mev_c
+mev_emp:
+        lda     EMPHAVE
+        bra     mev_c
+mev_lsru:
+        lda     LSRN
+        bra     mev_c
+mev_empu:
+        lda     #1
+        bra     mev_ld
+mev_twd:
+        lda     #0
+mev_ld: WCALL   ms_ld
+        bra     mev_c                   ; C = the tower is down / the ring is up
+mev_twx:
+        lda     #0
+        WCALL   ms_ld
+        cmp     #$FF                    ; C = dead
         rts
-@rocks: ldx     MSTAB+1,y               ; classes PAR down to 0, all empty
+mev_rocks:
+        ldx     MSTAB+1,y               ; classes PAR down to 0, all empty
 :       lda     RKLIVE,x
-        bne     @no
+        bne     mev_no
         dex
         bpl     :-
         sec
         rts
-@both:  jsr     @rocks                  ; the rocks first; C clear = not yet, and
-        bcs     @foes                   ;   that C comes straight back out
-@no:    clc
+mev_both:
+        jsr     mev_rocks               ; the rocks first; C clear = not yet
+        bcs     mev_foes
+        rts
+mev_near:
+        ldx     CURLEV                  ; within 12 pages (192 px) of the base, either way
+        sec
+        lda     SHXL
+        sbc     LVL_BASE_XL,x
+        lda     SHXH
+        sbc     LVL_BASE_XH,x
+        clc
+        adc     #12
+        cmp     #24
+        bcs     mev_no
+        sec
+        lda     SHYL
+        sbc     LVL_BASE_YL,x
+        lda     SHYH
+        sbc     LVL_BASE_YH,x
+        clc
+        adc     #12
+        cmp     #24                     ; C is set when it is 24 or more: too far
+        bcs     mev_no
+        sec
+        rts
+mev_no: clc
         rts
 
 ; -----------------------------------------------------------------------------
@@ -277,14 +382,36 @@ MS_S1   = * - MSTAB                     ; 1-2: the teleport
         MSTEP   MC_SATN,   0, IM_SMALL, IM_TPAV, 0
         MSTEP   MC_TELEP,  0, IM_TPDO,  0,       0
         MSEND
+MS_S2   = * - MSTAB                     ; 2-2: the laser
+        MSTEP   MC_LSR,    0, IM_PULSAR, 0, 0
+        MSTEP   MC_LSRUSE, 0, IM_LSRUSE, 0, 0
+        MSEND
+MS_S3   = * - MSTAB                     ; 2-3: the report to the base
+        MSTEP   MC_FOES,   0, IM_DEFEAT, 0, 0
+        MSTEP   MC_NEAR,   0, IM_REPORT, IM_DELIV, 0
+        MSEND
+MS_S4   = * - MSTAB                     ; 3-1: the EMP
+        MSTEP   MC_EMP,    0, IM_MINE, 0, 0
+        MSTEP   MC_EMPUSE, 0, IM_EMPUSE, 0, 0
+        MSEND
+MS_S5   = * - MSTAB                     ; 3-2: the tower gives up its pilots
+        MSTEP   MC_TWDOWN, 0, IM_TWOFF, 0, MA_FIND
+        MSTEP   MC_EV,     EV_FIND, 0, IM_PILOTS, MA_LIVES
+        MSEND
+MS_S6   = * - MSTAB                     ; 4-3: the tower's data
+        MSTEP   MC_ROCKS,  2, IM_BIGROCK, 0, 0
+        MSTEP   MC_TWDOWN, 0, IM_TWOFF, IM_TWDIS, 0
+        MSTEP   MC_TWDEAD, 0, IM_TWKILL, 0, MA_FIND
+        MSTEP   MC_EV,     EV_FIND, 0, IM_DATA, 0
+        MSEND
         .assert * - MSTAB < 255, error, "mission.s: an offset into MSTAB is a byte"
 
 ; LVL_MSO: the script of each level, by CURLEV (0..NLEVELS-1)
 LVL_MSO:    .byte   MS_S0, MS_S0, MS_S0, MS_S0, MS_S0, MS_S0    ; the test levels
             .byte   MS_S0, MS_S1, MS_S0                         ; 1-1 .. 1-3
-            .byte   MS_S0, MS_S0, MS_S0                         ; 2-1 .. 2-3
-            .byte   MS_S0, MS_S0, MS_S0                         ; 3-1 .. 3-3
-            .byte   MS_S0, MS_S0, MS_S0                         ; 4-1 .. 4-3
+            .byte   MS_S0, MS_S2, MS_S3                         ; 2-1 .. 2-3
+            .byte   MS_S4, MS_S5, MS_S0                         ; 3-1 .. 3-3
+            .byte   MS_S0, MS_S0, MS_S6                         ; 4-1 .. 4-3
             .byte   MS_S0, MS_S0, MS_S0                         ; 5-1 .. 5-3
         .assert * - LVL_MSO = NLEVELS, error, "mission.s: LVL_MSO is not one byte a level"
         .popseg
@@ -298,4 +425,16 @@ LVL_MSO:    .byte   MS_S0, MS_S0, MS_S0, MS_S0, MS_S0, MS_S0    ; the test level
 IM_SMALL_S: .byte   "BREAK SMALL ROCKS FOR SATURNIUM", 0
 IM_TPAV_S:  .byte   "TELEPORT AVAILABLE", 0
 IM_TPDO_S:  .byte   "DOUBLE CLICK 2ND FIRE TO TELEPORT", 0
+IM_PULSAR_S:    .byte   "DESTROY A PULSAR, TAKE ITS LASER", 0
+IM_LSRUSE_S:    .byte   "USE 2ND FIRE TO ARM THE LASER", 0
+IM_MINE_S:      .byte   "DESTROY A MINE, TAKE ITS EMP", 0
+IM_EMPUSE_S:    .byte   "PRESS BOTH FIRE BUTTONS FOR EMP", 0
+IM_TWOFF_S:     .byte   "USE EMP TO DISABLE THE TOWER", 0
+IM_BIGROCK_S:   .byte   "CLEAR BIG ROCKS INSIDE THE FIELD", 0
+IM_TWKILL_S:    .byte   "DESTROY THE TOWER TO GET THE DATA", 0
+IM_REPORT_S:    .byte   "REPORT TO BASE", 0
+IM_PILOTS_S:    .byte   "PILOTS RESCUED", 0
+IM_TWDIS_S:     .byte   "TOWER DEFENCE DISABLED", 0
+IM_DATA_S:      .byte   "ALIEN DATA PICKED UP", 0
+IM_DELIV_S:     .byte   "REPORT DELIVERED", 0
         .popseg

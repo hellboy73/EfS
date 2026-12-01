@@ -629,6 +629,425 @@ IM_TPDO_PH:
         .byte   SPK_LONG   | SPK_PH_T
         .byte   $00
 
+; IM_PULSAR (id 37) - "DESTROY A PULSAR, TAKE ITS LASER": 37 phonemes, roughly 148 frames
+IM_PULSAR_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DESTROY   /dIs-trOI/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_SHORT  | SPK_PH_AX   ; A
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; PULSAR   /pVl-sA:/
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_AH
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TAKE   /teIk/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_IH   ; ITS
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_L   ; LASER
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_Z
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   $00
+
+; IM_LSRUSE (id 39) - "USE 2ND FIRE TO ARM THE LASER": 35 phonemes, roughly 140 frames
+IM_LSRUSE_PH:
+        .byte   SPK_NORM   | SPK_PH_Y   ; USE   /ju:z/
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_Z
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_S   ; 2ND = SECOND   /sE-k@nd/
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FIRE   /faI-@r/
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TO
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_AA   ; ARM
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_L   ; LASER
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_Z
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   $00
+
+; IM_MINE (id 41) - "DESTROY A MINE, TAKE ITS EMP": 39 phonemes, roughly 156 frames
+IM_MINE_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DESTROY   /dIs-trOI/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_SHORT  | SPK_PH_AX   ; A
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_M   ; MINE
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TAKE   /teIk/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_IH   ; ITS
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_I   ; EMP - E, M, P
+        .byte   SPK_LONG   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_LONG   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_I
+        .byte   SPK_LONG   | SPK_PH_I
+        .byte   $00
+
+; IM_EMPUSE (id 43) - "PRESS BOTH FIRE BUTTONS FOR EMP": 40 phonemes, roughly 160 frames
+IM_EMPUSE_PH:
+        .byte   SPK_NORM   | SPK_PH_CLS   ; PRESS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; BOTH   /boUT/
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_TH
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FIRE   /faI-@r/
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; BUTTONS   /bV-t@nz/
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_STRESS | SPK_PH_AH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_Z
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FOR   /fO:r/
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_I   ; EMP - E, M, P
+        .byte   SPK_LONG   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_LONG   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_I
+        .byte   SPK_LONG   | SPK_PH_I
+        .byte   $00
+
+; IM_TWOFF (id 45) - "USE EMP TO DISABLE THE TOWER": 39 phonemes, roughly 156 frames
+IM_TWOFF_PH:
+        .byte   SPK_NORM   | SPK_PH_Y   ; USE   /ju:z/
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_Z
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_I   ; EMP - E, M, P
+        .byte   SPK_LONG   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_LONG   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_I
+        .byte   SPK_LONG   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TO
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DISABLE   /dIs-eI-bl/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_LONG   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TOWER   /taU-@r/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   $00
+
+; IM_BIGROCK (id 47) - "CLEAR BIG ROCKS INSIDE THE FIELD": 34 phonemes, roughly 136 frames
+IM_BIGROCK_PH:
+        .byte   SPK_NORM   | SPK_PH_CLS   ; CLEAR
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_STRESS | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; BIG
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_STRESS | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_G
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_R   ; ROCKS
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_SHORT  | SPK_PH_IH   ; INSIDE   /In-saId/
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_F   ; FIELD   /fi:ld/
+        .byte   SPK_STRESS | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
+; IM_TWKILL (id 49) - "DESTROY THE TOWER TO GET THE DATA": 39 phonemes, roughly 156 frames
+IM_TWKILL_PH:
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DESTROY   /dIs-trOI/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TOWER   /taU-@r/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TO
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; GET
+        .byte   SPK_NORM   | SPK_PH_G
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_TH   ; THE
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DATA   /deI-t@/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   $00
+
+; IM_REPORT (id 51) - "REPORT TO BASE": 18 phonemes, roughly 72 frames
+IM_REPORT_PH:
+        .byte   SPK_NORM   | SPK_PH_R   ; REPORT   /rI-pO:rt/
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TO
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; BASE   /beIs/
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   $00
+
+; IM_PILOTS (id 53) - "PILOTS RESCUED": 20 phonemes, roughly 80 frames
+IM_PILOTS_PH:
+        .byte   SPK_NORM   | SPK_PH_CLS   ; PILOTS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_R   ; RESCUED   /rEs-kju:d/
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_Y
+        .byte   SPK_STRESS | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_UW
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
+; IM_TWDIS (id 54) - "TOWER DEFENCE DISABLED": 26 phonemes, roughly 104 frames
+IM_TWDIS_PH:
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TOWER   /taU-@r/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_AA
+        .byte   SPK_NORM   | SPK_PH_UH
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DEFENCE   /dI-fEns/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_F
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_LONG   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DISABLED
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_NORM   | SPK_PH_B
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
+; IM_DATA (id 55) - "ALIEN DATA PICKED UP": 26 phonemes, roughly 104 frames
+IM_DATA_PH:
+        .byte   SPK_STRESS | SPK_PH_EH   ; ALIEN   /eI-li-@n/
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DATA   /deI-t@/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_STRESS | SPK_PH_EH
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; PICKED   /pIkt/
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_STRESS | SPK_PH_AH   ; UP
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_P
+        .byte   $00
+
+; IM_DELIV (id 56) - "REPORT DELIVERED": 18 phonemes, roughly 72 frames
+IM_DELIV_PH:
+        .byte   SPK_NORM   | SPK_PH_R   ; REPORT   /rI-pO:rt/
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_STRESS | SPK_PH_AO
+        .byte   SPK_NORM   | SPK_PH_R
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; DELIVERED   /dI-lI-v@d/
+        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_STRESS | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_V
+        .byte   SPK_NORM   | SPK_PH_ER
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
 ; The pointer table: one entry per IM_* id, IN ID ORDER, $00 where the
 ; message is not spoken. Read INSIDE the message bank's window (speech.s).
 SPK_LO:
@@ -669,6 +1088,26 @@ SPK_LO:
         .byte   <IM_TPAV_PH     ; 34 TELEPORT AVAILABLE
         .byte   <IM_TPDO_PH     ; 35 DOUBLE CLICK 2ND FIRE TO TELEPORT
         .byte   $00             ; 36 DOUBLE CLICK 2ND FIRE TO TELEPORT
+        .byte   <IM_PULSAR_PH   ; 37 DESTROY A PULSAR, TAKE ITS LASER
+        .byte   $00             ; 38 DESTROY A PULSAR, TAKE ITS LASER
+        .byte   <IM_LSRUSE_PH   ; 39 USE 2ND FIRE TO ARM THE LASER
+        .byte   $00             ; 40 USE 2ND FIRE TO ARM THE LASER
+        .byte   <IM_MINE_PH     ; 41 DESTROY A MINE, TAKE ITS EMP
+        .byte   $00             ; 42 DESTROY A MINE, TAKE ITS EMP
+        .byte   <IM_EMPUSE_PH   ; 43 PRESS BOTH FIRE BUTTONS FOR EMP
+        .byte   $00             ; 44 PRESS BOTH FIRE BUTTONS FOR EMP
+        .byte   <IM_TWOFF_PH    ; 45 USE EMP TO DISABLE THE TOWER
+        .byte   $00             ; 46 USE EMP TO DISABLE THE TOWER
+        .byte   <IM_BIGROCK_PH  ; 47 CLEAR BIG ROCKS INSIDE THE FIELD
+        .byte   $00             ; 48 CLEAR BIG ROCKS INSIDE THE FIELD
+        .byte   <IM_TWKILL_PH   ; 49 DESTROY THE TOWER TO GET THE DATA
+        .byte   $00             ; 50 DESTROY THE TOWER TO GET THE DATA
+        .byte   <IM_REPORT_PH   ; 51 REPORT TO BASE
+        .byte   $00             ; 52 REPORT TO BASE
+        .byte   <IM_PILOTS_PH   ; 53 PILOTS RESCUED
+        .byte   <IM_TWDIS_PH    ; 54 TOWER DEFENCE DISABLED
+        .byte   <IM_DATA_PH     ; 55 ALIEN DATA PICKED UP
+        .byte   <IM_DELIV_PH    ; 56 REPORT DELIVERED
 SPK_HI:
         .byte   $00             ;  0 HULL BREACH
         .byte   >IM_CRITICAL_PH ;  1 WARNING! HULL CRITICAL
@@ -707,8 +1146,28 @@ SPK_HI:
         .byte   >IM_TPAV_PH     ; 34 TELEPORT AVAILABLE
         .byte   >IM_TPDO_PH     ; 35 DOUBLE CLICK 2ND FIRE TO TELEPORT
         .byte   $00             ; 36 DOUBLE CLICK 2ND FIRE TO TELEPORT
+        .byte   >IM_PULSAR_PH   ; 37 DESTROY A PULSAR, TAKE ITS LASER
+        .byte   $00             ; 38 DESTROY A PULSAR, TAKE ITS LASER
+        .byte   >IM_LSRUSE_PH   ; 39 USE 2ND FIRE TO ARM THE LASER
+        .byte   $00             ; 40 USE 2ND FIRE TO ARM THE LASER
+        .byte   >IM_MINE_PH     ; 41 DESTROY A MINE, TAKE ITS EMP
+        .byte   $00             ; 42 DESTROY A MINE, TAKE ITS EMP
+        .byte   >IM_EMPUSE_PH   ; 43 PRESS BOTH FIRE BUTTONS FOR EMP
+        .byte   $00             ; 44 PRESS BOTH FIRE BUTTONS FOR EMP
+        .byte   >IM_TWOFF_PH    ; 45 USE EMP TO DISABLE THE TOWER
+        .byte   $00             ; 46 USE EMP TO DISABLE THE TOWER
+        .byte   >IM_BIGROCK_PH  ; 47 CLEAR BIG ROCKS INSIDE THE FIELD
+        .byte   $00             ; 48 CLEAR BIG ROCKS INSIDE THE FIELD
+        .byte   >IM_TWKILL_PH   ; 49 DESTROY THE TOWER TO GET THE DATA
+        .byte   $00             ; 50 DESTROY THE TOWER TO GET THE DATA
+        .byte   >IM_REPORT_PH   ; 51 REPORT TO BASE
+        .byte   $00             ; 52 REPORT TO BASE
+        .byte   >IM_PILOTS_PH   ; 53 PILOTS RESCUED
+        .byte   >IM_TWDIS_PH    ; 54 TOWER DEFENCE DISABLED
+        .byte   >IM_DATA_PH     ; 55 ALIEN DATA PICKED UP
+        .byte   >IM_DELIV_PH    ; 56 REPORT DELIVERED
 
-SPK_IDS     = 37                 ; ...and how many, for speech.s's assert
+SPK_IDS     = 57                 ; ...and how many, for speech.s's assert
 
 ; The ending's lines (ENDING in mkspeech.py), spoken by gate.s sector_frame.
 ; "SECTOR CLEARED": 15 phonemes
