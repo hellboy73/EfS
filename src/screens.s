@@ -122,7 +122,11 @@ LSREP       = LSEL + 1          ; frames a held stick has left before it steps
 BRFNEW      = LSREP + 1         ; nonzero: the sector picture up is a NEW
                                 ;   GAME's (lsel_frame), so its FIRE starts one;
                                 ;   zero: the next sector's (the tunnel)
-SCR_END     = BRFNEW + 1
+BEEPQ       = BRFNEW + 1        ; the text screen's beep: a one-step SFX program
+                                ;   (type, frames, note, volume, $FF), its note
+                                ;   patched per letter. In KEEP because the engine
+                                ;   reads the program live from the IRQ
+SCR_END     = BEEPQ + 5
         .assert SCR_END <= DEMO_TOP, error, "screens.s: the screens' state runs out of KEEP"
         .assert SC_PLAY = 0, error, "screens.s: cart_frame tests SCR_STATE for zero"
 
@@ -130,6 +134,8 @@ SCR_END     = BRFNEW + 1
 
         .include "brief_art.s"          ; GENERATED - the sector pictures (briefgen.py) -
                                         ;   in every build, so the banks are the same
+        .include "brief_text.s"         ; GENERATED - what is typed under each (brieftext.py,
+                                        ;   docs/briefings.txt): bank 27, after the pictures
         .include "screens_art.s"        ; GENERATED - the pictures (artgen.py)
 .if LSEL_ON
         .segment "UICODE"               ; (it is already - straight after ART_TAB)
@@ -140,6 +146,11 @@ SCR_END     = BRFNEW + 1
 BRF_TAB:    .res    BRF_TLEN
 BRF_GEO:    .byte   BRF_XB, BRF_WB, 0, BRF_H, BRF_TAB - ART_TAB, BRF_TAB - ART_TAB + BRF_TLEN
 ART_BRF     = BRF_GEO - ART_GEO
+BRF_TXT:    .res    BRT_LEN             ; ...and its briefing, 4 lines of 37, copied the
+                                        ;   same way: typed under the picture (p6)
+brf_ll:     .lobytes BRF_TXT, BRF_TXT + BRT_STRIDE, BRF_TXT + 2 * BRT_STRIDE, BRF_TXT + 3 * BRT_STRIDE
+brf_lh:     .hibytes BRF_TXT, BRF_TXT + BRT_STRIDE, BRF_TXT + 2 * BRT_STRIDE, BRF_TXT + 3 * BRT_STRIDE
+        .assert BRT_LINES = 4, error, "screens.s: brf_ll/brf_lh are four lines"
         .assert BRF_TAB - ART_TAB + BRF_TLEN < 256 && ART_BRF < 250, error, "screens.s: the sector picture's table is past art_step's byte index"
 .endif
         .include "scroller_text.s"      ; SC_MSG - the marquee's text, by hand
@@ -605,8 +616,10 @@ ls_z3:      .byte   "LOCATION: VOID", 0
 ;                  LEVEL 1: PERIMETER
 ;                 LOCATION: INNER ZONE     (levels.s ZONE, read from bank 8)
 ;      the colons in one column, the space after them on the middle cell -
-;      until FIRE, or BRF_INFO frames (5 s);
-;   2. the PICTURE (brief_art.s, one 300 x 300 a level), the level under it,
+;      TYPED like a terminal, one character per BRF_CHAR frames, each letter
+;      with its own short beep (brf_beep; the user, 2026-12-01), then held
+;      BRF_INFO frames - or until FIRE;
+;   2. the PICTURE (brief_art.s, one 300 x 300 a level), the briefing typed under it,
 ;      and PUSH FIRE. Its FIRE starts a new game in LSEL (BRFNEW, from the
 ;      select) or flies the next level, CURLEV (from the tunnel).
 ;
@@ -616,23 +629,34 @@ ls_z3:      .byte   "LOCATION: VOID", 0
 ;   SCR_PH 0  which level (SC_PTRL) and zone (SC_PTRH), the picture's table into
 ;             BRF_TAB; dark, and the background cleared
 ;          1  SETTLE frames, then the blinder off
-;          2  the text, every frame, until FIRE or BRF_INFO frames; then dark
+;          2  the text, every frame (SCR_BI characters of it typed, SCR_T the
+;             frames into the character), until FIRE or typed + BRF_INFO; then dark
 ;             and the picture armed
 ;          3  the bands, a batch every other frame (art_step)
-;          4  the level onto the background, under the picture
+;          4  (nothing - the level was named on the text screen)
 ;          5  SETTLE frames, then the blinder off
 ;          6  PUSH FIRE, and FIRE
 ; SC_PTRL/SC_PTRH (the marquee's, unused off the title) hold level and zone.
 ; -----------------------------------------------------------------------------
-BRF_INFO    = 302               ; frames of the text screen at most: 5 s at
-                                ;   60.317 Hz (PF_WAITL/H count them)
+BRF_INFO    = 150               ; frames the text screen is held once typed: 2.5 s
+                                ;   at 60.317 Hz (PF_WAITL/H count them)
+BRF_CHAR    = 3                 ; frames a character takes to be typed (the user,
+                                ;   2026-12-01: 6 first, then 4, then 3)
+BEEP_LEN    = 2                ; frames the character's beep sounds (of BRF_CHAR)
+BEEP_VOL    = 5                 ; 15 is the PSG's loudest, 2 dB a step: 12 was half
+                                ;   the amplitude, 6 a quarter of that, 5 one step
+                                ;   (2 dB) quieter still, so the song is not drowned
+BEEP_BASE   = 80                ; MIDI note of the letter A; a semitone a letter
+                                ;   up to Z = 105 (tone notes run 45..108). Digits
+                                ;   are the first ten letters; space and ':' are silent
 BRF_MID     = 18                ; the screen's middle cell of 37: the space
                                 ;   after every colon there, so the three lines
                                 ;   make a column (the user, 2026-12-01)
 BRF_ILINE   = 22                ; its first line (of three, two apart): the
                                 ;   middle of the 50
-BRF_LINE    = 41                ; the level: y 328, under the picture (16..315)
-BRF_PFLINE  = 46                ; PUSH FIRE
+BRF_TLINE   = 41                ; the briefing's first line, under the picture (..315):
+                                ;   four, EVERY OTHER line (41 43 45 47), flush left
+BRF_PFLINE  = 49                ; PUSH FIRE, the bottom line
 
 brief_frame:
         lda     SCR_PH
@@ -666,6 +690,19 @@ brief_frame:
         sta     BRF_TAB,y
         dey
         bpl     :-
+        ldx     SC_PTRL                 ; the briefing, out of its bank (brief_text.s)
+        lda     BRT_LO,x
+        sta     T0
+        lda     BRT_HI,x
+        sta     T1
+        lda     #$80 | BRT_BANK
+        jsr     API_CART_BANK
+        ldy     #0
+:       lda     (T0),y
+        sta     BRF_TXT,y
+        iny
+        cpy     #BRT_LEN
+        bne     :-
         lda     #$80 | LVL_BANK         ; ...and the level's ZONE, out of levels.s
         jsr     API_CART_BANK
         ldx     SC_PTRL
@@ -688,9 +725,11 @@ brief_frame:
         sta     PF_WAITL                ;   PUSH FIRE wait - the title sets it
         lda     #>BRF_INFO              ;   again whenever it is shown)
         sta     PF_WAITH
-        bra     @next
+        stz     SCR_BI                  ; nothing typed yet
+        jmp     @next
 
-@p2:    lda     SC_PTRL                 ; 2: CHAPTER c, LEVEL n, LOCATION
+@p2:    jsr     @open                   ; 2: CHAPTER c, LEVEL n, LOCATION
+        lda     SC_PTRL
         ldx     #LS_CHAPS - 1
         sec
 :       inx                             ; X = LS_CHAPS + level / 3
@@ -709,15 +748,18 @@ brief_frame:
         adc     #LS_ZONES - 1
         tax
         lda     #BRF_ILINE + 4
-        jsr     @text
-        lda     PF_WAITL                ; 5 s...
+        jsr     @text                   ; C set: the whole text is on the screen
+        bcs     @hold
+        jsr     @adv                    ; still typing
+        bra     @fi
+@hold:  lda     PF_WAITL                ; typed - held a while...
         bne     :+
         dec     PF_WAITH
 :       dec     PF_WAITL
         lda     PF_WAITL
         ora     PF_WAITH
         beq     @pic
-        ldx     JOYPORT                 ; ...or FIRE, its edge consumed so the
+@fi:    ldx     JOYPORT                 ; ...or FIRE at any time, its edge consumed so the
         lda     JOY1_PRESS,x            ;   picture's PUSH FIRE wants a press of
         and     #JOY_FIRE               ;   its own
         beq     @ret
@@ -733,19 +775,14 @@ brief_frame:
         bcs     @ret
         bra     @next
 
-@p4:    lda     SC_PTRL                 ; 4: "LEVEL 1: PERIMETER" under it
-        clc
-        adc     #LS_LEV
-        tax
-        lda     #BRF_LINE
-        jsr     ls_args
-        jsr     API_GPU_VTEXT_BG
-        bra     @next
+@p4:    bra     @next                   ; 4: (the level's name is on the text screen
+                                        ;   before - not repeated under the picture)
 
 @p5:    jsr     @tick                   ; 5: all of it has landed - shown
         bcc     @ret
         lda     #VR_BLIND_OFF
         jsr     API_GPU_VREG
+        stz     SCR_BI                  ; the briefing: nothing typed yet
 @next:  inc     SCR_PH
         stz     SCR_T
 @ret:   rts
@@ -754,6 +791,22 @@ brief_frame:
         lda     SCR_T
         cmp     #SETTLE
         rts
+
+@open:  lda     SCR_T                   ; typing: a character more on the first frame of
+        bne     :+                      ;   each BRF_CHAR. It stops at 255, which is
+        inc     SCR_BI                  ;   more than any text has: a wrap would
+        bne     :+                      ;   type it all again
+        dec     SCR_BI
+:       lda     SCR_BI                  ; SCR_BE: the characters still to show, from
+        sta     SCR_BE                  ;   the line about to be drawn on
+        rts
+
+@adv:   inc     SCR_T                   ; ...and on to the next frame of it
+        lda     SCR_T
+        cmp     #BRF_CHAR
+        bcc     :+
+        stz     SCR_T
+:       rts
 
 @text:  jsr     ls_args                 ; string X on line A - the image layer,
         ldy     #$FF                    ;   drawn every frame - its colon on cell
@@ -765,10 +818,73 @@ brief_frame:
         eor     #$FF
         sec
         adc     #BRF_MID - 1
-        sta     OS_ARG+0
-        jmp     API_GPU_VTEXT
+        sta     OS_ARG+0                ; (the place of the WHOLE string: the typed
+:       iny                             ;   part starts where it will end up)
+        lda     (T0),y
+        bne     :-                      ; Y = its length
+@typed: clc                             ; (T0/T1 the string, Y its length, OS_ARG+0..2
+        lda     SCR_BE                  ; characters left to show; none: not even drawn
+        beq     @rts                    ;   (C clear: the text is not all there)
+        tya
+        eor     #$FF
+        sec
+        adc     SCR_BE                  ; A = left - length, C: this line is shown whole
+        php
+        bcs     :+
+        ldy     SCR_BE                  ; typing is on this line: show that many,
+        lda     #0                      ;   and nothing is left for the next
+:       sta     SCR_BE
+        ora     SCR_T                   ; the newest character is this line's last shown
+        bne     :+                      ;   when nothing is left: beep it, on the first
+        dey                             ;   frame of its turn
+        lda     (T0),y
+        iny
+        phy
+        jsr     brf_beep
+        ply
+:       lda     #0                      ; the first Y characters, into SC_BUF
+        sta     SC_BUF,y
+:       dey
+        bmi     :+
+        lda     (T0),y
+        sta     SC_BUF,y
+        bra     :-
+:       lda     #<SC_BUF
+        sta     OS_ARG+3
+        lda     #>SC_BUF
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT
+        plp
+@rts:   rts
 
-@p6:    lda     FRAME                   ; 6: PUSH FIRE, 32 frames lit, 32 dark
+@p6:    jsr     @open                   ; 6: the briefing typed - four lines, from the
+        ldx     #0                      ;   left - and PUSH FIRE from the start
+@ln:    lda     brf_ll,x
+        sta     T0
+        lda     brf_lh,x
+        sta     T1
+        ldy     #$FF
+:       iny
+        lda     (T0),y
+        bne     :-                      ; Y = the line's length
+        stz     OS_ARG+0
+        stz     OS_ARG+2
+        txa
+        asl     a                       ; every other line
+        clc
+        adc     #BRF_TLINE
+        sta     OS_ARG+1
+        phx
+        jsr     @typed
+        plx
+        ror     SC_PTRH                 ; (the zone is spent) C of the last line kept
+        inx
+        cpx     #BRT_LINES
+        bne     @ln
+        asl     SC_PTRH                 ; C: all of it is typed
+        bcs     @pf
+        jsr     @adv
+@pf:    lda     FRAME                   ; PUSH FIRE, 32 frames lit, 32 dark
         and     #$20
         bne     @fire
         lda     #PF_COL
@@ -784,7 +900,7 @@ brief_frame:
 @fire:  ldx     JOYPORT
         lda     JOY1_PRESS,x
         and     #JOY_FIRE
-        beq     @ret
+        beq     @r6
         lda     JOY1_PRESS,x            ; consume the edge, or the press that
         and     #<~JOY_FIRE             ;   ends the screen also fires the gun
         sta     JOY1_PRESS,x
@@ -794,6 +910,36 @@ brief_frame:
         jmp     scr_newgame             ; a new game (title_frame's way in)
 :       ldx     #FE_NEXTSECTOR          ; the next level - a tail JMP, never a
         jmp     set_state_field         ;   jsr (overlay.s)
+@r6:    rts
+
+; brf_beep - A = a character just typed: its beep on the effects PSG's tone voice 0.
+; A letter is a semitone above the one before (BEEP_BASE + c - 'A'), a digit the
+; letter of its own number (0 = A, ...); a space, the colon - anything
+; below '0' or between '9' and 'A' - is silence. Clobbers A, X, Y.
+brf_beep:
+        cmp     #'0'
+        bcc     @r
+        cmp     #'9' + 1
+        bcc     @dig
+        sbc     #'A'                    ; (C set: it was >= '9' + 1)
+        bcc     @r                      ; ':' and the like
+        bra     @go
+@dig:   sbc     #'0' - 1                ; (C is clear here, so one more is taken: A = n)
+@go:    clc
+        adc     #BEEP_BASE
+        sta     BEEPQ+2
+        stz     BEEPQ+0                 ; a tone program of one step
+        lda     #BEEP_LEN
+        sta     BEEPQ+1
+        lda     #BEEP_VOL
+        sta     BEEPQ+3
+        lda     #$FF
+        sta     BEEPQ+4
+        lda     #<BEEPQ
+        ldx     #>BEEPQ
+        ldy     #0
+        jmp     API_SFX_PLAY_PTR
+@r:     rts
 .endif
 
 ; -----------------------------------------------------------------------------

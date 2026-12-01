@@ -31,7 +31,7 @@ MODULES = src/math.s src/input.s src/camera.s src/ship.s src/thrust.s \
 DATA    = src/shapes.s src/enemies.s src/levels.s src/radar_bg.s \
           src/flames.s src/arrows.s src/screens_art.s src/scroller_text.s \
           src/pickups_art.s src/capsule_art.s src/repair_art.s \
-          src/brief_art.s
+          src/brief_art.s src/brief_text.s
 
 # The song. vgmstrip.py removes the VGM header and the GD3 tag - vgm_play does
 # no header parsing, it executes commands from the address it is given - and
@@ -138,6 +138,11 @@ src/screens_art.s: $(LOGO_PNG) $(TITLE_PNG) tools/artgen.py tools/bggen.py
 BRIEF_PNG = $(foreach c,1 2 3 4 5,$(foreach s,1 2 3,assets/png/bitmaps/$(c)-$(s).png))
 src/brief_art.s: $(BRIEF_PNG) tools/briefgen.py tools/artgen.py tools/bggen.py
 	python tools/briefgen.py $@ 13 16 BRF 0,16 $(BRIEF_PNG)
+
+# The text typed under each sector's picture (screens.s brief_frame), from the file
+# the author edits. Its record are in bank 27 (BRF14), where the pictures leave room.
+src/brief_text.s: docs/briefings.txt tools/brieftext.py
+	python tools/brieftext.py $@ BRF14 27 $<
 
 # The tunnel's HUD: the same tool, a second set - its bands in bank 29 (TUNART, its own),
 # its tables in TUNCODE, TUN_ART_* names. The 300 x 300 cockpit is centred: portrait
