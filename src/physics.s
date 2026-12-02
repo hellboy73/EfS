@@ -194,9 +194,9 @@ SHIP_SEP_MG = 3                 ; ...and the margin ship_separate snaps the
 SHIP_HIW    = ((SHIP_RAD + COL_RMAX)*32 + 255) / 256
                                 ; ...and the ship's own coarse window, in
                                 ;   position-high-byte units - see COL_HIW
-HIT_VN_MIN  = 2                 ; closing speed (world units a frame, integer
+HIT_VN_MIN  = 8                 ; closing speed (world units a frame, integer
                                 ;   part of 8.8) BELOW which a ship-rock touch
-                                ;   costs no HP: ~7 px/s. The bounce stays. (TBM)
+                                ;   costs no HP: ~30 px/s. The bounce stays. (TBM)
 COL_MAX     = 8                 ; collisions RESOLVED per frame. Past this the
                                 ;   pair is still counted and still detected,
                                 ;   it just waits: the overlap does not go
