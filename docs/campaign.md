@@ -26,7 +26,7 @@ moves between them. That settles the question left open in design_technical 52.
 | # | name | one line | the player learns / gets | old name |
 |---|---|---|---|---|
 | 1 | SENSOR ANOMALY | clear the ground; something is wrong with the rocks - it ends on the first glimpse of them | fly, shoot, teleport (costs Saturnium); ghosts seen, not fought | MINING ZONE + SENSOR ANOMALY |
-| 2 | CONTACT | first look under their field; they wake; we bring a report | the force field, spiders, the pulsars (laser) | CONTACT |
+| 2 | CONTACT | first look under their field; they wake; we bring a report | the force field, drillers, the pulsars (laser) | CONTACT |
 | 3 | RESCUE | our people are in their hands; the EMP takes the tower | mines, the EMP, waves that replace the dead | (was L4) |
 | 4 | SIEGE | they come for the base; we go for the source | defending the base; the tower as a target | (HUNT's pursuit folded in) |
 | 5 | ESCAPE | nothing to return to; out of the rings, to Titan | nothing new — everything at once | ESCAPE |
@@ -73,11 +73,11 @@ the gate is the ordinary `MS_ROCKS` on the largest class - the only check is tha
 
 | sector | zone | what happens | mission | working title |
 |---|---|---|---|---|
-| 2-1 | void | **First visit, by accident: a look, and nothing more.** The player teleports under the force field (the only way in) and sees what is inside: big rocks with spiders, and the **tower**, which shows on the radar. **There is no EMP yet, so the tower cannot be touched** (no switching it off, so no way to shoot it either). The player may shoot spiders on the rocks and collect Saturnium for the jump back out. **The mission (2026-11-30, `levels_missions.md`):** break the largest rocks - the ones the spiders ride, so the spiders are woken though they need not be killed - and, in parallel, touch the field, get inside, and see the tower; seeing it wakes **one UFO near the exit**, which need not be killed either. | rocks 0..1 + field touched, inside, tower seen | UNDER THE FIELD |
+| 2-1 | void | **First visit, by accident: a look, and nothing more.** The player teleports under the force field (the only way in) and sees what is inside: big rocks with drillers, and the **tower**, which shows on the radar. **There is no EMP yet, so the tower cannot be touched** (no switching it off, so no way to shoot it either). The player may shoot drillers on the rocks and collect Saturnium for the jump back out. **The mission (2026-11-30, `levels_missions.md`):** break the largest rocks - the ones the drillers ride, so the drillers are woken though they need not be killed - and, in parallel, touch the field, get inside, and see the tower; seeing it wakes **one UFO near the exit**, which need not be killed either. | rocks 0..1 + field touched, inside, tower seen | UNDER THE FIELD |
 | 2-2 | outer | The aliens on the board are asleep too (ghosts) and wake **gradually as the others are killed**. Destroy all of them; **get the laser** (the first pulsars), try it, break the ghost rocks. | foes (+ ghost rocks) | WAKING |
 | 2-3 | inner | **Hand in the report and the samples at the base.** A lone UFO near the base, and pulsars. Clear the largest rocks and the enemies, then fly near the base: the report flies from the ship into the base (REPORT DELIVERED). The **distress signal from a single rescue capsule** that can be followed is on the picture between sectors, not in the sector (2026-11-30). | rocks 0..1 + foes, then report to base | DEBRIEF |
 
-Needs: the field and the spiders on rocks (built); progressive waking
+Needs: the field and the drillers on rocks (built); progressive waking
 (F10 `A_WAKE g` — a *chain* "wake the next when one dies" is the user's rule and
 `C_FOES n` + `A_WAKE` covers it); the laser as a pickup (built, `pulsar.s`/`laser.s`);
 the scripted turn at 2-3 (Open 4).
@@ -107,7 +107,7 @@ design check, not code).
 |---|---|---|---|---|
 | 4-1 | inner | **The aliens attack our base and we defend it.** Some flee through the gate. UFOs and pulsars here. | defend / foes | SIEGE |
 | 4-2 | outer | The way back, again: waves, each kill replaced, enemies waking from camouflage. | foes (waves) | OPEN GROUND |
-| 4-3 | void | **Third visit (tower C): the attempt to beat them at the source.** Mines round the field and many enemies. **Destroy the tower with the EMP, but first remove the rocks from inside** (so the EMP puts it off for good, and it can be shot) — there are spiders on them. **An artefact falls from the tower**: the map. It shows the aliens' numbers far beyond anything we can fight, so the war is lost and the only way is out. | tower dead, then the map picked up (the gate stays shut without it) | GROUND ZERO |
+| 4-3 | void | **Third visit (tower C): the attempt to beat them at the source.** Mines round the field and many enemies. **Destroy the tower with the EMP, but first remove the rocks from inside** (so the EMP puts it off for good, and it can be shot) — there are drillers on them. **An artefact falls from the tower**: the map. It shows the aliens' numbers far beyond anything we can fight, so the war is lost and the only way is out. | tower dead, then the map picked up (the gate stays shut without it) | GROUND ZERO |
 
 Needs: the base's scripted fall (A_KILLBASE) or defended-for-N-seconds
 (F10 `A_CLOCK`); enemies that flee through the visible gate (Open 5);
@@ -237,10 +237,10 @@ for the lost ending (decided): GAME OVER and back to the title.
 | 2-2 | a pulsar firing at rocks, two UFOs behind | they are awake and armed; the pulsar is where the laser comes from |
 | 2-3 | the base, a ship fighting a UFO behind it | they are at the base already |
 | 3-1 | a UFO takes a capsule up in its beam; a second UFO flees through an open tunnel | the pilots are taken; they travel by the wormhole |
-| 3-2 | a spider on a rock, the tower behind | the rescue: the field's guards, and the tower |
+| 3-2 | a driller on a rock, the tower behind | the rescue: the field's guards, and the tower |
 | 3-3 | one pilot takes another from a capsule | the rescue worked; the pilots are out |
 | 4-1 | a pulsar's laser destroys a transport | it is not over: they strike our people |
-| 4-2 | our ship's laser kills a spider sitting on a rock | now we hit back, and spiders sit on rocks outside the void too |
+| 4-2 | our ship's laser kills a driller sitting on a rock | now we hit back, and drillers sit on rocks outside the void too |
 | 4-3 | two EMP mines, our ship and Saturn behind | the source is ringed with mines |
 | 5-1 | a console: Saturn, the ring marked with towers, one tower enlarged | the artefact's map: **hundreds** of towers |
 | 5-2 | the base destroyed, one segment split, gas escaping | nothing to return to |
@@ -284,8 +284,8 @@ the title. No hall-of-fame sign-up yet - there is none after GAME OVER either.
   are inside the field, for good when there are none) and the payoff.
 * The laser's path is clean: from a pulsar (2-2), turned on us (4-1), turned on
   their guards (4-2).
-* Ghost rocks and a spider that works in its camouflage already exist in the
-  engine, so 4-2's spider outside the void costs nothing new.
+* Ghost rocks and a driller that works in its camouflage already exist in the
+  engine, so 4-2's driller outside the void costs nothing new.
 
 **Settled by the user, 2026-11-29:**
 
@@ -331,7 +331,7 @@ J. ~~One tower or three?~~ **One tower; a conscious loophole (2026-11-29).**
    hundreds lands harder.
 K. ~~Where is the EMP won?~~ **In 3-1, from the first EMP mines in the open
    (2026-11-29, the final answer).** 2-1 is only a look: teleport in, shoot
-   spiders, collect Saturnium, teleport out. The 3-1 picture (mines) fits.
+   drillers, collect Saturnium, teleport out. The 3-1 picture (mines) fits.
    Needs for 2-1: Saturnium **outside** the field to jump in and **inside** to jump
    out - a level design check, not code.
 M. ~~What counts as "seeing the tower" in 2-1?~~ **The tower on the screen (the

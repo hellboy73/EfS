@@ -579,7 +579,7 @@ and what a kill does. Shape representation is 11.20 and simulation lifetime
 
 - **How many more kinds, and what they do.** `KIND` 0 is the UFO, and
   `load_foes` skips any kind nothing knows how to fly. Built so far: the UFO,
-  the spider and the PULSAR (`src/pulsar.s`, physics.md 11: a patrol with no
+  the driller and the PULSAR (`src/pulsar.s`, physics.md 11: a patrol with no
   chase, a spin, a two-ended laser on its frame 0 when it points at the ship,
   a jump round the ship when hit). Whether the pulsar ever pursues is open.
 - **Animating parts** — a turret tracking, a barrel recoiling. The UFO's parts
@@ -772,7 +772,7 @@ for **a ship for points**.
 **F6. Pickups — the open parts of `design_technical.md` 11.47 (TBD).**
 Settled 2026-09-18: the laser drops from a killed pulsar only while the player
 lacks it, its ammunition is Saturnium; the shield drops from every killed
-spider; pickups home and are absorbed like Saturnium; two-frame sprites; the
+driller; pickups home and are absorbed like Saturnium; two-frame sprites; the
 laser and Saturnium survive a lost ship and a sector, a continue resets both;
 a pickup stays until taken, 2 slots, a third replaces the older; rocks marked
 in the level editor drop the shield too; Saturnium's pull at any distance, reusing `satn.s`. Open:

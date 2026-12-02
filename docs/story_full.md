@@ -82,7 +82,7 @@ The sample is not rock.
 
 The pilot is sent back out on a course that does not match the charts, and passes
 by accident under a shimmering dome of light: a force field. Only a jump gets a ship
-through it. Inside are vast rocks alive with spiders, and a **tower**, plain on the
+through it. Inside are vast rocks alive with drillers, and a **tower**, plain on the
 radar. Nothing the ship carries can touch it. (2-1, the tower)
 
 The moment the tower is seen, ships that were not there stir outside the field. The
@@ -119,7 +119,7 @@ there may be one pilot in the tower, or more, as many as we have lost. (3-1)
 
 The second visit to the void is a rescue. Following the signal, the pilot reaches
 the same tower. It is the heart of their mining field, and it holds the pilots. A
-spider crouches on a rock below it. (3-2, the spider and the tower)
+driller crouches on a rock below it. (3-2, the driller and the tower)
 
 For the first time the EMP brings the tower down, and the pilots come out in capsules. Each one is a
 life: as many as the base has lost, and never fewer than one. There is just enough
@@ -148,15 +148,15 @@ Humanity has found them, and they want nothing to be known about them. So the al
 destroy: bases, freighters, whatever there is.
 
 There is no way to wait. The pilot goes out through the outer rings, through waves of
-aliens that are replaced as they are killed, a spider on a rock among them, shot from
-its perch. (4-2, the spider)
+aliens that are replaced as they are killed, a driller on a rock among them, shot from
+its perch. (4-2, the driller)
 
 Then for the third time into the void, to the source of the attack: the same tower,
 now ringed with mines and surrounded by more enemies than before. (4-3, two EMP
 mines, the ship and Saturn behind them)
 
 This time the tower has to be destroyed. The rocks inside must be cleared first, and
-the spiders on them are the field's guard. Then the EMP puts it off for good, and it
+the drillers on them are the field's guard. Then the EMP puts it off for good, and it
 can be shot.
 
 When it falls, something comes out of it: a **map**. It shows where the aliens' bases

@@ -63,7 +63,7 @@ THE MINES HERE ARE EMP. TAKE THE
 TECHNOLOGY AND LEARN TO USE IT.
 YOU WILL NEED IT AT THE TOWER.
 
-[3-2] THE TOWER                         (picture: a spider, the tower)
+[3-2] THE TOWER                         (picture: a driller, the tower)
 FOLLOW THE CAPSULE'S SIGNAL.
 THE TOWER HOLDS OUR PILOTS.
 SWITCH IT OFF WITH THE EMP AND
@@ -86,7 +86,7 @@ OF THEM FLEE THROUGH THE GATE.
 LET THEM GO IF YOU MUST, BUT DO NOT
 LET THEM FINISH THE JOB.
 
-[4-2] OPEN GROUND                       (picture: our laser kills a spider)
+[4-2] OPEN GROUND                       (picture: our laser kills a driller)
 NOW WE HIT BACK. THEY SIT IN ROCKS
 OUT HERE AS WELL AS IN THE VOID.
 THE WAVES ARE BACK, EACH KILL
