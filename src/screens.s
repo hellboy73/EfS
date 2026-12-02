@@ -46,6 +46,7 @@ SC_SECTOR   = 4                 ; SECTOR COMPLETED - gate.s sector_frame
 SC_TUNNEL   = 5                 ; the tunnel - tunnel.s tunnel_frame (TUNRAM)
 SC_LSEL     = 6                 ; SECTOR SELECT, after the title's FIRE (LSEL_ON)
 SC_BRIEF    = 7                 ; the SECTOR PICTURE before a sector (LSEL_ON)
+SC_HOF      = 8                 ; the HALL OF FAME, an attract panel between title spells
 
 VR_BLIND_OFF = 4                ; API_GPU_VREG sub-ops (MAD65_CPU_OS.md)
 VR_BLIND_ON  = 5
@@ -91,6 +92,20 @@ PF_OFF      = 30                ; ...and dark
 PF_LINE     = 1                 ; one below the top line
 PF_COL      = (37 - (pf_text_end - pf_text - 1)) / 2   ; centred: cell 14
 
+; --- the HALL OF FAME panel -----------------------------------------------------
+; The title shows HOF_TITLE frames, then the board for HOF_HOLD, then the title
+; again, round and round. NO BLINDER (the user, 2026-12-02): the marquee and
+; PUSH FIRE are image layer, so they run on through every swap and the scroll
+; never stops; the background is cleared and the next picture streams in under
+; the running marquee, band by band.
+HOF_TITLE   = 1200              ; 20 s of title...
+HOF_HOLD    = 720               ; ...12 s of board
+HOF_LINE    = 20                ; HALL OF FAME, y 160: the picture is 24..133
+HOF_LINE0   = 23                ; the first entry; one every HOF_STEP lines
+HOF_STEP    = 2
+HOF_COL     = 7                 ; an entry is HOF_W cells from x 58: centred on 300
+HOF_W       = 23
+
 ; --- state, in KEEP straight after the hiscore table ---------------------------
 SCR_STATE   = HOF_END           ; SC_*
 SCR_PH      = HOF_END + 1       ; the step inside the state
@@ -126,7 +141,10 @@ BEEPQ       = BRFNEW + 1        ; the text screen's beep: a one-step SFX program
                                 ;   (type, frames, note, volume, $FF), its note
                                 ;   patched per letter. In KEEP because the engine
                                 ;   reads the program live from the IRQ
-SCR_END     = BEEPQ + 5
+HOFTL       = BEEPQ + 5         ; frames left of the title spell / the board's hold
+HOFTH       = BEEPQ + 6
+HOFPIC      = BEEPQ + 7         ; the picture a swap is streaming: ART_HOF or ART_TITLE
+SCR_END     = BEEPQ + 8
         .assert SCR_END <= DEMO_TOP, error, "screens.s: the screens' state runs out of KEEP"
         .assert SC_PLAY = 0, error, "screens.s: cart_frame tests SCR_STATE for zero"
 
@@ -153,6 +171,7 @@ brf_lh:     .hibytes BRF_TXT, BRF_TXT + BRT_STRIDE, BRF_TXT + 2 * BRT_STRIDE, BR
         .assert BRT_LINES = 5, error, "screens.s: brf_ll/brf_lh are five lines"
         .assert BRF_TAB - ART_TAB + BRF_TLEN < 256 && ART_BRF < 250, error, "screens.s: the sector picture's table is past art_step's byte index"
 .endif
+HOFBUF:     .res    HOF_W + 1           ; the entry being written (static for the replay)
         .include "scroller_text.s"      ; SC_MSG - the marquee's text, by hand
 
         .segment "UICODE"
@@ -193,6 +212,9 @@ scr_frame:
         cmp     #SC_TITLE
         bne     :+
         jmp     title_frame
+:       cmp     #SC_HOF
+        bne     :+
+        jmp     hof_frame
 :       cmp     #SC_TLOAD
         bne     intro_frame
         jmp     tload_frame
@@ -335,6 +357,7 @@ tload_frame:
         sta     PF_WAITH
         lda     #$FF                    ; the blink's first step lands on 0: lit
         sta     PF_PH
+        jsr     hof_rearm
         lda     #SC_TITLE
         sta     SCR_STATE
         rts
@@ -345,6 +368,21 @@ tload_frame:
 title_frame:
         jsr     marquee
         jsr     push_fire
+        lda     HOFTL                   ; the title spell runs out: the board
+        ora     HOFTH
+        bne     :+
+        lda     #SC_HOF
+        sta     SCR_STATE
+        stz     SCR_PH
+        stz     SCR_T
+        lda     #ART_HOF
+        sta     HOFPIC
+        rts
+:       lda     HOFTL
+        bne     :+
+        dec     HOFTH
+:       dec     HOFTL
+title_fire:
         ldx     #0                      ; FIRE on either port - and the port it
         lda     JOY1_PRESS              ;   came from is the one that plays
         and     #JOY_FIRE               ;   (JOYPORT). Port 1 wins a tie
@@ -382,6 +420,192 @@ scr_newgame:                            ; lsel_frame's FIRE comes in here
                                         ;   loads CODE5/CODE6, clears BGDONE and
                                         ;   runs game_start, then rts's to
                                         ;   cart_frame on our behalf
+
+; -----------------------------------------------------------------------------
+; hof_frame - the HALL OF FAME, with no blinder: the title's picture swapped for
+; the board's and back, the marquee and PUSH FIRE running throughout.
+; -----------------------------------------------------------------------------
+; The picture (efs_hof.png) sits 16 px down; under it HALL OF FAME centred, and
+; under that the table (hiscore.s), one entry every other line. Strings go to
+; the background one every OTHER frame, so each one's replay (the next frame)
+; reads HOFBUF before it is written again.
+;
+;   SCR_PH 0  the background cleared     4  the last band's replay lands; the
+;          1  the clear's replay lands      title is back - or on to the text
+;          2  HOFPIC armed               5  the heading, then the entries
+;          3  its bands                  6  the last replay lands; the hold
+;                                        7  HOF_HOLD frames, FIRE live; then the
+;                                           title is swapped back in (0..4)
+; FIRE is not read while a picture streams (a game must not start over a
+; half-written background); a swap is a second or two.
+; -----------------------------------------------------------------------------
+hof_frame:
+        jsr     marquee
+        jsr     push_fire
+        lda     SCR_PH
+        bne     @p1
+        jsr     API_GPU_CLEARBG         ; 0
+        bra     @next
+@p1:    cmp     #2
+        bcs     @p2
+        jsr     @tick                   ; 1
+        bcc     @ret
+        bra     @next
+@p2:    bne     @p3
+        ldx     HOFPIC                  ; 2
+        jsr     art_arm
+        bra     @next
+@p3:    cmp     #4
+        bcs     @p4
+        jsr     art_step                ; 3
+        bcs     @ret
+        bra     @next
+@p4:    bne     @p5
+        jsr     @tick                   ; 4
+        bcc     @ret
+        lda     HOFPIC
+        cmp     #ART_TITLE
+        bne     @next
+        jsr     hof_rearm               ; the title again, its spell restarted
+        lda     #SC_TITLE
+        sta     SCR_STATE
+@ret:   rts
+@next:  inc     SCR_PH                  ; (mid-way, for the branches' reach)
+        stz     SCR_T
+        rts
+@p5:    cmp     #6
+        bcs     @p6
+        lda     SCR_T                   ; 5: string SCR_T / 2 on the even frames
+        lsr     a
+        bcs     @inc
+        tax
+        bne     @ent
+        lda     #<hof_head              ; the heading: 12 cells, cell 13 slid 4 px
+        sta     OS_ARG+3                ;   left = x 102..197, centred on 300
+        lda     #>hof_head
+        sta     OS_ARG+4
+        lda     #HOF_LINE
+        sta     OS_ARG+1
+        lda     #13
+        sta     OS_ARG+0
+        lda     #4
+        bra     @send
+@ent:   jsr     hof_entry
+        lda     #<HOFBUF
+        sta     OS_ARG+3
+        lda     #>HOFBUF
+        sta     OS_ARG+4
+        lda     #HOF_COL
+        sta     OS_ARG+0
+        lda     #0
+@send:  sta     OS_ARG+2
+        jsr     API_GPU_VTEXT_BG
+@inc:   inc     SCR_T
+        lda     SCR_T
+        cmp     #2 * (NUM_HOF + 1)
+        bcc     @ret
+        bra     @next
+@p6:    bne     @p7
+        jsr     @tick                   ; 6
+        bcc     @ret
+        lda     #<HOF_HOLD
+        sta     HOFTL
+        lda     #>HOF_HOLD
+        sta     HOFTH
+        bra     @next
+@p7:    lda     HOFTL                   ; 7: the hold
+        ora     HOFTH
+        beq     @back
+        lda     HOFTL
+        bne     :+
+        dec     HOFTH
+:       dec     HOFTL
+        jmp     title_fire
+@back:  lda     #ART_TITLE
+        sta     HOFPIC
+        stz     SCR_PH
+        stz     SCR_T
+@tick:  inc     SCR_T                   ; C SET once SETTLE frames have passed
+        lda     SCR_T
+        cmp     #SETTLE
+        rts
+
+; hof_rearm - the title's spell of HOF_TITLE frames starts over.
+hof_rearm:
+        lda     #<HOF_TITLE
+        sta     HOFTL
+        lda     #>HOF_TITLE
+        sta     HOFTH
+        rts
+
+; hof_entry - X = 1..NUM_HOF: the entry into HOFBUF and its line into OS_ARG+1.
+; "1  LVL  5     50000  T01": place, level, score without its leading zeros
+; (right-aligned, a lone 0 kept), initials.
+hof_entry:
+        stx     T1
+        txa
+        asl     a
+        clc
+        adc     #HOF_LINE0 - HOF_STEP
+        sta     OS_ARG+1
+        lda     #0                      ; Y = the record's offset, (X-1) * HOF_REC
+@m:     dex
+        beq     @d
+        clc
+        adc     #HOF_REC
+        bra     @m
+@d:     tay
+        ldx     #HOF_W - 1
+        lda     #' '
+@sp:    sta     HOFBUF,x
+        dex
+        bpl     @sp
+        stz     HOFBUF + HOF_W
+        lda     T1
+        ora     #'0'
+        sta     HOFBUF
+        ldx     #11
+@sc:    lda     HOF,y                   ; the score ...
+        sta     HOFBUF,x
+        iny
+        inx
+        cpx     #11 + SCORE_DIGITS
+        bne     @sc
+        ldx     #11
+@z:     lda     HOFBUF,x                ; ... its leading zeros blanked (not the last digit)
+        cmp     #'0'
+        bne     @zd
+        lda     #' '
+        sta     HOFBUF,x
+        inx
+        cpx     #11 + SCORE_DIGITS - 1
+        bne     @z
+@zd:    ldx     #20
+@in:    lda     HOF,y                   ; ... the initials, which follow it ...
+        sta     HOFBUF,x
+        iny
+        inx
+        cpx     #23
+        bne     @in
+        lda     HOF,y                   ; ... and the level, 1..15
+        cmp     #10
+        bcc     :+
+        sbc     #10
+        ldx     #'1'
+        stx     HOFBUF + 7
+:       ora     #'0'
+        sta     HOFBUF + 8
+        ldx     #2
+:       lda     hof_lvl,x               ; "LVL"
+        sta     HOFBUF + 3,x
+        dex
+        bpl     :-
+        rts
+
+hof_lvl:    .byte   "LVL"
+hof_head:   .byte   "HALL OF FAME", 0
+        .assert HOF_INIT = SCORE_DIGITS && HOF_LEVEL = HOF_INIT + 3, error, "screens.s: hof_entry reads a record straight through: score, initials, level"
+        .assert 11 + SCORE_DIGITS = 18 && HOF_W = 23, error, "screens.s: hof_entry's columns are for a 7-digit score"
 
 .if LSEL_ON
 ; -----------------------------------------------------------------------------

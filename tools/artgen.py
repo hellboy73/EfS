@@ -49,6 +49,9 @@ OPTIONS (before the pictures), for a second set that lives with another tenant o
 DEMO_RAM - the tunnel's HUD (src/tunnel_art.s), whose blobs are in bank 10:
   --banks 10:TUNART     the bank(s) and segment(s) the blobs go in (N:SEG[,N:SEG])
   --code-seg TUNCODE    where the geometry and band tables go (default UICODE)
+  --pin NAME=29:TUNART  put that picture's bands in a bank of their own (its segment is
+                        added to the output) instead of the sequence - for a picture that
+                        will not fit what ART6 leaves after CODE6 (the HALL OF FAME's)
   --prefix TUN_         prepended to ART_GEO, ART_TAB and the ART_<NAME> constants,
                         so two generated files can be in one assembly
 """
@@ -126,8 +129,10 @@ def raster(spec):
     return bytes(raw), col0, ncol, w, fby0
 
 
-def main(dst, specs, banks=ART_BANKS, code_seg="UICODE", prefix=""):
+def main(dst, specs, banks=ART_BANKS, code_seg="UICODE", prefix="", pin=None):
     ART_BANKS = banks                               # noqa: N806 - this run's banks
+    pin = pin or {}                                 # NAME -> (bank, segment): its own bank
+    ART_BANKS = tuple(ART_BANKS) + tuple(sorted({v for v in pin.values()} - set(ART_BANKS)))  # noqa: N806
     pics = []
     for spec in specs:
         name, rest = spec.split("=", 1)
@@ -146,19 +151,27 @@ def main(dst, specs, banks=ART_BANKS, code_seg="UICODE", prefix=""):
     # Pack every band, in order, into the art banks.
     placed = {bank: [] for bank, _ in ART_BANKS}
     k, used = 0, 0
+    pused = {}                                      # a pinned bank's own fill
     tab = []                                        # (bank, label, y)
     for name, _, xb, wb, band, fby0, blobs, _ in pics:
         for i, b in enumerate(blobs):
-            if used + len(b) > BANK_SIZE:
-                k, used = k + 1, 0
-                if k == len(ART_BANKS):
-                    sys.exit("the art does not fit in the art banks - add one to "
-                             "cart.cfg and to ART_BANKS")
-            bank = ART_BANKS[k][0]
+            if name in pin:                         # (the bank may hold other files' bytes too:
+                bank = pin[name][0]                 #   the linker is what checks it fits)
+                pused[bank] = pused.get(bank, 0) + len(b)
+                if pused[bank] > BANK_SIZE:
+                    sys.exit(f"{name} does not fit in bank {bank}")
+            else:
+                if used + len(b) > BANK_SIZE:
+                    k, used = k + 1, 0
+                    if k == len(banks):
+                        sys.exit("the art does not fit in the art banks - add one to "
+                                 "cart.cfg and to ART_BANKS")
+                bank = ART_BANKS[k][0]
+                used += len(b)
             label = f"{name}_B{i}"
             placed[bank].append((label, b))
             tab.append((bank, label, fby0 + i * band))
-            used += len(b)
+            continue
 
     out = []
     A = out.append
@@ -216,4 +229,8 @@ if __name__ == "__main__":
         kw["code_seg"] = opts["code-seg"]
     if "prefix" in opts:
         kw["prefix"] = opts["prefix"]
+    if "pin" in opts:                               # NAME=BANK:SEG
+        n, bs = opts["pin"].split("=")
+        b, sg = bs.split(":")
+        kw["pin"] = {n.upper(): (int(b), sg)}
     main(sys.argv[1], args, **kw)

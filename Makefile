@@ -128,8 +128,12 @@ assets/vgm/title_stream.bin: $(TITLE_VGM) tools/vgmstrip.py
 # The placements (@X0,Y0 in portrait) and band heights (/rows) are the layout.
 LOGO_PNG  = assets/png/bitmaps/MAD65_logo.png
 TITLE_PNG = assets/png/bitmaps/efs_title_scr.png
-src/screens_art.s: $(LOGO_PNG) $(TITLE_PNG) tools/artgen.py tools/bggen.py
-	python tools/artgen.py $@ LOGO=$(LOGO_PNG)@22,158/128 TITLE=$(TITLE_PNG)@0,0/15
+# the HOF picture sits 24 px from the top: PUSH FIRE's row stays free. Its bands
+# are 60 rows (5 of them) because art_step's tables are indexed by a byte: with the
+# sector pictures' (BRF_TAB) behind them, 27 bands is all that fits (screens.s assert)
+HOF_PNG   = assets/png/bitmaps/efs_hof.png
+src/screens_art.s: $(LOGO_PNG) $(TITLE_PNG) $(HOF_PNG) tools/artgen.py tools/bggen.py
+	python tools/artgen.py $@ --pin HOF=9:HOFART LOGO=$(LOGO_PNG)@22,158/128 TITLE=$(TITLE_PNG)@0,0/15 HOF=$(HOF_PNG)@0,24/60
 
 # The SECTOR PICTURES - one before each sector, 1-1 .. 5-3 in order (screens.s
 # brief_frame). tools/briefgen.py: artgen's raster and RLE, packed into banks 13..28
