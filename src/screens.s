@@ -47,6 +47,7 @@ SC_TUNNEL   = 5                 ; the tunnel - tunnel.s tunnel_frame (TUNRAM)
 SC_LSEL     = 6                 ; SECTOR SELECT, after the title's FIRE (LSEL_ON)
 SC_BRIEF    = 7                 ; the SECTOR PICTURE before a sector (LSEL_ON)
 SC_HOF      = 8                 ; the HALL OF FAME, an attract panel between title spells
+SC_HOFENT   = 9                 ; the same screen after a game that made the board: initials
 
 VR_BLIND_OFF = 4                ; API_GPU_VREG sub-ops (MAD65_CPU_OS.md)
 VR_BLIND_ON  = 5
@@ -105,6 +106,14 @@ HOF_LINE0   = 23                ; the first entry; one every HOF_STEP lines
 HOF_STEP    = 2
 HOF_COL     = 7                 ; an entry is HOF_W cells from x 58: centred on 300
 HOF_W       = 23
+HOF_IDLE    = 1800              ; frames of no stick on the sign-up before it takes the name as it is (30 s)
+HOF_TLINE   = 41                ; the sign-up's typed text: five lines, every other one, centred
+HOF_NT      = 5
+HOF_ZW      = 45                ; the stick sleeps this long once the board shows (as in
+                                ;   Wizard of Wor: the last game's buttons are still down)
+HOF_FIN     = 90                ; ...and the finished board stands this long before the title
+HF_RTIP     = 2 + 8 * HOF_COL - 5               ; portrait x of the RIGHT arrow's tip and of the
+HF_LTIP     = 2 + 8 * (HOF_COL + HOF_W) + 2     ;   LEFT one's, round the entry row (cf. LS_RTIP)
 
 ; --- state, in KEEP straight after the hiscore table ---------------------------
 SCR_STATE   = HOF_END           ; SC_*
@@ -144,7 +153,15 @@ BEEPQ       = BRFNEW + 1        ; the text screen's beep: a one-step SFX program
 HOFTL       = BEEPQ + 5         ; frames left of the title spell / the board's hold
 HOFTH       = BEEPQ + 6
 HOFPIC      = BEEPQ + 7         ; the picture a swap is streaming: ART_HOF or ART_TITLE
-SCR_END     = BEEPQ + 8
+HOFRK       = BEEPQ + 8         ; the sign-up: the new entry's rank, 0..NUM_HOF-1...
+HOFOFF      = BEEPQ + 9         ;   its record's offset in HOF (= HOFRK * HOF_REC)...
+HOFPOS      = BEEPQ + 10        ;   the initial under the cursor, 0..2...
+HOFLV       = BEEPQ + 11        ;   and the level the game ended in, 1..15 (gameover.s over_wait
+                                ;   for a loss, brief_frame for the win)
+HOFDOT      = BEEPQ + 12        ;   bit n: initial n touched (a letter changed or FIRE on it)
+HOFZW       = BEEPQ + 13        ;   frames the stick is deaf after the board shows
+SCR_END     = BEEPQ + 14
+        .assert (HOF & $FF) = 0, error, "screens.s: hof_qualify takes a record's address low byte for its offset"
         .assert SCR_END <= DEMO_TOP, error, "screens.s: the screens' state runs out of KEEP"
         .assert SC_PLAY = 0, error, "screens.s: cart_frame tests SCR_STATE for zero"
 
@@ -213,8 +230,10 @@ scr_frame:
         bne     :+
         jmp     title_frame
 :       cmp     #SC_HOF
+        beq     @hof
+        cmp     #SC_HOFENT
         bne     :+
-        jmp     hof_frame
+@hof:   jmp     hof_frame
 :       cmp     #SC_TLOAD
         bne     intro_frame
         jmp     tload_frame
@@ -440,11 +459,19 @@ scr_newgame:                            ; lsel_frame's FIRE comes in here
 ; half-written background); a swap is a second or two.
 ; -----------------------------------------------------------------------------
 hof_frame:
+        lda     SCR_STATE               ; the attract panel keeps the marquee and PUSH FIRE
+        cmp     #SC_HOF                 ;   going; the sign-up has neither (its text is
+        bne     :+                      ;   typed, and it is under the blinder)
         jsr     marquee
         jsr     push_fire
-        lda     SCR_PH
+:       lda     SCR_PH
         bne     @p1
-        jsr     API_GPU_CLEARBG         ; 0
+        lda     SCR_STATE
+        cmp     #SC_HOF
+        beq     :+
+        lda     #VR_BLIND_ON
+        jsr     API_GPU_VREG
+:       jsr     API_GPU_CLEARBG         ; 0
         bra     @next
 @p1:    cmp     #2
         bcs     @p2
@@ -508,19 +535,30 @@ hof_frame:
 @p6:    bne     @p7
         jsr     @tick                   ; 6
         bcc     @ret
-        lda     #<HOF_HOLD
-        sta     HOFTL
-        lda     #>HOF_HOLD
-        sta     HOFTH
+        lda     SCR_STATE
+        cmp     #SC_HOF
+        beq     @att
+        lda     #VR_BLIND_OFF           ; the sign-up: shown, and its text starts
+        jsr     API_GPU_VREG            ;   to be typed
+        stz     SCR_BI
+        stz     HOFDOT
+        lda     #HOF_ZW
+        sta     HOFZW
+        lda     #<HOF_IDLE
+        ldx     #>HOF_IDLE
+        bra     @sv
+@att:   lda     #<HOF_HOLD
+        ldx     #>HOF_HOLD
+@sv:    sta     HOFTL
+        stx     HOFTH
         bra     @next
-@p7:    lda     HOFTL                   ; 7: the hold
-        ora     HOFTH
+@p7:    lda     SCR_STATE               ; 7: the hold (the sign-up's own frame)
+        cmp     #SC_HOF
+        bne     @ent7
+        jsr     hof_dec
         beq     @back
-        lda     HOFTL
-        bne     :+
-        dec     HOFTH
-:       dec     HOFTL
         jmp     title_fire
+@ent7:  jmp     hof_entry_frame
 @back:  lda     #ART_TITLE
         sta     HOFPIC
         stz     SCR_PH
@@ -600,9 +638,290 @@ hof_entry:
         sta     HOFBUF + 3,x
         dex
         bpl     :-
-        rts
+        lda     SCR_STATE               ; the entry being signed up is drawn with its
+        cmp     #SC_HOFENT              ;   initials blank: they are drawn live
+        bne     @rt
+        lda     T1
+        dec     a
+        cmp     HOFRK
+        bne     @rt
+        lda     #' '
+        sta     HOFBUF + 20
+        sta     HOFBUF + 21
+        sta     HOFBUF + 22
+@rt:    rts
 
 hof_lvl:    .byte   "LVL"
+
+; hof_dec - the 16-bit HOFTL/H down one, stopping at 0. Z SET: it was 0 already.
+hof_dec:
+        lda     HOFTL
+        ora     HOFTH
+        beq     @r
+        lda     HOFTL
+        bne     :+
+        dec     HOFTH
+:       dec     HOFTL
+        lda     #1
+@r:     rts
+
+; hof_qualify - does SCORE (hud_game.s) beat an entry? The board is sorted, so the
+; first it beats is the rank it takes; a tie goes below. C SET: yes, HOFRK and
+; HOFOFF say where. Clobbers A, Y, T0/T1.
+hof_qualify:
+        stz     HOFRK
+        lda     #<HOF
+        sta     T0
+        lda     #>HOF
+        sta     T1
+@rk:    ldy     #0
+@dg:    lda     SCORE,y                 ; ASCII digits both, MSD first, the same length:
+        cmp     (T0),y                  ;   a plain compare from the left
+        bne     @ne
+        iny
+        cpy     #SCORE_DIGITS
+        bne     @dg
+        bra     @nx                     ; equal: not above it
+@ne:    bcs     @yes
+@nx:    lda     T0
+        clc
+        adc     #HOF_REC
+        sta     T0
+        inc     HOFRK
+        lda     HOFRK
+        cmp     #NUM_HOF
+        bcc     @rk
+        clc
+        rts
+@yes:   lda     T0                      ; (HOF is page-aligned: the low byte IS the offset)
+        sta     HOFOFF
+        rts
+
+; hof_insert - the new record into the board at HOFRK: the ones below move down a
+; place (the last falls off), then SCORE, the initials (blank) and HOFLV. Clobbers A, X, Y.
+hof_insert:
+        lda     HOFOFF
+        cmp     #(NUM_HOF - 1) * HOF_REC
+        bcs     @new                    ; the last place: nothing to move
+        ldx     #(NUM_HOF - 1) * HOF_REC - 1
+@sh:    lda     HOF,x
+        sta     HOF + HOF_REC,x
+        cpx     HOFOFF
+        beq     @new
+        dex
+        bra     @sh
+@new:   ldx     HOFOFF
+        ldy     #0
+@sc:    lda     SCORE,y
+        sta     HOF,x
+        inx
+        iny
+        cpy     #SCORE_DIGITS
+        bne     @sc
+        lda     #' '                    ; three blanks: the first UP gives an A (Wizard of Wor's)
+        sta     HOF,x
+        sta     HOF + 1,x
+        sta     HOF + 2,x
+        lda     HOFLV
+        sta     HOF + 3,x
+        rts
+
+; -----------------------------------------------------------------------------
+; hof_entry_frame - the sign-up, from hof_frame's last step: the board, the new
+; entry between two arrows (the select's), its initials live on the image layer.
+; -----------------------------------------------------------------------------
+; UP / DOWN change the letter under the cursor (a held stick repeats, as in the
+; select), RIGHT / FIRE move on, LEFT back; FIRE on the third letter is the end -
+; and so is HOF_IDLE frames of nobody at the stick. The congratulation is typed
+; under the board with brief_frame's own typewriter and beep, centred.
+; -----------------------------------------------------------------------------
+hof_entry_frame:
+        jsr     brf_open
+        ldx     #0
+@ln:    phx
+        txa
+        asl     a
+        clc
+        adc     #HOF_TLINE
+        pha
+        txa
+        clc
+        adc     #LS_HOFT
+        tax
+        pla
+        jsr     ls_args                 ; centred, Y its length
+        jsr     brf_typed
+        lda     #0
+        rol     a                       ; the LAST line's C says whether it is all typed
+        sta     SC_PTRH
+        plx
+        inx
+        cpx     #HOF_NT
+        bne     @ln
+        lda     SC_PTRH
+        bne     :+
+        jsr     brf_adv
+:       lda     HOFPOS                  ; the arrows, level with the entry's line - until
+        cmp     #3                      ;   the third letter is in
+        bcs     @ini
+        lda     HOFRK
+        asl     a
+        clc
+        adc     #HOF_LINE0
+        ldx     #2
+        jsr     ls_arrows
+@ini:   lda     HOFRK
+        asl     a
+        clc
+        adc     #HOF_LINE0
+        sta     OS_ARG+1
+        lda     HOFOFF                  ; its initials, live
+        clc
+        adc     #HOF_INIT
+        tax
+        ldy     #0
+:       lda     HOF,x
+        sta     HOFBUF,y
+        inx
+        iny
+        cpy     #3
+        bne     :-
+        stz     HOFBUF + 3
+        ldy     HOFPOS                  ; the cursor: the letter under it blinks to '_'
+        cpy     #3
+        bcs     :+
+        lda     FRAME
+        and     #$10
+        beq     :+
+        lda     #'_'
+        sta     HOFBUF,y
+:       lda     #HOF_COL + 20
+        sta     OS_ARG+0
+        stz     OS_ARG+2
+        lda     #<HOFBUF
+        sta     OS_ARG+3
+        lda     #>HOFBUF
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT
+
+        lda     HOFPOS                  ; all three in: the board stands HOF_FIN frames
+        cmp     #3
+        bcc     @live
+        jsr     hof_dec
+        bne     @r1
+        jmp     @done
+@r1:    rts
+@live:  lda     HOFZW
+        beq     :+
+        dec     HOFZW
+        rts
+:       ldx     JOYPORT                 ; the stick - edges only, as Wizard of Wor's
+        lda     JOY1,x
+        beq     @tm
+        lda     #<HOF_IDLE
+        sta     HOFTL
+        lda     #>HOF_IDLE
+        sta     HOFTH
+        bra     @go
+@tm:    jsr     hof_dec
+        beq     @idle
+@go:    lda     JOY1_PRESS,x
+        tay
+        and     #<~(JOY_FIRE | JOY_FIRE2 | JOY_LEFT | JOY_RIGHT | JOY_UP | JOY_DOWN)
+        sta     JOY1_PRESS,x
+        tya
+        and     #JOY_UP | JOY_RIGHT     ; next letter: space A..Z .
+        bne     @nx
+        tya
+        and     #JOY_DOWN | JOY_LEFT    ; previous
+        bne     @pv
+        tya
+        and     #JOY_FIRE               ; keep it, and on
+        bne     @fire
+        tya
+        and     #JOY_FIRE2              ; back one (what is typed stays)
+        beq     @r1
+        lda     HOFPOS
+        beq     @r1
+        dec     HOFPOS
+        rts
+@fire:  jsr     hof_touch
+        inc     HOFPOS
+        lda     HOFPOS
+        cmp     #3
+        bcc     @ret
+@fin:   lda     #<HOF_FIN
+        sta     HOFTL
+        lda     #>HOF_FIN
+        sta     HOFTH
+        rts
+@idle:  ldx     #2                      ; nobody there: the letters never touched stay blank
+:       lda     HOFDOT
+        and     hof_bit,x
+        bne     :+
+        txa
+        clc
+        adc     HOFOFF
+        tay
+        lda     #' '
+        sta     HOF + HOF_INIT,y
+:       dex
+        bpl     :--
+        lda     #3
+        sta     HOFPOS
+        bra     @fin
+@nx:    jsr     hof_cur
+        cmp     #' '
+        bne     :+
+        lda     #'A' - 1
+:       cmp     #'.'
+        bne     :+
+        lda     #' ' - 1
+:       cmp     #'Z'
+        bne     :+
+        lda     #'.' - 1
+:       inc     a
+        bra     @st
+@pv:    jsr     hof_cur
+        cmp     #' '
+        bne     :+
+        lda     #'.' + 1
+:       cmp     #'A'
+        bne     :+
+        lda     #' ' + 1
+:       cmp     #'.'
+        bne     :+
+        lda     #'Z' + 1
+:       dec     a
+@st:    sta     HOF + HOF_INIT,x
+        jsr     hof_touch
+        lda     HOF + HOF_INIT,x
+        jmp     brf_beep                ; the letter's own note
+@done:  lda     #1                      ; the name is on the board: the title, no intro
+        sta     SCR_SKIP
+        lda     #SC_INTRO
+        sta     SCR_STATE
+        stz     SCR_PH
+        stz     SCR_T
+@ret:   rts
+
+; hof_cur - X = the entry's initial under the cursor, in HOF; A = that letter.
+hof_cur:
+        lda     HOFOFF
+        clc
+        adc     HOFPOS
+        tax
+        lda     HOF + HOF_INIT,x
+        rts
+
+; hof_touch - the initial under the cursor counts as typed. Clobbers A, Y.
+hof_touch:
+        ldy     HOFPOS
+        lda     hof_bit,y
+        ora     HOFDOT
+        sta     HOFDOT
+        rts
+hof_bit:    .byte   1, 2, 4
 hof_head:   .byte   "HALL OF FAME", 0
         .assert HOF_INIT = SCORE_DIGITS && HOF_LEVEL = HOF_INIT + 3, error, "screens.s: hof_entry reads a record straight through: score, initials, level"
         .assert 11 + SCORE_DIGITS = 18 && HOF_W = 23, error, "screens.s: hof_entry's columns are for a 7-digit score"
@@ -687,7 +1006,10 @@ lsel_frame:
         cmp     #SETTLE
         rts
 
-@run:   jsr     ls_arrows               ; 4: the pick, and the stick
+@run:   ldx     LSEL                    ; 4: the pick, and the stick
+        lda     ls_line+1,x
+        ldx     #0
+        jsr     ls_arrows
         ldx     JOYPORT
         lda     JOY1_PRESS,x
         bit     #JOY_FIRE
@@ -754,11 +1076,13 @@ ls_args:
         sta     OS_ARG+0
         rts
 
-; ls_arrows - the two arrows level with line ls_line[LSEL+1].
+; ls_arrows - the two arrows level with text line A. X = 0: the select's pair of
+; tips (ls_ayl/h), X = 2: the sign-up's (round the entry row).
 ls_arrows:
+        sta     T0
+        stx     T1
         ldy     #1
-@a:     ldx     LSEL
-        lda     ls_line+1,x             ; fb-x = 8 * line + 4 - the tip's TX
+@a:     lda     T0                      ; fb-x = 8 * line + 4 - the tip's TX
         stz     OS_ARG+2                ;   (a line is 8 px down the portrait
         asl     a                       ;   screen, and fb-x runs down it)
         asl     a
@@ -769,9 +1093,13 @@ ls_arrows:
         sta     OS_ARG+1
         bcs     :+
         dec     OS_ARG+2
-:       lda     ls_ayl,y                ; fb-y = 299 - portrait x - the tip's TY
+:       tya                             ; fb-y = 299 - portrait x - the tip's TY
+        clc
+        adc     T1
+        tax
+        lda     ls_ayl,x
         sta     OS_ARG+3
-        lda     ls_ayh,y
+        lda     ls_ayh,x
         sta     OS_ARG+4
         lda     ls_aid,y
         sta     OS_ARG+0
@@ -785,7 +1113,9 @@ ls_arrows:
 ls_aid:     .byte   ARW_SLOT0 + ARW_RIGHT, ARW_SLOT0 + ARW_LEFT
 ls_atx:     .byte   ARW_RIGHT_TX - 4, ARW_LEFT_TX - 4
 ls_ayl:     .byte   <(CAM_YMAX - LS_RTIP - ARW_RIGHT_TY), <(CAM_YMAX - LS_LTIP - ARW_LEFT_TY)
+            .byte   <(CAM_YMAX - HF_RTIP - ARW_RIGHT_TY), <(CAM_YMAX - HF_LTIP - ARW_LEFT_TY)
 ls_ayh:     .byte   >(CAM_YMAX - LS_RTIP - ARW_RIGHT_TY), >(CAM_YMAX - LS_LTIP - ARW_LEFT_TY)
+            .byte   >(CAM_YMAX - HF_RTIP - ARW_RIGHT_TY), >(CAM_YMAX - HF_LTIP - ARW_LEFT_TY)
 
 ; Every string of the select and of the start screens, by index:
 ;   0 the heading, 1..15 the levels, 16..20 the chapters (campaign.md's working
@@ -793,7 +1123,8 @@ ls_ayh:     .byte   >(CAM_YMAX - LS_RTIP - ARW_RIGHT_TY), >(CAM_YMAX - LS_LTIP -
 LS_LEV      = 1
 LS_CHAPS    = 16
 LS_ZONES    = 21
-.define LS_STRS ls_h, ls_l1, ls_l2, ls_l3, ls_l4, ls_l5, ls_l6, ls_l7, ls_l8, ls_l9, ls_l10, ls_l11, ls_l12, ls_l13, ls_l14, ls_l15, ls_c1, ls_c2, ls_c3, ls_c4, ls_c5, ls_z1, ls_z2, ls_z3
+LS_HOFT     = 24
+.define LS_STRS ls_h, ls_l1, ls_l2, ls_l3, ls_l4, ls_l5, ls_l6, ls_l7, ls_l8, ls_l9, ls_l10, ls_l11, ls_l12, ls_l13, ls_l14, ls_l15, ls_c1, ls_c2, ls_c3, ls_c4, ls_c5, ls_z1, ls_z2, ls_z3, ls_t1, ls_t2, ls_t3, ls_t4, ls_t5
 ls_lo:      .lobytes LS_STRS
 ls_hi:      .hibytes LS_STRS
 ls_line:    .byte   LS_HLINE
@@ -830,6 +1161,12 @@ ls_c5:      .byte   "CHAPTER 5: ESCAPE", 0
 ls_z1:      .byte   "LOCATION: INNER ZONE", 0
 ls_z2:      .byte   "LOCATION: OUTER ZONE", 0
 ls_z3:      .byte   "LOCATION: VOID", 0
+ls_t1:      .byte   "CONGRATULATIONS PILOT", 0       ; the sign-up's text (hof_entry_frame)
+ls_t2:      .byte   "YOU HAVE QUALIFIED TO", 0
+ls_t3:      .byte   "THE HALL OF FAME", 0
+ls_t4:      .byte   "YOUR NAME WILL", 0
+ls_t5:      .byte   "NOT BE FORGOTTEN", 0
+        .assert HOF_NT = 5, error, "screens.s: ls_t1..ls_t5 are the sign-up's HOF_NT lines"
         .assert ls_l5 - ls_l4 - 1 = LS_W, error, "screens.s: LS_W is not the widest level (4's)"
 
 ; -----------------------------------------------------------------------------
@@ -956,7 +1293,7 @@ brief_frame:
 @p2:    lda     SC_PTRL                 ; 2: the WIN (past 5-3, the tunnel's) has
         cmp     #LV_COUNT               ;   no CHAPTER / LEVEL / LOCATION screen:
         bcs     @pic                    ;   its picture at once
-        jsr     @open                   ; CHAPTER c, LEVEL n, LOCATION
+        jsr     brf_open                   ; CHAPTER c, LEVEL n, LOCATION
         lda     SC_PTRL
         ldx     #LS_CHAPS - 1
         sec
@@ -978,7 +1315,7 @@ brief_frame:
         lda     #BRF_ILINE + 4
         jsr     @text                   ; C set: the whole text is on the screen
         bcs     @hold
-        jsr     @adv                    ; still typing
+        jsr     brf_adv                    ; still typing
         bra     @fi
 @hold:  lda     PF_WAITL                ; typed - held a while...
         bne     :+
@@ -1020,22 +1357,6 @@ brief_frame:
         cmp     #SETTLE
         rts
 
-@open:  lda     SCR_T                   ; typing: a character more on the first frame of
-        bne     :+                      ;   each BRF_CHAR. It stops at 255, which is
-        inc     SCR_BI                  ;   more than any text has: a wrap would
-        bne     :+                      ;   type it all again
-        dec     SCR_BI
-:       lda     SCR_BI                  ; SCR_BE: the characters still to show, from
-        sta     SCR_BE                  ;   the line about to be drawn on
-        rts
-
-@adv:   inc     SCR_T                   ; ...and on to the next frame of it
-        lda     SCR_T
-        cmp     #BRF_CHAR
-        bcc     :+
-        stz     SCR_T
-:       rts
-
 @text:  jsr     ls_args                 ; string X on line A - the image layer,
         ldy     #$FF                    ;   drawn every frame - its colon on cell
 :       iny                             ;   BRF_MID - 1, so the space after it is
@@ -1050,7 +1371,106 @@ brief_frame:
 :       iny                             ;   part starts where it will end up)
         lda     (T0),y
         bne     :-                      ; Y = its length
-@typed: clc                             ; (T0/T1 the string, Y its length, OS_ARG+0..2
+        jmp     brf_typed
+
+@p6:    jsr     brf_open                   ; 6: the briefing typed - five lines, from the
+        ldx     #0                      ;   left - and PUSH FIRE from the start
+@ln:    lda     brf_ll,x
+        sta     T0
+        lda     brf_lh,x
+        sta     T1
+        ldy     #$FF
+:       iny
+        lda     (T0),y
+        bne     :-                      ; Y = the line's length
+        stz     OS_ARG+0
+        stz     OS_ARG+2
+        txa
+        asl     a                       ; every other line
+        clc
+        adc     #BRF_TLINE
+        sta     OS_ARG+1
+        phx
+        jsr     brf_typed
+        plx
+        ror     SC_PTRH                 ; (the zone is spent) C of the last line kept
+        inx
+        cpx     #BRT_LINES
+        bne     @ln
+        asl     SC_PTRH                 ; C: all of it is typed
+        bcs     @pf
+        jsr     brf_adv
+@pf:    lda     FRAME                   ; PUSH FIRE, 32 frames lit, 32 dark
+        and     #$20
+        bne     @fire
+        lda     #PF_COL
+        sta     OS_ARG+0
+        lda     #BRF_PFLINE
+        sta     OS_ARG+1
+        stz     OS_ARG+2
+        lda     #<pf_text
+        sta     OS_ARG+3
+        lda     #>pf_text
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT
+@fire:  ldx     JOYPORT
+        lda     JOY1_PRESS,x
+        and     #JOY_FIRE
+        beq     @r6
+        lda     JOY1_PRESS,x            ; consume the edge, or the press that
+        and     #<~JOY_FIRE             ;   ends the screen also fires the gun
+        sta     JOY1_PRESS,x
+        lda     SC_PTRL                 ; THE WIN: the game is over, won - back to
+        cmp     #LV_COUNT               ;   the title, the way the demo's loops
+        bcc     :+                      ;   come back (no intro: SCR_SKIP)
+        bne     @lost                   ;   (the WIN ends in level LV_COUNT; a loss
+        sta     HOFLV                   ;   left its level in HOFLV, over_wait)
+@lost:  jsr     hof_qualify             ; a place on the board: the sign-up first
+        bcc     @title
+        jsr     hof_insert
+        lda     #SC_HOFENT
+        sta     SCR_STATE
+        stz     SCR_PH
+        stz     SCR_T
+        stz     HOFPOS
+        lda     #ART_HOF
+        sta     HOFPIC
+        rts
+@title: lda     #1
+        sta     SCR_SKIP
+        lda     #SC_INTRO
+        sta     SCR_STATE
+        stz     SCR_PH
+        stz     SCR_T
+        rts
+:       lda     BRFNEW
+        beq     :+
+        stz     BRFNEW
+        jmp     scr_newgame             ; a new game (title_frame's way in)
+:       ldx     #FE_NEXTSECTOR          ; the next level - a tail JMP, never a
+        jmp     set_state_field         ;   jsr (overlay.s)
+@r6:    rts
+
+; The typewriter, shared by the start screens and the HALL OF FAME sign-up:
+; brf_open once a frame (a character more on the first frame of each BRF_CHAR),
+; brf_typed per line, brf_adv at the end of the frame.
+brf_open:  lda     SCR_T                   ; typing: a character more on the first frame of
+        bne     :+                      ;   each BRF_CHAR. It stops at 255, which is
+        inc     SCR_BI                  ;   more than any text has: a wrap would
+        bne     :+                      ;   type it all again
+        dec     SCR_BI
+:       lda     SCR_BI                  ; SCR_BE: the characters still to show, from
+        sta     SCR_BE                  ;   the line about to be drawn on
+        rts
+
+brf_adv:   inc     SCR_T                   ; ...and on to the next frame of it
+        lda     SCR_T
+        cmp     #BRF_CHAR
+        bcc     :+
+        stz     SCR_T
+:       rts
+
+brf_typed: clc                             ; (T0/T1 the string, Y its length, OS_ARG+0..2
         lda     SCR_BE                  ; characters left to show; none: not even drawn
         beq     @rts                    ;   (C clear: the text is not all there)
         tya
@@ -1084,70 +1504,6 @@ brief_frame:
         jsr     API_GPU_VTEXT
         plp
 @rts:   rts
-
-@p6:    jsr     @open                   ; 6: the briefing typed - five lines, from the
-        ldx     #0                      ;   left - and PUSH FIRE from the start
-@ln:    lda     brf_ll,x
-        sta     T0
-        lda     brf_lh,x
-        sta     T1
-        ldy     #$FF
-:       iny
-        lda     (T0),y
-        bne     :-                      ; Y = the line's length
-        stz     OS_ARG+0
-        stz     OS_ARG+2
-        txa
-        asl     a                       ; every other line
-        clc
-        adc     #BRF_TLINE
-        sta     OS_ARG+1
-        phx
-        jsr     @typed
-        plx
-        ror     SC_PTRH                 ; (the zone is spent) C of the last line kept
-        inx
-        cpx     #BRT_LINES
-        bne     @ln
-        asl     SC_PTRH                 ; C: all of it is typed
-        bcs     @pf
-        jsr     @adv
-@pf:    lda     FRAME                   ; PUSH FIRE, 32 frames lit, 32 dark
-        and     #$20
-        bne     @fire
-        lda     #PF_COL
-        sta     OS_ARG+0
-        lda     #BRF_PFLINE
-        sta     OS_ARG+1
-        stz     OS_ARG+2
-        lda     #<pf_text
-        sta     OS_ARG+3
-        lda     #>pf_text
-        sta     OS_ARG+4
-        jsr     API_GPU_VTEXT
-@fire:  ldx     JOYPORT
-        lda     JOY1_PRESS,x
-        and     #JOY_FIRE
-        beq     @r6
-        lda     JOY1_PRESS,x            ; consume the edge, or the press that
-        and     #<~JOY_FIRE             ;   ends the screen also fires the gun
-        sta     JOY1_PRESS,x
-        lda     SC_PTRL                 ; THE WIN: the game is over, won - back to
-        cmp     #LV_COUNT               ;   the title, the way the demo's loops
-        bcc     :+                      ;   come back (no intro: SCR_SKIP)
-        sta     SCR_SKIP
-        lda     #SC_INTRO
-        sta     SCR_STATE
-        stz     SCR_PH
-        stz     SCR_T
-        rts
-:       lda     BRFNEW
-        beq     :+
-        stz     BRFNEW
-        jmp     scr_newgame             ; a new game (title_frame's way in)
-:       ldx     #FE_NEXTSECTOR          ; the next level - a tail JMP, never a
-        jmp     set_state_field         ;   jsr (overlay.s)
-@r6:    rts
 
 ; brf_beep - A = a character just typed: its beep on the effects PSG's tone voice 0.
 ; A letter is a semitone above the one before (BEEP_BASE + c - 'A'), a digit the

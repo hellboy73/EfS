@@ -263,6 +263,13 @@ GO_END:
 over_wait:
         dec     OVSUB                   ; GAME OVER is up for GO_HOLD frames (FIRE
         bne     over_idle               ;   is not read: the ship has to be seen
+        lda     CURLEV                  ; the level it ended in, 1-based, for the hall of
+        sec                             ;   fame's sign-up (screens.s HOFLV) - before the
+        sbc     #LV_FIRST               ;   MISSION FAILED picture's number goes in
+        bcs     :+                      ;   CURLEV (a test level: 1)
+        lda     #0
+:       inc     a
+        sta     HOFLV
         lda     #NLEVELS + 1            ;   gone) - then MISSION FAILED: brief_frame's
         sta     CURLEV                  ;   17th picture, as the WIN is its 16th. FIRE
         stz     BRFNEW                  ;   there goes back to the title (screens.s)
