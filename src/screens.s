@@ -47,6 +47,7 @@ SC_TUNNEL   = 5                 ; the tunnel - tunnel.s tunnel_frame (TUNRAM)
 SC_LSEL     = 6                 ; SECTOR SELECT, after the title's FIRE (LSEL_ON)
 SC_BRIEF    = 7                 ; the SECTOR PICTURE before a sector (LSEL_ON)
 SC_HOF      = 8                 ; the HALL OF FAME, an attract panel between title spells
+SC_GAL      = 10                ; the ENEMY GALLERY, between the title and the HALL OF FAME
 SC_HOFENT   = 9                 ; the same screen after a game that made the board: initials
 
 VR_BLIND_OFF = 4                ; API_GPU_VREG sub-ops (MAD65_CPU_OS.md)
@@ -106,6 +107,25 @@ HOF_LINE0   = 23                ; the first entry; one every HOF_STEP lines
 HOF_STEP    = 2
 HOF_COL     = 7                 ; an entry is HOF_W cells from x 58: centred on 300
 HOF_W       = 23
+; --- the ENEMY GALLERY ----------------------------------------------------------
+; The same picture as the board, four enemies drawn LIVE on the image layer as the game
+; draws them (POLYGON16, enemies.s tables, scale 128 = 1:1, the largest the game shows) -
+; only their DATA is needed, so none of foes.s has to be loaded: the shape tables sit in
+; SHAPES, the RAM under the window, read inside a win_off bracket. Names on the left, the
+; enemies at portrait x GAL_PX, two lines about each on the right.
+GAL_PX      = 100               ; portrait x of the enemies' centres
+GAL_L0      = 21                ; the first row's text line; a row is GAL_DL lines on
+GAL_DL      = 7
+GAL_NEND    = 8                 ; the names' right edge (cell), a little left of the enemies
+GAL_DCOL    = 16                ; the descriptions' column
+GAL_PERIOD  = 240               ; frames the animations repeat in: the lcm of the UFO's 16,
+                                ;   the driller's 30, the pulsar's 24 and its 5-pulse 120
+GAL_PANG    = 64 + 21           ; the pulsar's angle to start from: a bar 30 degrees off the horizontal
+GAL_DANG    = 12                ; the driller's: standing, a little crooked
+GAL_FIRE0   = 96                ; the pulsar fires on its 5th pulse: frames 96..105 of 120 -
+GAL_FIRE1   = 106               ;   pulsar.s PLS_FRAMES = 10 - and here its animation runs on (the
+                                ;   game freezes it on the long bar; the user asked for it smooth)
+GAL_BEAM    = 127               ; the beam's far end, half-res: 254 px, the whole screen, as pls_draw's
 HOF_IDLE    = 1800              ; frames of no stick on the sign-up before it takes the name as it is (30 s)
 HOF_TLINE   = 41                ; the sign-up's typed text: five lines, every other one, centred
 HOF_NT      = 5
@@ -160,7 +180,14 @@ HOFLV       = BEEPQ + 11        ;   and the level the game ended in, 1..15 (game
                                 ;   for a loss, brief_frame for the win)
 HOFDOT      = BEEPQ + 12        ;   bit n: initial n touched (a letter changed or FIRE on it)
 HOFZW       = BEEPQ + 13        ;   frames the stick is deaf after the board shows
-SCR_END     = BEEPQ + 14
+GAT         = BEEPQ + 14        ; the gallery's clock, 0..GAL_PERIOD-1...
+GAA         = BEEPQ + 15        ;   the mine's angle...
+GAAPP       = BEEPQ + 16        ;   and gal_draw's appearance, row, part count and part
+GAROW       = BEEPQ + 17
+GAPN        = BEEPQ + 18
+GAJ         = BEEPQ + 19
+GAFIRE      = BEEPQ + 20        ;   and whether the pulsar's beam is lit this frame
+SCR_END     = BEEPQ + 21
         .assert (HOF & $FF) = 0, error, "screens.s: hof_qualify takes a record's address low byte for its offset"
         .assert SCR_END <= DEMO_TOP, error, "screens.s: the screens' state runs out of KEEP"
         .assert SC_PLAY = 0, error, "screens.s: cart_frame tests SCR_STATE for zero"
@@ -230,6 +257,8 @@ scr_frame:
         bne     :+
         jmp     title_frame
 :       cmp     #SC_HOF
+        beq     @hof
+        cmp     #SC_GAL
         beq     @hof
         cmp     #SC_HOFENT
         bne     :+
@@ -390,12 +419,14 @@ title_frame:
         lda     HOFTL                   ; the title spell runs out: the board
         ora     HOFTH
         bne     :+
-        lda     #SC_HOF
+        lda     #SC_GAL
         sta     SCR_STATE
         stz     SCR_PH
         stz     SCR_T
         lda     #ART_HOF
         sta     HOFPIC
+        stz     GAT
+        stz     GAA
         rts
 :       lda     HOFTL
         bne     :+
@@ -459,16 +490,16 @@ scr_newgame:                            ; lsel_frame's FIRE comes in here
 ; half-written background); a swap is a second or two.
 ; -----------------------------------------------------------------------------
 hof_frame:
-        lda     SCR_STATE               ; the attract panel keeps the marquee and PUSH FIRE
-        cmp     #SC_HOF                 ;   going; the sign-up has neither (its text is
-        bne     :+                      ;   typed, and it is under the blinder)
+        lda     SCR_STATE               ; the attract panels keep the marquee and PUSH FIRE
+        cmp     #SC_HOFENT              ;   going; the sign-up has neither (its text is
+        beq     :+                      ;   typed, and it is under the blinder)
         jsr     marquee
         jsr     push_fire
 :       lda     SCR_PH
         bne     @p1
         lda     SCR_STATE
-        cmp     #SC_HOF
-        beq     :+
+        cmp     #SC_HOFENT
+        bne     :+
         lda     #VR_BLIND_ON
         jsr     API_GPU_VREG
 :       jsr     API_GPU_CLEARBG         ; 0
@@ -502,7 +533,13 @@ hof_frame:
         rts
 @p5:    cmp     #6
         bcs     @p6
-        lda     SCR_T                   ; 5: string SCR_T / 2 on the even frames
+        lda     SCR_STATE               ; 5: the gallery's strings...
+        cmp     #SC_GAL
+        bne     @hs
+        jsr     gal_text
+        bcc     @ret
+        bra     @next
+@hs:    lda     SCR_T                   ; ...or the board's: string SCR_T / 2 on the even frames
         lsr     a
         bcs     @inc
         tax
@@ -536,8 +573,8 @@ hof_frame:
         jsr     @tick                   ; 6
         bcc     @ret
         lda     SCR_STATE
-        cmp     #SC_HOF
-        beq     @att
+        cmp     #SC_HOFENT
+        bne     @att
         lda     #VR_BLIND_OFF           ; the sign-up: shown, and its text starts
         jsr     API_GPU_VREG            ;   to be typed
         stz     SCR_BI
@@ -551,14 +588,17 @@ hof_frame:
         ldx     #>HOF_HOLD
 @sv:    sta     HOFTL
         stx     HOFTH
-        bra     @next
-@p7:    lda     SCR_STATE               ; 7: the hold (the sign-up's own frame)
+        jmp     @next
+@p7:    lda     SCR_STATE               ; 7: the hold (the sign-up's and the gallery's own frames)
         cmp     #SC_HOF
         bne     @ent7
         jsr     hof_dec
         beq     @back
         jmp     title_fire
-@ent7:  jmp     hof_entry_frame
+@ent7:  cmp     #SC_GAL
+        bne     @ent8
+        jmp     gal_frame
+@ent8:  jmp     hof_entry_frame
 @back:  lda     #ART_TITLE
         sta     HOFPIC
         stz     SCR_PH
@@ -925,6 +965,297 @@ hof_bit:    .byte   1, 2, 4
 hof_head:   .byte   "HALL OF FAME", 0
         .assert HOF_INIT = SCORE_DIGITS && HOF_LEVEL = HOF_INIT + 3, error, "screens.s: hof_entry reads a record straight through: score, initials, level"
         .assert 11 + SCORE_DIGITS = 18 && HOF_W = 23, error, "screens.s: hof_entry's columns are for a 7-digit score"
+
+; -----------------------------------------------------------------------------
+; The ENEMY GALLERY. gal_text writes its background strings (hof_frame step 5),
+; gal_frame is the hold: four enemies drawn live, then on to the HALL OF FAME.
+; -----------------------------------------------------------------------------
+; gal_text - string SCR_T / 2 on the even frames: the heading, then each row's name and
+; its two lines. C SET once the last one has gone out.
+gal_text:
+        lda     SCR_T
+        lsr     a
+        bcs     @inc
+        tax
+        lda     gal_col,x
+        sta     OS_ARG+0
+        lda     gal_line,x
+        sta     OS_ARG+1
+        stz     OS_ARG+2
+        lda     gal_lo,x
+        sta     OS_ARG+3
+        lda     gal_hi,x
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT_BG
+@inc:   inc     SCR_T
+        lda     SCR_T
+        cmp     #2 * 12
+        rts
+
+.define GAL_STRS gal_n1, gal_a1, gal_b1, gal_n2, gal_a2, gal_b2, gal_n3, gal_a3, gal_b3, gal_n4, gal_a4, gal_b4
+gal_lo:     .lobytes GAL_STRS
+gal_hi:     .hibytes GAL_STRS
+gal_col:    .byte   GAL_NEND - 3, GAL_DCOL, GAL_DCOL        ; the names end at cell GAL_NEND,
+            .byte   GAL_NEND - 6, GAL_DCOL, GAL_DCOL        ;   against the enemies (right-aligned)
+            .byte   GAL_NEND - 7, GAL_DCOL, GAL_DCOL
+            .byte   GAL_NEND - 4, GAL_DCOL, GAL_DCOL
+gal_line:
+        .repeat 4, I
+            .byte   GAL_L0 + GAL_DL * I + 1, GAL_L0 + GAL_DL * I, GAL_L0 + GAL_DL * I + 2   ; the name between its two lines
+        .endrepeat
+gal_n1:     .byte   "UFO", 0
+gal_a1:     .byte   "FAST HUNTER. LOCKS ON", 0
+gal_b1:     .byte   "AND OPENS FIRE.", 0
+gal_n2:     .byte   "PULSAR", 0
+gal_a2:     .byte   "SPINNING LASER BAR.", 0
+gal_b2:     .byte   "TELEPORTS WHEN HIT.", 0
+gal_n3:     .byte   "DRILLER", 0
+gal_a3:     .byte   "CLINGS TO A ROCK AND", 0
+gal_b3:     .byte   "HARVESTS SATURNIUM.", 0
+gal_n4:     .byte   "MINE", 0
+gal_a4:     .byte   "A STATIC EMP TRAP.", 0
+gal_b4:     .byte   "KEEP YOUR DISTANCE.", 0
+        .assert GAL_DCOL + (gal_b3 - gal_a3 - 1) <= 37, error, "screens.s: a gallery line runs off the VTEXT grid"
+        .assert GAL_L0 + 3 * GAL_DL + 2 <= 47, error, "screens.s: the gallery runs into the marquee"
+
+; gal_frame - the hold: the clock, the four enemies, and the spell running out.
+gal_frame:
+        inc     GAT
+        lda     GAT
+        cmp     #GAL_PERIOD
+        bcc     :+
+        stz     GAT
+:       lda     FRAME                   ; the mine turns half a brad a frame
+        lsr     a
+        bcs     :+
+        inc     GAA
+:       ldx     #0                      ; the UFO: level, its own animation, and a slow sway
+        jsr     gal_at
+        stz     PBUF+4
+        lda     GAT                     ; x: a cycle per GAL_PERIOD, y: two (GAT / 4 = 0..59)
+        lsr     a
+        lsr     a
+        tay
+        lda     gal_sin,y
+        ldx     #2
+        jsr     gal_add
+        tya
+        asl     a
+        adc     #15                     ; (C clear: GAT / 4 < 60)
+:       cmp     #60
+        bcc     :+
+        sbc     #60
+        bra     :-
+:       tay
+        lda     gal_sin,y
+        ldx     #0
+        jsr     gal_add
+        lda     #16
+        ldx     #4
+        jsr     gal_step
+        tax
+        lda     #EA_UFO
+        jsr     gal_draw
+        ldx     #1                      ; the pulsar: tilted, pulsing; on every fifth pulse its
+        jsr     gal_at                  ;   laser is lit for GAL_FIRE1 - GAL_FIRE0 frames
+        lda     #GAL_PANG               ; ...and turning slowly, against the mine (the game's PLS_SPIN
+        sec                             ;   is the same half brad a frame), so the beam goes
+        sbc     GAA                     ;   out at a different angle each time
+        sta     PBUF+4
+        stz     GAFIRE
+        lda     GAT
+:       cmp     #120
+        bcc     :+
+        sbc     #120
+        bra     :-
+:       cmp     #GAL_FIRE0
+        bcc     @pulse
+        cmp     #GAL_FIRE1
+        bcs     @pulse
+        inc     GAFIRE
+@pulse: lda     #24
+        ldx     #3
+        jsr     gal_step
+        tax
+        lda     #EA_PULSAR
+        jsr     gal_draw
+        lda     GAFIRE
+        beq     :+
+        jsr     gal_beams
+:       ldx     #2                      ; the driller: rocking on its legs, a little crooked
+        jsr     gal_at
+        lda     #GAL_DANG
+        sta     PBUF+4
+        lda     #30
+        ldx     #6
+        jsr     gal_step
+        tax
+        lda     #EA_SPIDER
+        jsr     gal_draw
+        ldx     #3                      ; the mine: turning, never going off
+        jsr     gal_at
+        lda     GAA
+        sta     PBUF+4
+        ldx     #0
+        lda     #EA_EMP_MINE
+        jsr     gal_draw
+        jsr     hof_dec                 ; the spell: on to the HALL OF FAME (swapped in
+        bne     :+                      ;   as the title is), FIRE starting a game
+        lda     #SC_HOF
+        sta     SCR_STATE
+        stz     SCR_PH
+        stz     SCR_T
+        rts
+:       jmp     title_fire
+
+; gal_add - A = a signed offset to the 16-bit PBUF+X (X = 0: fb_x, 2: fb_y).
+gal_add:
+        pha
+        clc
+        adc     PBUF,x
+        sta     PBUF,x
+        pla
+        bpl     :+
+        lda     #$FF
+        bra     :++
+:       lda     #0
+:       adc     PBUF+1,x
+        sta     PBUF+1,x
+        rts
+
+; one cycle of the sway, 4 px either way, 60 steps
+gal_sin:    .byte   0, 0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 1, 1, 0, 0, 0, <-1, <-1, <-2, <-2, <-2, <-3, <-3, <-3, <-3, <-4, <-4, <-4, <-4, <-4, <-4, <-4, <-4, <-4, <-3, <-3, <-3, <-3, <-2, <-2, <-2, <-1, <-1, 0
+
+; gal_at - X = the row 0..3: PBUF's centre (fb_x = the row's y, fb_y = GAL_CY) and scale.
+gal_at:
+        lda     gal_xl,x
+        sta     PBUF+0
+        lda     gal_xh,x
+        sta     PBUF+1
+        lda     gal_cy,x
+        sta     PBUF+2
+        stz     PBUF+3
+        lda     #128
+        sta     PBUF+5
+        rts
+; Each anchor is placed so the drawn shape's own middle (measured off madsim's screen)
+; sits on the row's centre - the UFO's dome and the driller's legs hang off their anchors -
+; and the UFO and the mine a little left of the column (the user, 2026-12-02).
+GAL_Y0      = 8 * (GAL_L0 + 1) + 4      ; the middle of the name's line (the middle of the row)
+GAL_YS      = 8 * GAL_DL
+gal_xl:     .byte   <(GAL_Y0 + 4), <(GAL_Y0 + GAL_YS), <(GAL_Y0 + 2 * GAL_YS - 15), <(GAL_Y0 + 3 * GAL_YS)
+gal_xh:     .byte   >(GAL_Y0 + 4), >(GAL_Y0 + GAL_YS), >(GAL_Y0 + 2 * GAL_YS - 15), >(GAL_Y0 + 3 * GAL_YS)
+gal_cy:     .byte   299 - (GAL_PX - 4), 299 - GAL_PX, 299 - (GAL_PX - 5), 299 - (GAL_PX - 4)
+
+; gal_step - A = the clock (GAT), X = frames a step lasts, T0 = the animation's whole
+; period in frames (set from A below): the step the clock is on.
+;   in: A = period, X = hold; uses GAT. out: A = step. Clobbers X, T0, T1.
+gal_step:
+        sta     T0
+        stx     T1
+        lda     GAT
+@p:     cmp     T0
+        bcc     @s
+        sbc     T0
+        bra     @p
+@s:     ldx     #0
+@h:     cmp     T1
+        bcc     @r
+        sbc     T1
+        inx
+        bra     @h
+@r:     txa
+        rts
+
+; gal_draw - A = the appearance (EA_*), X = the playlist step: its parts, one POLYGON16
+; each, at the centre, angle and scale in PBUF+0..5. The tables are in SHAPES, the RAM
+; under the window: all of it inside a win_off bracket.
+gal_draw:
+        sta     GAAPP
+        phx
+        jsr     win_off
+        plx
+        ldy     GAAPP
+        txa
+        clc
+        adc     EN_ABASE,y
+        tax
+        lda     EN_ANIM,x               ; the frame's row within its appearance...
+        clc
+        adc     EN_RBASE,y              ; ...and into the flat table
+        sta     GAROW
+        lda     EN_PN,y
+        sta     GAPN
+        stz     GAJ
+@part:  lda     GAROW
+        clc
+        adc     GAJ
+        tay
+        lda     EN_PLO,y
+        sta     T0
+        lda     EN_PHI,y
+        sta     T1
+        ldy     #0
+        lda     (T0),y                  ; N, OPEN bit and all
+        sta     PBUF+6
+        and     #$7F
+        asl     a
+        tax
+        ldy     #1
+:       lda     (T0),y
+        sta     PBUF+6,y
+        iny
+        dex
+        bne     :-
+        lda     #<PBUF
+        sta     OS_ARG+0
+        lda     #>PBUF
+        sta     OS_ARG+1
+        jsr     API_GPU_POLYGON16
+        inc     GAJ
+        lda     GAJ
+        cmp     GAPN
+        bcc     @part
+        jmp     win_on
+
+; gal_beams - the pulsar's two beams, pulsar.s pls_draw's: one OPEN two-vertex DOT_POLYGON
+; from the bar's end out, and the same half a turn round. Half-res, so the centre is halved.
+gal_beams:
+        ldx     #1
+        jsr     gal_at
+        lda     PBUF+1
+        lsr     a
+        sta     PBUF+1
+        lda     PBUF+0
+        ror     a
+        sta     PBUF+0
+        lda     PBUF+3
+        lsr     a
+        sta     PBUF+3
+        lda     PBUF+2
+        ror     a
+        sta     PBUF+2
+        lda     #GAL_PANG
+        sec
+        sbc     GAA
+        sta     PBUF+4
+        lda     #$82
+        sta     PBUF+6
+        lda     #7                      ; the bar's end (15 px: PLS_ARM) in half-res...
+        sta     PBUF+7
+        stz     PBUF+8
+        lda     #GAL_BEAM               ; ...to GAL_BEAM
+        sta     PBUF+9
+        stz     PBUF+10
+        jsr     @one
+        lda     PBUF+4
+        eor     #$80
+        sta     PBUF+4
+@one:   lda     #<PBUF
+        sta     OS_ARG+0
+        lda     #>PBUF
+        sta     OS_ARG+1
+        jmp     API_GPU_DOTPOLYGON
 
 .if LSEL_ON
 ; -----------------------------------------------------------------------------
