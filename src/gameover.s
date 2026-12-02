@@ -8,8 +8,10 @@
 ;   GS_PLAY   the game. The ship flies, and losing a life costs one of LIVES.
 ;   GS_OVER   the last one is gone. The world still runs - the rocks still
 ;             drift and grind into each other - but the ship is not in it, the
-;             stick is dead, and one line across the middle of the screen
-;             alternates GAME OVER / PUSH FIRE until FIRE starts a new game.
+;             stick is dead, and one line across the middle of the screen says
+;             GAME OVER for GO_HOLD frames (3 s). Then the MISSION FAILED
+;             picture and text (screens.s brief_frame), and FIRE there goes
+;             back to the title (2026-12-02; it used to start a new game).
 ;
 ; It is deliberately TWO and not five. CETAS has a title screen, a level
 ; summary, a continue countdown and a hall of fame, and every one of those is a
@@ -63,8 +65,11 @@ SHIP_INVULN = 180               ; frames a respawned ship cannot be hurt, 3 s at
 ; is what draws the eye. Two static rows said the same thing and sat there.
 GO_ROW      = 24                ; the screen's middle text row
 GO_COL      = 14                ; ...and centred on it: (37 - 9) / 2
-GO_SWAP     = 64                ; frames each word holds, ~1.06 s at 60.317 Hz
-        .assert (GO_SWAP / HUD_PERIOD) * HUD_PERIOD = GO_SWAP, error, "gameover.s: GO_SWAP is not a whole number of paint periods, so the swap would land at a different offset every time and the cadence would limp"
+GO_HOLD     = 181               ; frames GAME OVER holds before MISSION FAILED, 3 s
+                                ;   at 60.317 Hz (over_wait counts it down to 1;
+                                ;   the user, 2026-12-02). The word no longer
+                                ;   swaps with PUSH FIRE: FIRE is the failed
+                                ;   screen's, which takes the machine to the title
 
 ; --- NOBODY AT THE STICK (idle_tick) ------------------------------------------
 IDLE_TICKS  = 226               ; 32-frame ticks with nothing held before the
@@ -128,7 +133,7 @@ state_tick:
         sta     GSTATE
         lda     #GO_OVER                ; ...opening on the word that says what
         sta     OVWANT                  ;   happened, not the one that asks for
-        lda     #GO_SWAP                ;   something back
+        lda     #GO_HOLD                ;   something back
         sta     OVSUB
         lda     #HUD_PH_OVER - 1        ; ...and the paint schedule is wound so
         sta     HUD_PHASE               ;   the word lands on the NEXT frame
@@ -141,16 +146,8 @@ state_tick:
 
 @over:  lda     GSTATE
         beq     @done                   ; GS_PLAY - nothing to wait for
-
-        dec     OVSUB                   ; ...and the two words trade places. The
-        bne     @fire                   ;   counter runs on the FRAME and not on
-        lda     #GO_SWAP                ;   the paint phase, which is exact
-        sta     OVSUB                   ;   rather than approximate only because
-        lda     OVWANT                  ;   GO_SWAP is a whole number of periods
-        eor     #(GO_OVER ^ GO_FIRE)    ;   - the flip then always lands the same
-        sta     OVWANT                  ;   distance before the row's own phase
-@fire:  jmp     over_wait               ; tail: FIRE, or the idle clock (CODE5 -
-                                        ;   upper RAM has no bytes to spare)
+        jmp     over_wait               ; tail: GAME OVER's 3 s, then MISSION FAILED
+                                        ;   (CODE9 - upper RAM has no bytes to spare)
 @done:  jmp     idle_tick               ; GS_PLAY: nobody at the stick? (CODE9)
 
 ; -----------------------------------------------------------------------------
@@ -264,16 +261,15 @@ GO_END:
         .segment "CODE9"                ; same run area as CODE5, a different ROM bank: bank 4
                                         ;   ran out of room when the demo got its idle clock
 over_wait:
-        ldx     JOYPORT                 ; the port that has been playing
-        lda     JOY1_PRESS,x
-        and     #JOY_FIRE
-        beq     over_idle
-        lda     JOY1_PRESS,x            ; consume the edge, so the press that
-        and     #<~JOY_FIRE             ;   restarts does not ALSO come out of
-        sta     JOY1_PRESS,x            ;   the new game's first gun frame
-        ldx     #FE_NEWGAME             ; a new game, queued: ld_pump runs
-        jmp     ld_request              ;   its steps on the next frames
-
+        dec     OVSUB                   ; GAME OVER is up for GO_HOLD frames (FIRE
+        bne     over_idle               ;   is not read: the ship has to be seen
+        lda     #NLEVELS + 1            ;   gone) - then MISSION FAILED: brief_frame's
+        sta     CURLEV                  ;   17th picture, as the WIN is its 16th. FIRE
+        stz     BRFNEW                  ;   there goes back to the title (screens.s)
+        lda     #SC_BRIEF
+        sta     SCR_STATE
+        stz     SCR_PH
+        stz     SCR_T
 over_idle:
         rts
 

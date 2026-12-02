@@ -6,9 +6,9 @@
 BRT_LINES   = 5           ; lines a briefing
 BRT_STRIDE  = 37          ; bytes a line, NUL-padded
 BRT_LEN     = 185         ; a briefing's record
-BRT_BANK    = 28          ; ...and the bank they are all in
+BRT_BANK    = 29          ; ...and the bank they are all in
 
-        .segment "BRF15"
+        .segment "TUNART"
 BRT_0:      ; [1-1]
         .byte   "CONTROL SAYS: NO THREAT ON THE SCAN."
         .res    1, 0
@@ -185,7 +185,18 @@ BRT_WIN:      ; [WIN]
         .res    10, 0
         .byte   "THEY WILL BE BACK."
         .res    19, 0
+BRT_FAIL:      ; [FAIL]
+        .byte   "MISSION FAILED."
+        .res    22, 0
+        .byte   "ALL FIVE SHIPS FROM TITAN ARE LOST."
+        .res    2, 0
+        .byte   "ONLY A CAPSULE DRIFTS AWAY, ALONE."
+        .res    3, 0
+        .byte   "THE MYSTERY OF SATURN REMAINS"
+        .res    8, 0
+        .byte   "UNSOLVED. NO ONE WILL KNOW WHY."
+        .res    6, 0
 
         .segment "UICODE"
-BRT_LO:     .lobytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14, BRT_WIN
-BRT_HI:     .hibytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14, BRT_WIN
+BRT_LO:     .lobytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14, BRT_WIN, BRT_FAIL
+BRT_HI:     .hibytes BRT_0, BRT_1, BRT_2, BRT_3, BRT_4, BRT_5, BRT_6, BRT_7, BRT_8, BRT_9, BRT_10, BRT_11, BRT_12, BRT_13, BRT_14, BRT_WIN, BRT_FAIL

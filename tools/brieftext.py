@@ -8,8 +8,9 @@ capitals). Each briefing becomes one FIXED record of BRT_LINES x BRT_STRIDE
 bytes, every line NUL-padded - so brief_frame (screens.s) copies a whole record
 out of the bank in one loop, and nothing walks strings in the window. Sections
 [1-1] .. [5-3] are the sectors in order (the index is the picture's, LV_FIRST + k);
-[WIN] is the ending's, kept as BRT_WIN and not read yet. The segment is the bank
-the pictures' last bank leaves room in (cart.cfg: BRF14 is ROM27).
+[WIN] (the ending, picture 16) and [FAIL] (MISSION FAILED, picture 17) follow them.
+The segment is the bank the records go in: cart.cfg's TUNART, bank 29, which the
+tunnel's cockpit picture leaves 4.5 KB of (the pictures fill banks 13..28).
 """
 import re
 import sys
@@ -41,7 +42,7 @@ def parse(path):
         out[cur].append(line)
         if len(out[cur]) > LINES:
             sys.exit("%s:%d: [%s] has more than %d lines" % (path, n, cur, LINES))
-    for k in SECTORS + ["WIN"]:
+    for k in SECTORS + ["WIN", "FAIL"]:
         if k not in out:
             sys.exit("%s: no [%s]" % (path, k))
     return out
@@ -59,19 +60,19 @@ def main():
          "BRT_LEN     = %d         ; a briefing's record" % (LINES * STRIDE),
          "BRT_BANK    = %s          ; ...and the bank they are all in" % bank, "",
          '        .segment "%s"' % seg]
-    for i, k in enumerate(SECTORS + ["WIN"]):
-        o.append("BRT_%s:%s; [%s]" % ("WIN" if k == "WIN" else i, " " * 6, k))
+    for i, k in enumerate(SECTORS + ["WIN", "FAIL"]):
+        o.append("BRT_%s:%s; [%s]" % (k if k in ("WIN", "FAIL") else i, " " * 6, k))
         ls = text[k] + [""] * (LINES - len(text[k]))
         for l in ls:
             if l:
                 o.append('        .byte   "%s"' % l)
             o.append("        .res    %d, 0" % (STRIDE - len(l)))
-    names = ["BRT_%d" % i for i in range(len(SECTORS))] + ["BRT_WIN"]   # the 16th: the ending
+    names = ["BRT_%d" % i for i in range(len(SECTORS))] + ["BRT_WIN", "BRT_FAIL"]   # the 16th: the ending, the 17th: the lost one
     o += ["", '        .segment "UICODE"',
           "BRT_LO:     .lobytes " + ", ".join(names),
           "BRT_HI:     .hibytes " + ", ".join(names), ""]
     open(dst, "w", encoding="utf-8", newline="\n").write("\n".join(o))
-    print("%s: %d briefings, %d B in %s" % (dst, len(SECTORS) + 1, (len(SECTORS) + 1) * LINES * STRIDE, seg))
+    print("%s: %d briefings, %d B in %s" % (dst, len(SECTORS) + 2, (len(SECTORS) + 2) * LINES * STRIDE, seg))
 
 
 main()
