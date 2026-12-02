@@ -194,6 +194,9 @@ SHIP_SEP_MG = 3                 ; ...and the margin ship_separate snaps the
 SHIP_HIW    = ((SHIP_RAD + COL_RMAX)*32 + 255) / 256
                                 ; ...and the ship's own coarse window, in
                                 ;   position-high-byte units - see COL_HIW
+HIT_VN_MIN  = 2                 ; closing speed (world units a frame, integer
+                                ;   part of 8.8) BELOW which a ship-rock touch
+                                ;   costs no HP: ~7 px/s. The bounce stays. (TBM)
 COL_MAX     = 8                 ; collisions RESOLVED per frame. Past this the
                                 ;   pair is still counted and still detected,
                                 ;   it just waits: the overlap does not go
@@ -1038,11 +1041,15 @@ ship_respond:
         ; ship_kill_pending (below) are parked behind RAM_ROCK_HP (main.s)
         ; for whenever this comes back: 1 assembles them, and the jsr to
         ; rock_take_hit_deferred goes back in here.
+        lda     COL_VNH                 ; a TOUCH is not a hit: vn is negative here
+        cmp     #<(256-HIT_VN_MIN)      ;   (closing), so vn >= -HIT_VN_MIN is a
+        bcs     @soft                   ;   high byte >= 256-HIT_VN_MIN. Bounce,
+                                        ;   klang-less, no HP - separate below
         lda     #RAM_DMG
         jsr     ship_hurt               ; the ship still pays - then fall into
                                         ;   the separation below, same as
                                         ;   col_respond falls into col_separate
-        ; fall through into ship_separate
+@soft:  ; fall through into ship_separate
 
 ; -----------------------------------------------------------------------------
 ; vel_sat - COL_T0/COL_T1 hold the low two bytes of a signed 24-bit value and
