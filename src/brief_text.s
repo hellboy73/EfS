@@ -3,93 +3,111 @@
 ; Do not edit; edit the text file and run make.
 ; ===========================================================================
 
-BRT_LINES   = 4           ; lines a briefing
+BRT_LINES   = 5           ; lines a briefing
 BRT_STRIDE  = 37          ; bytes a line, NUL-padded
-BRT_LEN     = 148         ; a briefing's record
+BRT_LEN     = 185         ; a briefing's record
 BRT_BANK    = 28          ; ...and the bank they are all in
 
         .segment "BRF15"
 BRT_0:      ; [1-1]
         .byte   "CONTROL SAYS: NO THREAT ON THE SCAN."
         .res    1, 0
-        .byte   "A ROUTINE JOB. CLEAR THE BIGGEST"
+        .byte   "THIS IS A ROUTINE JOB. CLEAR THE"
         .res    5, 0
-        .byte   "ROCKS ROUND THE BASE AND GET THE"
-        .res    5, 0
-        .byte   "FEEL OF YOUR SHIP."
-        .res    19, 0
+        .byte   "BIGGEST ROCKS ROUND THE BASE."
+        .res    8, 0
+        .byte   "FLY, SHOOT, AND GET THE FEEL OF"
+        .res    6, 0
+        .byte   "YOUR SHIP. THE REAL WORK IS LATER."
+        .res    3, 0
 BRT_1:      ; [1-2]
-        .byte   "THE FREIGHTERS ARE COMING IN. CLEAR"
-        .res    2, 0
-        .byte   "THEIR LANE BEFORE THEY ARRIVE."
+        .byte   "THE FREIGHTERS ARE COMING IN."
+        .res    8, 0
+        .byte   "CLEAR THEIR LANE BEFORE THEY ARRIVE."
+        .res    1, 0
+        .byte   "SATURNIUM POWERS THE TELEPORT."
         .res    7, 0
-        .byte   "SATURNIUM POWERS THE TELEPORT. PICK"
-        .res    2, 0
-        .byte   "IT UP - YOU WILL NEED IT TO JUMP."
-        .res    4, 0
+        .byte   "PICK IT UP - YOU WILL NEED IT TO"
+        .res    5, 0
+        .byte   "JUMP. EVERY JUMP SPENDS SOME."
+        .res    8, 0
 BRT_2:      ; [1-3]
         .byte   "TWO FREIGHTERS HIT ROCKS THAT WERE"
         .res    3, 0
-        .byte   "NOT ON ANY SCAN. FIND THE SOURCE OF"
-        .res    2, 0
-        .byte   "THE FALSE READINGS. DESTROY THE"
-        .res    6, 0
-        .byte   "GHOST ROCK AND COLLECT SAMPLES."
-        .res    6, 0
+        .byte   "NOT ON ANY SCAN. NOBODY CAN SAY WHY."
+        .res    1, 0
+        .byte   "FIND THE SOURCE OF THE FALSE"
+        .res    9, 0
+        .byte   "READINGS. DESTROY THE GHOST ROCK"
+        .res    5, 0
+        .byte   "AND COLLECT SAMPLES FOR THE BASE."
+        .res    4, 0
 BRT_3:      ; [2-1]
         .byte   "A FORCE FIELD HIDES THE FAR ROCKS."
         .res    3, 0
-        .byte   "TELEPORT IN AND LOOK. BREAK THE BIG"
-        .res    2, 0
-        .byte   "ROCKS, BUT LEAVE THE TOWER ALONE:"
+        .byte   "THE ONLY WAY IN IS TO TELEPORT."
+        .res    6, 0
+        .byte   "LOOK, BREAK THE BIG ROCKS, COLLECT"
+        .res    3, 0
+        .byte   "SATURNIUM FOR THE WAY OUT. LEAVE THE"
+        .res    1, 0
+        .byte   "TOWER ALONE: NOTHING CAN HURT IT."
         .res    4, 0
-        .byte   "NOTHING WE HAVE CAN HURT IT."
-        .res    9, 0
 BRT_4:      ; [2-2]
-        .byte   "THEY SLEEP INSIDE THE ROCK. THEY"
-        .res    5, 0
+        .byte   "THEY SLEEP INSIDE THE ROCK AND THEY"
+        .res    2, 0
         .byte   "WAKE AS THEIR OWN ARE KILLED."
         .res    8, 0
-        .byte   "DESTROY THEM ALL. A PULSAR DROPS A"
-        .res    3, 0
-        .byte   "LASER - TAKE IT AND TRY IT."
-        .res    10, 0
+        .byte   "DESTROY THEM ALL, AND BREAK THE"
+        .res    6, 0
+        .byte   "GHOST ROCKS. A PULSAR DROPS A LASER:"
+        .res    1, 0
+        .byte   "TAKE IT AND TRY IT."
+        .res    18, 0
 BRT_5:      ; [2-3]
-        .byte   "THEY ARE AT THE BASE ALREADY. CLEAR"
-        .res    2, 0
-        .byte   "THE ROCKS AND THE UFO, THEN FLY IN"
+        .byte   "THEY ARE AT THE BASE ALREADY."
+        .res    8, 0
+        .byte   "CLEAR THE ROCKS AND THE UFO FIRST."
         .res    3, 0
-        .byte   "AND DELIVER THE REPORT AND SAMPLES."
-        .res    2, 0
-        .byte   "WE MUST HEAR THEIR DISTRESS CALL."
+        .byte   "THEN FLY IN AND DELIVER THE REPORT"
+        .res    3, 0
+        .byte   "AND THE SAMPLES. WE ARE LISTENING"
         .res    4, 0
+        .byte   "FOR A DISTRESS CALL."
+        .res    17, 0
 BRT_6:      ; [3-1]
         .byte   "THEY TOOK A CAPSULE - OUR PILOT IS"
         .res    3, 0
         .byte   "IN THEIR HANDS. CLEAR THE SECTOR."
         .res    4, 0
-        .byte   "THEIR MINES ARE EMP: TAKE THE"
-        .res    8, 0
+        .byte   "THE MINES HERE ARE EMP. TAKE THE"
+        .res    5, 0
         .byte   "TECHNOLOGY AND LEARN TO USE IT."
         .res    6, 0
-BRT_7:      ; [3-2]
-        .byte   "FOLLOW THE CAPSULE'S SIGNAL. THE"
-        .res    5, 0
-        .byte   "TOWER HOLDS OUR PILOTS. SWITCH IT"
-        .res    4, 0
-        .byte   "OFF WITH THE EMP. KEEP SATURNIUM"
-        .res    5, 0
-        .byte   "FOR THE JUMP OUT OF THE FIELD."
+        .byte   "YOU WILL NEED IT AT THE TOWER."
         .res    7, 0
+BRT_7:      ; [3-2]
+        .byte   "FOLLOW THE CAPSULE'S SIGNAL."
+        .res    9, 0
+        .byte   "THE TOWER HOLDS OUR PILOTS."
+        .res    10, 0
+        .byte   "SWITCH IT OFF WITH THE EMP AND"
+        .res    7, 0
+        .byte   "THEY ARE YOURS. KEEP SATURNIUM FOR"
+        .res    3, 0
+        .byte   "THE JUMP OUT OF THE FIELD."
+        .res    11, 0
 BRT_8:      ; [3-3]
         .byte   "THE PILOTS ARE OUT. NOW GET HOME."
         .res    4, 0
         .byte   "THEY COME IN WAVES AND EVERY ONE"
         .res    5, 0
-        .byte   "YOU KILL IS REPLACED. ALL THEIR"
+        .byte   "YOU KILL IS REPLACED, SOMETIMES BY"
+        .res    3, 0
+        .byte   "SOMETHING ELSE. ALL THEIR KINDS"
         .res    6, 0
-        .byte   "KINDS ARE HERE. KEEP MOVING."
-        .res    9, 0
+        .byte   "ARE HERE. KEEP MOVING."
+        .res    15, 0
 BRT_9:      ; [4-1]
         .byte   "THEY STRIKE OUR BASE. DEFEND IT."
         .res    5, 0
@@ -97,20 +115,26 @@ BRT_9:      ; [4-1]
         .res    1, 0
         .byte   "OF THEM FLEE THROUGH THE GATE."
         .res    7, 0
-        .byte   "DO NOT LET THEM FINISH THE JOB."
-        .res    6, 0
+        .byte   "LET THEM GO IF YOU MUST, BUT DO NOT"
+        .res    2, 0
+        .byte   "LET THEM FINISH THE JOB."
+        .res    13, 0
 BRT_10:      ; [4-2]
         .byte   "NOW WE HIT BACK. THEY SIT IN ROCKS"
         .res    3, 0
         .byte   "OUT HERE AS WELL AS IN THE VOID."
         .res    5, 0
-        .byte   "WAVES AGAIN, EACH KILL REPLACED."
-        .res    5, 0
+        .byte   "THE WAVES ARE BACK, EACH KILL"
+        .res    8, 0
+        .byte   "REPLACED BY ANOTHER WAKING UP."
+        .res    7, 0
         .byte   "FIND A WAY THROUGH."
         .res    18, 0
 BRT_11:      ; [4-3]
-        .byte   "THE SOURCE IS RINGED WITH MINES."
-        .res    5, 0
+        .byte   "THE SOURCE IS RINGED WITH MINES AND"
+        .res    2, 0
+        .byte   "GUARDED BY MANY OF THEM."
+        .res    13, 0
         .byte   "CLEAR THE ROCKS INSIDE THE FIELD,"
         .res    4, 0
         .byte   "THEN DESTROY THE TOWER WITH THE EMP."
@@ -120,28 +144,36 @@ BRT_11:      ; [4-3]
 BRT_12:      ; [5-1]
         .byte   "THE MAP SHOWS HUNDREDS OF TOWERS."
         .res    4, 0
-        .byte   "THIS WAR CANNOT BE WON. TITAN MUST"
-        .res    3, 0
-        .byte   "SEE THIS MAP. FIGHT YOUR WAY BACK."
-        .res    3, 0
-        .res    37, 0
+        .byte   "THEY ARE EVERYWHERE ROUND SATURN."
+        .res    4, 0
+        .byte   "THIS WAR CANNOT BE WON."
+        .res    14, 0
+        .byte   "TITAN MUST SEE THIS MAP."
+        .res    13, 0
+        .byte   "FIGHT YOUR WAY BACK."
+        .res    17, 0
 BRT_13:      ; [5-2]
         .byte   "THE BASE AND FREIGHTERS ARE WRECKS."
         .res    2, 0
-        .byte   "THE AREA IS MINED. THERE IS NOTHING"
-        .res    2, 0
-        .byte   "TO RETURN TO. GET OUT OF THE RINGS"
+        .byte   "THE AREA IS MINED. THE ALIENS COME"
         .res    3, 0
-        .byte   "AND TO TITAN."
-        .res    24, 0
-BRT_14:      ; [5-3]
-        .byte   "THIS IS ALL THEY HAVE. WAVE AFTER"
-        .res    4, 0
-        .byte   "WAVE BETWEEN YOU AND THE EXIT."
+        .byte   "OUT WHEN YOU FIND THE WRECKAGE."
+        .res    6, 0
+        .byte   "THERE IS NOTHING TO RETURN TO."
         .res    7, 0
+        .byte   "GET OUT OF THE RINGS, TO TITAN."
+        .res    6, 0
+BRT_14:      ; [5-3]
+        .byte   "THIS IS ALL THEY HAVE."
+        .res    15, 0
+        .byte   "WAVE AFTER WAVE, ALL WAKING, ALL"
+        .res    5, 0
+        .byte   "BETWEEN YOU AND THE EXIT."
+        .res    12, 0
+        .byte   "THIS IS THE LAST SECTOR."
+        .res    13, 0
         .byte   "DO NOT STOP. CARRY THE MAP HOME."
         .res    5, 0
-        .res    37, 0
 BRT_WIN:      ; [WIN]
         .byte   "TITAN. THE MAP IS DELIVERED."
         .res    9, 0
@@ -149,6 +181,8 @@ BRT_WIN:      ; [WIN]
         .res    3, 0
         .byte   "AND WE TORE THEIR VEIL OPEN."
         .res    9, 0
+        .byte   "THEY KNOW NOW THAT WE KNOW."
+        .res    10, 0
         .byte   "THEY WILL BE BACK."
         .res    19, 0
 

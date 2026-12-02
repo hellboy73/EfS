@@ -146,11 +146,11 @@ SCR_END     = BEEPQ + 5
 BRF_TAB:    .res    BRF_TLEN
 BRF_GEO:    .byte   BRF_XB, BRF_WB, 0, BRF_H, BRF_TAB - ART_TAB, BRF_TAB - ART_TAB + BRF_TLEN
 ART_BRF     = BRF_GEO - ART_GEO
-BRF_TXT:    .res    BRT_LEN             ; ...and its briefing, 4 lines of 37, copied the
+BRF_TXT:    .res    BRT_LEN             ; ...and its briefing, 5 lines of 37, copied the
                                         ;   same way: typed under the picture (p6)
-brf_ll:     .lobytes BRF_TXT, BRF_TXT + BRT_STRIDE, BRF_TXT + 2 * BRT_STRIDE, BRF_TXT + 3 * BRT_STRIDE
-brf_lh:     .hibytes BRF_TXT, BRF_TXT + BRT_STRIDE, BRF_TXT + 2 * BRT_STRIDE, BRF_TXT + 3 * BRT_STRIDE
-        .assert BRT_LINES = 4, error, "screens.s: brf_ll/brf_lh are four lines"
+brf_ll:     .lobytes BRF_TXT, BRF_TXT + BRT_STRIDE, BRF_TXT + 2 * BRT_STRIDE, BRF_TXT + 3 * BRT_STRIDE, BRF_TXT + 4 * BRT_STRIDE
+brf_lh:     .hibytes BRF_TXT, BRF_TXT + BRT_STRIDE, BRF_TXT + 2 * BRT_STRIDE, BRF_TXT + 3 * BRT_STRIDE, BRF_TXT + 4 * BRT_STRIDE
+        .assert BRT_LINES = 5, error, "screens.s: brf_ll/brf_lh are five lines"
         .assert BRF_TAB - ART_TAB + BRF_TLEN < 256 && ART_BRF < 250, error, "screens.s: the sector picture's table is past art_step's byte index"
 .endif
         .include "scroller_text.s"      ; SC_MSG - the marquee's text, by hand
@@ -655,8 +655,9 @@ BRF_MID     = 18                ; the screen's middle cell of 37: the space
 BRF_ILINE   = 22                ; its first line (of three, two apart): the
                                 ;   middle of the 50
 BRF_TLINE   = 41                ; the briefing's first line, under the picture (..315):
-                                ;   four, EVERY OTHER line (41 43 45 47), flush left
-BRF_PFLINE  = 49                ; PUSH FIRE, the bottom line
+                                ;   five, EVERY OTHER line (41 43 45 47 49), flush left
+BRF_PFLINE  = 0                 ; PUSH FIRE, the top line - on the picture, in the text
+                                ;   layer (the user, 2026-12-02): line 49 is free for text
 
 brief_frame:
         lda     SCR_PH
@@ -860,7 +861,7 @@ brief_frame:
         plp
 @rts:   rts
 
-@p6:    jsr     @open                   ; 6: the briefing typed - four lines, from the
+@p6:    jsr     @open                   ; 6: the briefing typed - five lines, from the
         ldx     #0                      ;   left - and PUSH FIRE from the start
 @ln:    lda     brf_ll,x
         sta     T0

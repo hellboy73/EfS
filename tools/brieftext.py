@@ -3,7 +3,7 @@
 
     python tools/brieftext.py src/brief_text.s SEGMENT BANK docs/briefings.txt
 
-The file's rules are in its header (4 lines a briefing, 36 characters a line,
+The file's rules are in its header (5 lines a briefing, 36 characters a line,
 capitals). Each briefing becomes one FIXED record of BRT_LINES x BRT_STRIDE
 bytes, every line NUL-padded - so brief_frame (screens.s) copies a whole record
 out of the bank in one loop, and nothing walks strings in the window. Sections
@@ -14,7 +14,7 @@ the pictures' last bank leaves room in (cart.cfg: BRF14 is ROM27).
 import re
 import sys
 
-LINES = 4
+LINES = 5
 STRIDE = 37                     # 36 characters + the NUL: the screen is 37 cells
 OK = re.compile(r"^[A-Z0-9 .,'?!:-]*$")
 SECTORS = ["%d-%d" % (c, s) for c in range(1, 6) for s in range(1, 4)]
