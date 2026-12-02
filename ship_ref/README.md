@@ -25,7 +25,12 @@ Zmień `COL` w skrypcie i wyrenderuj ponownie, jeśli chcesz inną malaturę.
 > - NO tail fin, NO big wings (only the two short pod outriggers), NO antennae; one orange survey band across each aft slope;
 > - off-white / light-grey painted metal, orange survey-fleet markings, hull number "SRV-T01"
 >   in small stencil lettering on a sloped face;
-> - a small, utilitarian corporate survey craft – not a fighter, no weapons, no extra greebles.
+> - UNDERSIDE (flat belly, seen from below): a RECTANGULAR escape-capsule HATCH in the middle of the belly (a framed
+>   door with an inner panel, two small hinges on its forward edge, two small orange latch tabs and a handle slot on its aft edge),
+>   thin panel lines across the belly and rows of short dashed STITCH seams following the hull edge and the hatch frame;
+>   a SMALL forward-pointing LASER on the belly just aft of the nose: a low box-shaped housing with a short dark barrel, an orange
+>   collar and a tiny cyan lens, set well BACK from the nose tip so that it does not protrude beyond the hull outline;
+> - a small, utilitarian corporate survey craft – not a fighter, no other weapons, no extra greebles.
 > Do not add, remove or move any part. Place this exact ship in the following scene: …
 
 Wskazówka: wgraj `srv_t01_sheet.png` + 1–2 widoki 3/4 i w każdej nowej scenie powtarzaj ten opis.

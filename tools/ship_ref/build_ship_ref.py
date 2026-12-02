@@ -91,6 +91,83 @@ def ring_y(m, cx, cz, r_in, r_out, y, col, segs=40):
         m.quad(p(r_in, a), p(r_out, a), p(r_out, b), p(r_in, b), col, g)
 
 
+def box_down(m, x0, x1, y0, y1, z0, z1, col):
+    """Closed-below box hanging from the floor (z1 = the floor plane, z0 < z1 = its bottom); the top is not drawn."""
+    P = lambda x, y, z: np.array((x, y, z), float)
+    for q in ((P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)),      # bottom
+              (P(x0, y0, z0), P(x0, y0, z1), P(x1, y0, z1), P(x1, y0, z0)),      # rear
+              (P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)),      # front
+              (P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1)),      # -x
+              (P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0))):     # +x
+        m.quad(*q, col, m.newgroup())
+
+
+def stitch(m, p0, p1, z, col, w=0.15, dash=0.6, gap=0.45):
+    """dashed seam ('przeszycie') on the floor plane: short flat dashes from p0 to p1"""
+    p0, p1 = np.array(p0, float), np.array(p1, float)
+    L = float(np.linalg.norm(p1 - p0))
+    d = (p1 - p0) / L
+    nrm = np.array((-d[1], d[0]))
+    g = m.newgroup()
+    s = 0.0
+    while s + dash <= L + 1e-6:
+        a, b = p0 + d * s, p0 + d * (s + dash)
+        P = lambda q, k: np.array((q[0] + nrm[0] * k, q[1] + nrm[1] * k, z))
+        m.quad(P(a, -w), P(b, -w), P(b, w), P(a, w), col, g)
+        s += dash + gap
+
+
+def belly_details(m, ZF, HW, Y_MID, Y_END):
+    """Underside: the escape-capsule hatch (rectangular outline), stitched seams and a small recessed nose laser."""
+    zp = ZF - 0.05                                    # panels sit flush under the floor (it faces down)
+    dk, lt, seam = (112, 118, 128), (178, 184, 192), (92, 98, 108)
+
+    def rect(x0, x1, y0, y1, col, z=zp):
+        m.quad(np.array((x0, y0, z)), np.array((x1, y0, z)), np.array((x1, y1, z)), np.array((x0, y1, z)), col, m.newgroup())
+
+    # --- the capsule hatch: frame + door + inner panel, hinges forward, latches aft
+    hx, y_a, y_b = 3.7, -11.2, 1.2                    # half-width, aft edge, forward edge
+    rect(-hx, hx, y_a, y_b, dk)
+    rect(-hx + 0.4, hx - 0.4, y_a + 0.4, y_b - 0.4, lt, zp - 0.02)
+    rect(-hx + 1.3, hx - 1.3, y_a + 1.3, y_b - 1.3, (160, 166, 175), zp - 0.04)
+    for sx in (-1, 1):                                # hinges on the forward edge
+        rect(sx * 2.0 - 0.6, sx * 2.0 + 0.6, y_b - 0.5, y_b + 0.7, seam, zp - 0.06)
+        rect(sx * (hx - 0.75) - 0.35, sx * (hx - 0.75) + 0.35, y_a + 0.5, y_a + 1.2, COL["accent"], zp - 0.06)   # latch tabs
+    rect(-0.9, 0.9, y_a + 0.75, y_a + 1.05, seam, zp - 0.06)                                                    # handle slot
+    # rivet-like stitches along the hatch frame
+    for sx in (-1, 1):
+        stitch(m, (sx * (hx + 0.7), y_a + 0.6), (sx * (hx + 0.7), y_b - 0.6), zp, seam, w=0.12, dash=0.5, gap=0.4)
+    stitch(m, (-hx - 0.1, y_a - 0.7), (hx + 0.1, y_a - 0.7), zp, seam, w=0.12, dash=0.5, gap=0.4)
+
+    # --- stitched seams along the underside (follow the hull edge, 1 unit inside) and a few panel lines
+    for sx in (-1, 1):
+        n_in = np.array((-sx * 34.0, -11.2)) / 35.8
+        p_a = np.array((sx * HW * 0.25, 24 - 34 * 0.25)) + n_in
+        p_b = np.array((sx * (HW - 1.0), Y_MID + 0.2))
+        stitch(m, p_a, p_b, zp, seam)
+        stitch(m, p_b, (sx * (HW - 1.0), Y_END + 1.2), zp, seam)
+        stitch(m, (sx * 4.8, 7.0), (sx * 1.2, 7.0), zp, seam, dash=0.5, gap=0.35)        # short cross seam, nose panel
+    stitch(m, (-(HW - 1.0), Y_END + 1.2), (HW - 1.0, Y_END + 1.2), zp, seam)
+    for y in (-15.6, 6.4):                            # transverse panel lines
+        hw = min(HW - 0.4, HW * (24 - y) / 34.0 - 0.4)
+        rect(-hw, hw, y - 0.1, y + 0.1, seam, zp - 0.01)
+    rect(-0.1, 0.1, 6.4, 13.3, seam, zp - 0.01)       # centre line of the nose panel (forward of the cross seam)
+    rect(-0.1, 0.1, y_b + 0.1, 6.3, seam, zp - 0.01)
+
+    # --- small nose laser: housing under the floor, barrel pointing forward, muzzle well behind the nose point (y=24)
+    zl = ZF - 0.95
+    box_down(m, -1.15, 1.15, 8.8, 15.4, ZF - 1.9, ZF, COL["hull_dark"])
+    rect(-0.8, 0.8, 9.6, 14.6, (96, 102, 112), ZF - 1.93)          # housing's inset panel
+    cyl_y(m, 0.0, zl, 0.62, 0.62, 15.4, 16.6, COL["nozzle"], segs=24)
+    cyl_y(m, 0.0, zl, 0.46, 0.46, 16.6, 18.6, COL["nozzle"], segs=24, caps=(False, False))
+    cyl_y(m, 0.0, zl, 0.62, 0.62, 18.0, 18.4, COL["accent"], segs=24)
+    g = m.newgroup()
+    for i in range(24):                               # glowing lens at the muzzle
+        t0, t1 = 2 * math.pi * i / 24, 2 * math.pi * (i + 1) / 24
+        m.tri((0.0, 18.62, zl), (0.34 * math.cos(t0), 18.62, zl + 0.34 * math.sin(t0)),
+              (0.34 * math.cos(t1), 18.62, zl + 0.34 * math.sin(t1)), COL["glow"], g)
+
+
 def build():
     m = Mesh()
 
@@ -155,6 +232,7 @@ def build():
         wc = HW * (24 - Yc) / 34.0   # hull half-width at that y
         m.quad(fp(0, Yc + 0.2, 0.05), fp(s * wc, Yc + 0.2, 0.05), fp(s * wc, Yc - 0.2, 0.05),
                fp(0, Yc - 0.2, 0.05), COL["nozzle"], gz)
+    belly_details(m, ZF, HW, Y_MID, Y_END)
     # stern face
     gs = m.newgroup()
     m.tri(bl, br, ae, COL["hull_dark"], gs)
