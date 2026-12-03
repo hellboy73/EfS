@@ -118,6 +118,8 @@ RSVQ:   .byte   0                       ; 1: a wake is queued (rsv_tick)
 ; is still room. A tick at the cap empties the queue. Clobbers A, X, Y.
 ; -----------------------------------------------------------------------------
 rsv_tick:
+        lda     KLXT                    ; (time stopped: nothing wakes)
+        bne     @r
         lda     FRAME
         and     #$3F
         bne     @r

@@ -1391,13 +1391,15 @@ frame_body:
                                         ;   anything reads its phase, and a
                                         ;   restart walks the object pool, which
                                         ;   is what the bracket is for
+        lda     KLXT                    ; TIME STOPPED (the klaxon, sfx.s): no stick, no
+        bne     @tstop                  ;   ship, no camera - the heading tables stand
         jsr     do_input
 .if TRAINER
         jsr     trainer_tick            ; TEMPORARY - the second pad's cheats
 .endif
         jsr     do_camera               ; cos/sin, then the two rotation tables
         jsr     do_ship                 ; velocity from tier + heading, integrate
-        jsr     shake_tick              ; publish this frame's SHAKEX/SHAKEY -
+@tstop: jsr     shake_tick              ; publish this frame's SHAKEX/SHAKEY -
                                          ;   BEFORE anything that folds them in
         jsr     do_objects              ; move and spin the rocks, transform them
         jsr     emit_asteroids          ; ...which also registers their occluder

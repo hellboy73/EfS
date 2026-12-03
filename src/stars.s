@@ -89,7 +89,12 @@ init_motes:
 ; so the step is SPD/256 pixels, which is SPD in 8.8. Nothing to compute.
 ; -----------------------------------------------------------------------------
 do_stars:
-        lda     SPDL                    ; flight: speed / 128. A world unit is
+        ldx     KLXT                    ; TIME STOPPED (sfx.s): SPD is the last frame's, and
+        beq     @go                     ;   would go on scrolling the layer - only the camera's own term
+        stz     T0                      ;   (and that one is 0 as well, below:
+        stz     T1                      ;   do_ship is not running)
+        bra     @cam
+@go:    lda     SPDL                    ; flight: speed / 128. A world unit is
         sta     T0                      ;   1/32 of a half-res pixel and the
         lda     SPDH                    ;   parallax is 1/4, so the step is
         sta     T1                      ;   speed/128 pixels - with speed in 8.8
@@ -120,7 +125,7 @@ do_stars:
         ; It used to force a full rebuild instead, and a rebuild rounds every
         ; star independently: while the offset was moving, stars twitched a pixel
         ; or two ACROSS the screen even though the scroll itself was smooth.
-        sec
+@cam:   sec
         lda     SHOFFL
         sbc     PSHOFFL
         sta     T2

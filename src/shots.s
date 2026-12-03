@@ -374,6 +374,8 @@ EXPTR       = $F2               ; the zero-page pointer into EXPL_OFF. $F2-$F4 i
 ; the player sees at the impact point is the hit, not the shot that made it.
 ; -----------------------------------------------------------------------------
 do_shots:
+        lda     KLXT                    ; TIME STOPPED (sfx.s): the bullets hang where
+        bne     shot_draw               ;   they are, drawn - no fire, no flight, no hit
         jsr     rock_sweep              ; the debris the split leaves behind, put
                                         ;   back on the free stack before
                                         ;   anything asks for a slot
@@ -1500,6 +1502,8 @@ expl_one:
         cpy     EXSTOP
         bne     @dot
 
+        lda     KLXT                    ; (time stopped: the puff holds its frame)
+        bne     :+
         ldx     EXI                     ; ...and one frame older
         inc     EXAGE,x
         lda     EXAGE,x

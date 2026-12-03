@@ -538,8 +538,11 @@ hud_tick:
         cmp     #HUD_PH_OVER
         beq     @over
         rts
-@bar:   jmp     indicate_tick           ; a jmp, not a branch: the builders and the
+@bar:   lda     KLXT                    ; TIME STOPPED (sfx.s): the next line on the bar
+        bne     @held                   ;   waits for the klaxon to end
+        jmp     indicate_tick           ; a jmp, not a branch: the builders and the
                                         ;   emitters sit between here and there
+@held:  rts
 @over:  jmp     gameover_row            ; ...and the banner's, which lives in
                                         ;   gameover.s with the state it reads
 

@@ -537,7 +537,9 @@ foe_think_all:
         bcc     @stp
         lda     #$00
 @stp:   sta     FOEAST,x
-@anim:  lda     FOEKIND,x               ; A SPIDER is never integrated: it rides
+@anim:  lda     KLXT                    ; TIME STOPPED (sfx.s): the animation step above
+        bne     @next                   ;   still runs, nothing thinks and nothing moves
+        lda     FOEKIND,x               ; A SPIDER is never integrated: it rides
         cmp     #FK_SPIDER              ;   its rock, or adrift its own CARRIER,
         bne     @free                   ;   a body the physics moves and bounces
         jsr     foe_ride
@@ -2408,7 +2410,9 @@ fsh_all:
         lda     FSLIVE,x
         bne     :+
         jmp     @next
-:       clc                             ; position += velocity, 16.8 + 16.8
+:       lda     KLXT                    ; time stopped (sfx.s): it hangs where it is
+        bne     @tstop
+        clc                             ; position += velocity, 16.8 + 16.8
         lda     FSXF,x
         adc     FSVXL,x
         sta     FSXF,x
@@ -2432,7 +2436,8 @@ fsh_all:
         cmp     #$FF
         beq     :+
         inc     FSAGE,x
-:       jsr     WS_SHOTF                ; the human base stops it (base.s)
+:
+@tstop: jsr     WS_SHOTF                ; the human base stops it (base.s)
         bcs     @kill
         jsr     fsh_ship                ; the ship first: it is what they are for
         bcs     @kill

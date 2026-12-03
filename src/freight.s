@@ -113,7 +113,9 @@ do_freight:
         bpl     :+
         rts
 :       stx     FRI
-        ldy     #$00                    ; y += vy: 16.8 plus signed 8.8, and the
+        ldy     KLXT                    ; time stopped (sfx.s): it hangs where it is -
+        bne     @frz                    ;   and Y = 0 otherwise, the sign extension's start
+                                        ; y += vy: 16.8 plus signed 8.8, and the
         lda     FRVYH,x                 ;   wrap is free
         bpl     :+
         dey
@@ -128,7 +130,7 @@ do_freight:
         adc     FRYH,x
         sta     FRYH,x
 
-        lda     FRXH,x                  ; THE RADAR MARK: four dots in a square,
+@frz:   lda     FRXH,x                  ; THE RADAR MARK: four dots in a square,
         ldy     FRYH,x                  ;   the middle of the base's 4x4 ring,
         jsr     gr_pos                  ;   while it is in reach (gate.s gr_pos,
         bcs     @near                   ;   as the base's and the gate's)

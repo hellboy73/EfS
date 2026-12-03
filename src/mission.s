@@ -58,6 +58,7 @@ MA_FIND     = 1                 ; a FIND leaves the tower for the ship (pickup.s
 MA_LIVES    = 2                 ; the ships lost come back: up to 5, at least one more
 MA_POD      = 3                 ; MA_FIND, drawn as the escape capsule (EV_POD)
 MA_REPORT   = 4                 ; a FIND leaves the SHIP for the BASE (EV_BASE)
+MA_KLAX     = 5                 ; the discovery klaxon, and TIME STOPPED while it sounds (sfx.s)
 MA_CAP      = $80               ; + n: the enemy cap (ghosts.s FCAP) becomes n - a
                                 ;   sector held at FCAP 0 starts waking its reserve
 
@@ -175,10 +176,12 @@ ms_ld:  lsr     a
 ; Both tracks finished: open the gate.
 ; -----------------------------------------------------------------------------
 ms_win:
-        lda     FRAME
+        lda     KLXT                    ; time stopped (sfx.s): the wait after a step
+        bne     @hold                   ;   starts when it ends, so the next goal comes a
+        lda     FRAME                   ;   second AFTER the klaxon
         and     #$07
         beq     @go
-        rts
+@hold:  rts
 @go:    lda     MSW                     ; a step was just done: its line is on the bar,
         beq     @w0                     ;   and the next thing - the next goal, or the
         dec     MSW                     ;   gate - waits a second (MS_WAIT calls)
@@ -261,6 +264,8 @@ ms_fin: tay
         beq     @all
         tya
         bne     @wt                     ; it said its own: no TASK COMPLETED
+        lda     KLXT                    ; ...nor does a step the klaxon announced
+        bne     @wt
         lda     #IM_TASK
         bra     @sy
 @all:   lda     #IM_MISSION
@@ -307,6 +312,9 @@ ms_act: tax
         and     #$7F                    ; MA_CAP + n
         sta     FCAP
         rts
+:       cmp     #MA_KLAX
+        bne     :+
+        jmp     klx_start               ; tail
 :       cmp     #MA_REPORT
         bne     :+
         lda     #EV_BASE                ; the report: from the ship, to the base
@@ -576,11 +584,11 @@ MS_S6   = * - MSTAB                     ; 4-3: the tower's data
         MSTEP   MC_EV,     EV_FIND, 0, IM_DATA, 0
         MSEND
 MS_S7   = * - MSTAB                     ; 1-3: the ghost rocks
-        MSTEP   MC_GHOST,  0, IM_ANOM, IM_ANFND, 0
+        MSTEP   MC_GHOST,  0, IM_ANOM, IM_ANFND, MA_KLAX   ; found: the klaxon, time stands, THEN the line
         MSTEP   MC_GHOST,  1, IM_GHROCK, 0, 0
         MSEND
 MS_S8   = * - MSTAB                     ; 2-1: into the field, a look at the tower
-        MSTEP   MC_EV,     EV_FFHIT, IM_EXPLORE, 0, 0
+        MSTEP   MC_EV,     EV_FFHIT, IM_EXPLORE, 0, MA_KLAX  ; the field touched: klaxon, time stands, no TASK COMPLETED
         MSTEP   MC_NEAR,   $80 | 44, IM_TPFF, 0, 0     ; inside: the square in R's circle
         MSTEP   MC_EV,     EV_TOWER, IM_TOWER, IM_TWLOC, MA_CAP | 8  ; the UFO by the exit
         MSEND

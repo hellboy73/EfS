@@ -597,7 +597,10 @@ do_objects:
         jmp     @cull
 :
         ; Past the coarse reject, so this rock is near enough to matter. Only
-        ; now does it move: position, then spin.
+        ; now does it move: position, then spin - unless TIME IS STOPPED (the
+        ; klaxon, sfx.s): it is placed and drawn where it stands.
+        lda     KLXT
+        bne     @tfrz
         ldy     #$00                    ; integrate X: 16.8 += signed 8.8
         bit     OBJVXH,x
         bpl     :+
@@ -657,7 +660,7 @@ do_objects:
         bcc     :+
         sta     GPENDMX
 :
-        sec                             ; world delta — wrap-correct for free
+@tfrz:  sec                             ; world delta — wrap-correct for free
         lda     OBJXL,x
         sbc     SHXL
         sta     PXL
@@ -679,8 +682,10 @@ do_objects:
         ; just what survives the cull below: a rock must finish bouncing while
         ; it is still off screen, or it arrives already inside its neighbour.
         ; See physics.s - it clobbers X and leaves PXL..PYH and OBJI alone.
+        lda     KLXT                    ; (nothing moves, so nothing touches: a contact
+        bne     :+                      ;   would otherwise hurt on every frame of it)
         jsr     do_collide
-
+:
         lda     PXL                     ; cull well outside the screen, so the
         ldy     PXH                     ;   transform only runs on what matters
         ldx     #$00                    ;   - and each axis against its OWN

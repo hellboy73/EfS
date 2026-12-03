@@ -369,12 +369,14 @@ klx_start:
         rts
 
 ; klx_tick - cart_frame, once a frame: the next cycle, on the frame the last one
-; ends. Clobbers A.
+; ends, and the clock of the time-stop above. Clobbers A.
 klx_tick:
-        lda     KLXN
+        lda     KLXT                    ; KLXT is also TIME STOPPED (the user, 2026-12-03):
+        beq     @r                      ;   nonzero from klx_start to the last cycle's
+        dec     KLXT                    ;   end, 84 frames - the movers test it (main.s,
+        bne     @r                      ;   objects.s, shots.s, foes.s, freight.s)
+        lda     KLXN                    ; the last cycle has ended: KLXT is 0, idle
         beq     @r
-        dec     KLXT
-        bne     @r
         dec     KLXN
         lda     #LEN_KLAXON
         sta     KLXT
