@@ -1467,6 +1467,11 @@ class LevelEditor(tk.Tk):
         self._add_at(wx, wy)
 
     def _delete_selected(self, _ev=None):
+        # Del / BackSpace are bound on the window: while a text field has the
+        # focus they belong to the field, not to the selected object.
+        if _ev is not None and isinstance(
+                self.focus_get(), (tk.Entry, ttk.Entry, ttk.Combobox)):
+            return
         if self.sel is None or self.sel[0] in ("ship", "gate", "base", "ff"):
             return
         kind, i = self.sel

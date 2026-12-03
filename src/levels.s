@@ -331,19 +331,19 @@ L5_ZONE     = 1
 L5_FCAP     = 0
 
 ; level 6 - "11 PERIMETER"
-L6_N192     = 6
+L6_N192     = 4
 L6_N128     = 8
 L6_N64      = 12
 L6_N32      = 12
 L6_N16      = 12
-L6_SEED     = $1A11
-L6_SHX      = $8000
-L6_SHY      = $8000
+L6_SEED     = $17F2
+L6_SHX      = $DEEB
+L6_SHY      = $DD26
 L6_SHHD     = 0
 L6_MISN     = 0
 L6_MPAR     = 1
-L6_GTX      = $8000
-L6_GTY      = $C000
+L6_GTX      = $20BF
+L6_GTY      = $E05A
 L6_BASE_ON  = 1
 L6_BASE_X   = $8000
 L6_BASE_Y   = $5800
@@ -366,9 +366,9 @@ L7_SHY      = $8000
 L7_SHHD     = 0
 L7_MISN     = 0
 L7_MPAR     = 1
-L7_GTX      = $4000
-L7_GTY      = $C000
-L7_BASE_ON  = 1
+L7_GTX      = $25C7
+L7_GTY      = $E2DD
+L7_BASE_ON  = 0
 L7_BASE_X   = $8000
 L7_BASE_Y   = $5800
 L7_FF_ON    = 0
@@ -711,7 +711,7 @@ LVL0_FOES:
         .byte   $75, $50, $6C, $2A, 2, 0, 0       ; PULSAR at 20597, 10860, holding its post
         .byte   $00, $C0, $00, $C0, 3, 0, 0       ; EMP MINE at 49152, 49152, holding its post
         .byte   $00, $40, $00, $40, 3, 0, 0       ; EMP MINE at 16384, 16384, holding its post
-        .byte   $00, $80, $50, $65, 4, 128, 0       ; FREIGHTER at 32768, 25936, docked: stern to the base
+        .byte   $00, $80, $50, $65, 4, 128, 0       ; FREIGHTER at 32768, 25936, holding its post
         .byte   $00, $94, $00, $90, 4, 0, 120       ; FREIGHTER at 37888, 36864, course 0 at 120 px/s
 LVL0_FOES_END:
 L0_ROCKN    = (LVL0_ROCKS_END - LVL0_ROCKS) / 6
@@ -744,8 +744,8 @@ L1_TOTAL    = L1_N192 + L1_N128 + L1_N64 + L1_N32 + L1_N16 + L1_ROCKN
 ; level 2 - "FORCE FIELD TEST"
 ; rocks: XL, XH, YL, YH, class, type - 6 bytes each, class 0..4 = 192..16
 LVL2_ROCKS:
-        .byte   $00, $80, $00, $60, 0, 0       ; 192A at 32768, 24576 - inside the field
-        .byte   $00, $A0, $00, $80, 0, 0       ; 192A at 40960, 32768 - inside the field
+        .byte   $00, $80, $00, $60, 0, 0       ; 192A at 32768, 24576
+        .byte   $00, $A0, $00, $80, 0, 0       ; 192A at 40960, 32768
         .byte   $00, $60, $00, $28, 1, 0       ; 128A at 24576, 10240
         .byte   $00, $A0, $00, $28, 1, 0       ; 128A at 40960, 10240
         .byte   $00, $50, $00, $40, 1, 0       ; 128A at 20480, 16384
@@ -756,7 +756,7 @@ LVL2_FOES:
         .byte   $00, $98, $00, $80, 0, 0, 60       ; UFO at 38912, 32768, course 0 at 60 px/s
         .byte   $00, $20, $00, $20, 0, 64, 60       ; UFO at 8192, 8192, course 64 at 60 px/s
         .byte   $00, $98, $00, $2C, 0, 0, 0       ; UFO at 38912, 11264, holding its post
-        .byte   $00, $E0, $00, $E0, 128, 0, 0       ; GHOST UFO at 57344, 57344, holding its post: the reserve's (FCAP 0 - never wakes)
+        .byte   $00, $E0, $00, $E0, 128, 0, 0       ; GHOST UFO at 57344, 57344, holding its post
 LVL2_FOES_END:
 L2_ROCKN    = (LVL2_ROCKS_END - LVL2_ROCKS) / 6
 L2_FOEN     = (LVL2_FOES_END - LVL2_FOES) / 7
@@ -776,14 +776,14 @@ LVL3_ROCKS_END:
 LVL3_FOES:
         .byte   $00, $80, $00, $58, 128, 0, 0       ; GHOST UFO at 32768, 22528, holding its post
         .byte   $00, $68, $00, $68, 130, 64, 40       ; GHOST PULSAR at 26624, 26624, course 64 at 40 px/s
-        .byte   $00, $80, $00, $70, 129, 0, 0       ; GHOST SPIDER at 32768, 28672: the 192 ghost's passenger (awake, cloaked)
-        .byte   $00, $98, $00, $68, 3, 0, 0       ; EMP MINE at 38912, 26624, holding its post (a mine is never held back)
+        .byte   $00, $80, $00, $70, 129, 0, 0       ; GHOST SPIDER at 32768, 28672, holding its post
+        .byte   $00, $98, $00, $68, 3, 0, 0       ; EMP MINE at 38912, 26624, holding its post
         .byte   $00, $60, $00, $90, 128, 0, 0       ; GHOST UFO at 24576, 36864, holding its post
         .byte   $00, $A0, $00, $90, 130, 128, 40       ; GHOST PULSAR at 40960, 36864, course 128 at 40 px/s
-        .byte   $00, $50, $00, $50, 128, 0, 0       ; GHOST UFO at 20480, 20480, holding its post: the reserve (the list is full)
-        .byte   $00, $B0, $00, $50, 130, 0, 0       ; GHOST PULSAR at 45056, 20480, holding its post: the reserve
-        .byte   $00, $50, $00, $B0, 128, 0, 0       ; GHOST UFO at 20480, 45056, holding its post: the reserve
-        .byte   $00, $B0, $00, $B0, 128, 0, 0       ; GHOST UFO at 45056, 45056, holding its post: the reserve
+        .byte   $00, $50, $00, $50, 128, 0, 0       ; GHOST UFO at 20480, 20480, holding its post
+        .byte   $00, $B0, $00, $50, 130, 0, 0       ; GHOST PULSAR at 45056, 20480, holding its post
+        .byte   $00, $50, $00, $B0, 128, 0, 0       ; GHOST UFO at 20480, 45056, holding its post
+        .byte   $00, $B0, $00, $B0, 128, 0, 0       ; GHOST UFO at 45056, 45056, holding its post
 LVL3_FOES_END:
 L3_ROCKN    = (LVL3_ROCKS_END - LVL3_ROCKS) / 6
 L3_FOEN     = (LVL3_FOES_END - LVL3_FOES) / 7
@@ -795,9 +795,9 @@ LVL4_ROCKS:
 LVL4_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL4_FOES:
-        .byte   $00, $80, $50, $65, 132, 128, 0       ; WRECKED FREIGHTER at 32768, 25936, docked: stern to the wrecked base
-        .byte   $00, $94, $00, $70, 132, 0, 120       ; WRECKED FREIGHTER at 37888, 28672: the speed is ignored, a wreck does not move
-        .byte   $00, $6C, $00, $90, 4, 0, 120       ; FREIGHTER at 27648, 36864, course 0 at 120 px/s - a live one beside them
+        .byte   $00, $80, $50, $65, 132, 128, 0       ; WRECKED FREIGHTER at 32768, 25936, holding its post
+        .byte   $00, $94, $00, $70, 132, 0, 120       ; WRECKED FREIGHTER at 37888, 28672, course 0 at 120 px/s
+        .byte   $00, $6C, $00, $90, 4, 0, 120       ; FREIGHTER at 27648, 36864, course 0 at 120 px/s
 LVL4_FOES_END:
 L4_ROCKN    = (LVL4_ROCKS_END - LVL4_ROCKS) / 6
 L4_FOEN     = (LVL4_FOES_END - LVL4_FOES) / 7
@@ -809,10 +809,10 @@ LVL5_ROCKS:
 LVL5_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL5_FOES:
-        .byte   $00, $70, $00, $50, 0, 64, 60       ; UFO at 28672, 20480, course 64 at 60 px/s - round the base
+        .byte   $00, $70, $00, $50, 0, 64, 60       ; UFO at 28672, 20480, course 64 at 60 px/s
         .byte   $00, $90, $00, $62, 0, 192, 60       ; UFO at 36864, 25088, course 192 at 60 px/s
-        .byte   $00, $80, $00, $46, 0, 0, 0       ; UFO at 32768, 17920, holding its post above the base
-        .byte   $00, $A0, $00, $90, 2, 0, 0       ; PULSAR at 40960, 36864, holding its post - pulsars as ever
+        .byte   $00, $80, $00, $46, 0, 0, 0       ; UFO at 32768, 17920, holding its post
+        .byte   $00, $A0, $00, $90, 2, 0, 0       ; PULSAR at 40960, 36864, holding its post
 LVL5_FOES_END:
 L5_ROCKN    = (LVL5_ROCKS_END - LVL5_ROCKS) / 6
 L5_FOEN     = (LVL5_FOES_END - LVL5_FOES) / 7
@@ -821,13 +821,12 @@ L5_TOTAL    = L5_N192 + L5_N128 + L5_N64 + L5_N32 + L5_N16 + L5_ROCKN
 ; level 6 - "11 PERIMETER"
 ; rocks: XL, XH, YL, YH, class, type - 6 bytes each, class 0..4 = 192..16
 LVL6_ROCKS:
-        .byte   $00, $60, $00, $4C, 0, 0       ; 192A at 24576, 19456
+        .byte   $8C, $5D, $EC, $4C, 0, 0       ; 192A at 23948, 19692
         .byte   $00, $A0, $00, $4C, 0, 1       ; 192B at 40960, 19456
         .byte   $00, $80, $00, $34, 0, 2       ; 192C at 32768, 13312
 LVL6_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL6_FOES:
-        .byte   $00, $80, $50, $65, 4, 128, 0       ; FREIGHTER at 32768, 25936, holding its post
 LVL6_FOES_END:
 L6_ROCKN    = (LVL6_ROCKS_END - LVL6_ROCKS) / 6
 L6_FOEN     = (LVL6_FOES_END - LVL6_FOES) / 7
@@ -842,8 +841,8 @@ LVL7_ROCKS:
 LVL7_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL7_FOES:
-        .byte   $00, $80, $50, $65, 4, 128, 0       ; FREIGHTER at 32768, 25936, holding its post
-        .byte   $00, $C0, $00, $90, 4, 0, 100       ; FREIGHTER at 49152, 36864, course 0 at 100 px/s
+        .byte   $EB, $2E, $44, $39, 4, 128, 50       ; FREIGHTER at 12011, 14660, course 128 at 50 px/s
+        .byte   $93, $B2, $61, $9D, 4, 0, 100       ; FREIGHTER at 45715, 40289, course 0 at 100 px/s
         .byte   $00, $C4, $00, $18, 4, 128, 80       ; FREIGHTER at 50176, 6144, course 128 at 80 px/s
 LVL7_FOES_END:
 L7_ROCKN    = (LVL7_ROCKS_END - LVL7_ROCKS) / 6

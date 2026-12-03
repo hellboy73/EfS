@@ -86,7 +86,7 @@ TUN_SPKR1   = 70                ;   to this (half-res px, about the window's cen
         .pushseg
         .segment "TUNBSS"
 TSATN:  .res    1                       ; the Saturnium, 0..255, while the tunnel flies
-HCSAT:  .res    1                       ; ...as the SATURNIUM row last showed it ($FF: stale)
+HCSAT:  .res    1                       ; ...as the SATURNIUM row last showed it (TSATN eor $FF: stale)
 HPT:    .res    1                       ; frames to the next hull point
 SPKT:   .res    1                       ; frames to the next burst of sparks
 TL0:    .res    HUD_L1_LEN + 1          ; the SATURNIUM row's own buffer (the OS replays
@@ -139,7 +139,8 @@ tun_hud_init:
         lda     #1
         sta     SPKT
         stz     SPKN
-        lda     #$FF
+        lda     TSATN                   ; stale = anything but TSATN (not $FF: a full hold IS $FF)
+        eor     #$FF
         sta     HCSAT
         stz     RPF
         lda     #TUN_RPD
@@ -153,7 +154,8 @@ tun_hud_init:
 tun_hud_start:
         jsr     indicate_reset          ; (nothing the sector left queued: it is gone)
         jsr     hud_reset
-        lda     #$FF
+        lda     TSATN                   ; stale = anything but TSATN (not $FF: a full hold IS $FF)
+        eor     #$FF
         sta     HCSAT
         lda     #IM_TUN_GUN             ; the orders, in the order they matter
         jsr     indicate_msg
