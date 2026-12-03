@@ -59,7 +59,8 @@
 ; arguments, written into OS_ARG at the call and nowhere else.
 VOICE_CHIP  = 0                 ; SN76489 #1, the MUSIC PSG - see the header
 VOICE_TEMPO = 0                 ; the engine's own pace
-VOICE_VOL   = 0                 ; full: a warning is not background
+VOICE_VOL   = 5                 ; 0 = full, +1 = 2 dB quieter, max 6 (OS spk_say). 5 = -10 dB,
+                                ;   about half as loud (the user, 2026-12-03)
 VOICE_SCALE = $FE               ; -2, the longest vocal tract the engine has and
                                 ;   so its lowest voice. The ship's computer is
                                 ;   not a person and should not sound like one
