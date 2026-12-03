@@ -81,7 +81,7 @@ INTRO_END   = 175               ; dark, and the title loads (~13 frames)
 SC_LINE     = 48                ; one above the bottom line of the 37 x 50 VTEXT grid
 SC_WIN      = 39                ; 37 visible cells + the two guard cells a
                                 ;   character enters from the right through
-SC_SPEED    = 1                 ; px a frame
+SC_SPEED    = 2                 ; px a frame
 SC_TERM     = $FF
 
 ; --- PUSH FIRE ---------------------------------------------------------------
