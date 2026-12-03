@@ -245,18 +245,19 @@ KTM:    KTAB    TUN_PODL / 2
 KTA:    KTAB    TUN_PODWA
 KTW:    KTAB    TUN_PODWB
 LANE3:  .byte   <(-TUN_AMP), 0, TUN_AMP
-; when each pod is born (frames flown), TBM: one run per count, spread evenly - 1: 1500;
-; 2: 1000, 2000; 3: 900, 1800, 2700; 4: 600, 1200, 1800, 2400. PODS0 is where count N's
+; when each pod is born (frames flown), TBM: one run per count - 1: 1100; 2: 700, 1500;
+; 3: 560, 1150, 1740; 4: 580, 1050, 1520, 1990 (45 s run, 2026-12-03: the last must be born
+; before the rocks stop at 2140, and still be ~3.6 s clear of the one before it). PODS0 is where count N's
 ; run starts. EACH IS MOVED by a random -128..127 shifted left PODJS[N] times: +-8.5 s
-; for one pod, +-4.2 s for two or three, +-2.1 s for four - so two pods are always at
-; least ~5.7 s apart (the next is never born before the last has gone past, ~3.3 s).
-PODBL:  .byte   <1500, <1000, <2000, <900, <1800, <2700, <600, <1200, <1800, <2400
-PODBH:  .byte   >1500, >1000, >2000, >900, >1800, >2700, >600, >1200, >1800, >2400
+; for one pod, +-4.2 s for two, +-2.1 s for three or four - so two pods are always at
+; least ~3.6 s apart (the next is never born before the last has gone past, ~3.3 s).
+PODBL:  .byte   <1100, <700, <1500, <560, <1150, <1740, <580, <1050, <1520, <1990
+PODBH:  .byte   >1100, >700, >1500, >560, >1150, >1740, >580, >1050, >1520, >1990
 PODS0:  .byte   0, 0, 1, 3, 6
-PODJS:  .byte   0, 2, 1, 1, 0
+PODJS:  .byte   0, 2, 1, 0, 0
         .assert TUN_PODS = 4, error, "tunnel_pod.s: PODB* hold runs for 1..4 pods"
-        .assert 2700 + 255 < TUN_FRAMES - TUN_RUSHF - TUN_CLEAR, error, "tunnel_pod.s: the last pod must be born before the rocks stop"
-        .assert 600 - 128 > 400, error, "tunnel_pod.s: the first pod must come after the orders on the bar"
+        .assert 1990 + 127 < TUN_FRAMES - TUN_RUSHF - TUN_CLEAR, error, "tunnel_pod.s: the last pod must be born before the rocks stop"
+        .assert 560 - 128 > 400, error, "tunnel_pod.s: the first pod must come after the orders on the bar"
 
 ; -----------------------------------------------------------------------------
 ; tun_pod_init - no pod flown yet, none caught; the first one's lane. The two ghost

@@ -56,8 +56,8 @@
 ; =============================================================================
 
 TUN_HUDROW0 = HUD_ROW2          ; the SATURNIUM row: line 48, the sector's LEVEL + SCORE
-TUN_HPP     = 60                ; frames a hull point (TBM): 1 s, so HP_MAX - 1 = 49 points
-                                ;   are back in 49 s, before the rush starts
+TUN_HPP     = 45                ; frames a hull point (TBM): 0.75 s, so HP_MAX - 1 = 49 points
+                                ;   are back in 37 s, before the rush starts (45 s run: was 60)
 TUN_HSTOP   = 5                 ; ...a rock hit stops it this many hull points' time (5 s)
 TUN_SATCLD  = 25                ; Saturnium a cloud adds (the user, 2026-10-15; was 50)
 TUN_SATHIT  = 25                ; ...and a rock hit takes, down to what the ship came in with

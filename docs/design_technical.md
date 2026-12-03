@@ -2023,7 +2023,8 @@ These are settled and should not be re-opened without a reason:
     anything above differs, this is what holds. **The tunnel heals and does not punish:**
     a run flown with the stick let go still leaves with the hold as it came in, and the
     player is not to be stressed. The hull need NOT leave full (the user, 2026-10-16). The numbers are `physics.md` 12.
-    * **Length: a minute** (3,600 frames, the last 6 s the rush) - settled.
+    * **Length: 45 s** (2,700 frames, the last 6 s the rush) - a minute until 2026-12-03.
+      The pods' run (`PODBL`) and `TUN_HPP` were re-spread to fit.
     * **The hull** grows a point a second, as built. **A rock hit stops it for 5 s**
       (`TUN_HSTOP`), and the repair effect round the ship's picture with it. **Nothing is
       made up at the end** (2026-10-16; a rush top-up was tried for a day and taken out):

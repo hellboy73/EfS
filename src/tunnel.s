@@ -42,7 +42,7 @@
 ; round it will be small sprites).
 ; =============================================================================
 
-TUN_FRAMES  = 3600              ; a minute of flying (design_technical 11.45), the last TUN_RUSH of
+TUN_FRAMES  = 2700              ; 45 s of flying (was a minute: the user, 2026-12-03), the last TUN_RUSH of
                                 ;   it the rush, then the next sector
 
 ; --- THE STARS (design: the user, 2026-10-12/13) ------------------------------
