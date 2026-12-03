@@ -236,7 +236,9 @@ IM_TWLOC     = 68               ; ...ALIEN TOWER LOCATED
 IM_DEFBASE   = 69               ; 4-1's track A: DEFEND THE BASE, DESTROY ALL ENEMIES
 IM_DEFBASE_Q = 70
 IM_BASESEC   = 71               ; ...and BASE SECURED when it is done
-IM_COUNT     = 72               ; ...and HOW MANY, which is ABI: THREE tables
+IM_TASK      = 72               ; a step done that has no line of its own (mission.s)
+IM_MISSION   = 73               ; the last step done: said a second before EXIT GATE OPEN
+IM_COUNT     = 74               ; ...and HOW MANY, which is ABI: THREE tables
                                 ;   are indexed by these ids - IND_LO/IND_HI
                                 ;   below and speech.s's SPK_LO/SPK_HI, which
                                 ;   is generated from its own list in
@@ -1202,6 +1204,7 @@ IND_LO:     .byte   <IM_HULL_S, <IM_CRIT_S, <IM_LEVEL_S, <IM_LIFE_S, <IM_ENEMY_S
             .byte   <IM_ANOM_S, <IM_ANOM_S, <IM_ANFND_S, <IM_GHROCK_S, <IM_GHROCK_S
             .byte   <IM_EXPLORE_S, <IM_EXPLORE_S, <IM_TPFF_S, <IM_TPFF_S, <IM_TOWER_S
             .byte   <IM_TOWER_S, <IM_TWLOC_S, <IM_DEFBASE_S, <IM_DEFBASE_S, <IM_BASESEC_S
+            .byte   <IM_TASK_S, <IM_MISSION_S
 IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_GUN_S, >IM_LASER_S, >IM_EMP_NA_S, >IM_SHIELD_ON_S
             .byte   >IM_SHIELD_OFF_S, >IM_GATE_S, >IM_LASER_GOT_S, >IM_EMP_GOT_S
@@ -1218,6 +1221,7 @@ IND_HI:     .byte   >IM_HULL_S, >IM_CRIT_S, >IM_LEVEL_S, >IM_LIFE_S, >IM_ENEMY_S
             .byte   >IM_ANOM_S, >IM_ANOM_S, >IM_ANFND_S, >IM_GHROCK_S, >IM_GHROCK_S
             .byte   >IM_EXPLORE_S, >IM_EXPLORE_S, >IM_TPFF_S, >IM_TPFF_S, >IM_TOWER_S
             .byte   >IM_TOWER_S, >IM_TWLOC_S, >IM_DEFBASE_S, >IM_DEFBASE_S, >IM_BASESEC_S
+            .byte   >IM_TASK_S, >IM_MISSION_S
         .assert (IND_HI - IND_LO) = IM_COUNT, error, "hud_game.s: IND_LO is not IM_COUNT bytes long"
         .assert (* - IND_HI) = IM_COUNT, error, "hud_game.s: IND_HI is not IM_COUNT bytes long"
 

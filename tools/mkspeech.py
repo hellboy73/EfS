@@ -119,6 +119,10 @@ _W_ALL = ('ALL', 'AO:S L')
 _W_ENEMIES = ('ENEMIES   /E-nI-miz/', 'EH:S N IH:X M I Z:L')
 _W_SECURED = ('SECURED   /sI-kjU@d/', 'S IH:X CLS K Y UW:S ER CLZ D:L')
 _W_LOCATED = ('LOCATED   /loU-keI-tId/', 'L AO:S UH CLS K EH I CLS T IH:X CLZ D:L')
+_W_TASK = ('TASK   /tAsk/', 'CLS T AE:S S CLS K:L')
+_W_COMPLETED = ('COMPLETED   /k@m-pli:-tId/', 'CLS K AX:X M CLS P L I:S CLS T IH:X CLZ D:L')
+_W_MISSION = ('MISSION   /mI-S@n/', 'M:L IH:S SH:L AX N:L')
+_W_ACCOMPLISHED = ('ACCOMPLISHED   /@-kVm-plISt/', 'AX:X CLS K AH:S M CLS P L IH:X SH CLS T:L')
 
 
 # (IM_* id name, the text on the bar, phonemes or None for a silent message)
@@ -670,6 +674,9 @@ MESSAGES = [
     ("IM_DEFBASE", "DEFEND THE BASE, DESTROY ALL ENEMIES", _utt(_W_DEFEND, _W_THE, _W_BASE, _W_DESTROY, _W_ALL, _W_ENEMIES)),
     ("IM_DEFBASE_Q", "DEFEND THE BASE, DESTROY ALL ENEMIES", None),
     ("IM_BASESEC", "BASE SECURED", _utt(_W_BASE, _W_SECURED)),
+    # a step with no line of its own, and the last step of the mission (mission.s)
+    ("IM_TASK", "TASK COMPLETED", _utt(_W_TASK, _W_COMPLETED)),
+    ("IM_MISSION", "MISSION ACCOMPLISHED", _utt(_W_MISSION, _W_ACCOMPLISHED)),
 ]
 
 

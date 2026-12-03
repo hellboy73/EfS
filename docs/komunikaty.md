@@ -44,6 +44,8 @@ Stan: 2026-12-01. Źródła: `src/hud_game.s` (ids `IM_*`, kolejka), `tools/mksp
 | 25 IM_TUN_CLEAN | CLEAN RUN BONUS | **tak** | zwykły | tunnel_hud.s | tylko rush |
 | 26 IM_EXTRA | EXTRA SHIP BONUS | **tak** | zwykły | hud_game.s score_add | 20 000 pkt |
 | 27 IM_NO_SATN | NOT ENOUGH SATURNIUM | nie | **URGENT** | satn.s satn_teleport | nowy, 2026-12-01 |
+| 72 IM_TASK | TASK COMPLETED | **tak** | zwykły | mission.s ms_fin | krok bez własnego komunikatu końcowego, nie ostatni; 1 s później następny cel |
+| 73 IM_MISSION | MISSION ACCOMPLISHED | **tak** | zwykły | mission.s ms_fin | ostatni krok obu torów; 1 s później EXIT GATE OPEN |
 
 Razem 28 id (IM_COUNT): 22 czytane, 6 cichych (HULL, ENEMY, GUN, LASER, EMP_NA, NO_SATN).
 Urgent: GUN, LASER, EMP_NA, NO_SATN — wszystkie ciche i wszystkie to odpowiedź na

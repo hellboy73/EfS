@@ -73,6 +73,7 @@ EV_BASE     = $80               ; not an event: the find flies to the base (pk_a
 MS_STEP     = 5
 MS_PERIOD   = 14                ; ticks between reminders: 14 * 256 / 60.317 = 59 s
 MS_END_ID   = $FF               ; a script's terminator; an offset: the track is finished
+MS_WAIT     = 7                 ; after a step: 7 skipped calls, the 8th acts = 64 frames, ~1 s
 
 ; --- state: the run area, readable from the window (eight bytes) ----------------
         .pushseg
@@ -82,6 +83,7 @@ MST:    .byte   0, 0            ; ticks to its next reminder; $FF = not announce
 MSV:    .byte   0, 0            ; 1 = its next reminder is spoken, 0 = the silent twin
 MSTP:   .byte   0               ; TPCNT at the sector's start
 MSEV:   .byte   0               ; event bits, set by hooks (tsb), read by MC_EV
+MSW:    .byte   0               ; calls (8 frames) still to wait: a second after a step
 
 ; tw_seen - ffield.s tw_frame, FX/FY = the tower's centre on the framebuffer: within
 ; 0..511 px both ways (on the screen or just off it) is EV_TOWER. Here and not in
@@ -177,7 +179,11 @@ ms_win:
         and     #$07
         beq     @go
         rts
-@go:    ldx     #1
+@go:    lda     MSW                     ; a step was just done: its line is on the bar,
+        beq     @w0                     ;   and the next thing - the next goal, or the
+        dec     MSW                     ;   gate - waits a second (MS_WAIT calls)
+        rts
+@w0:    ldx     #1
 @trk:   ldy     MSI,x
         cpy     #MS_END_ID
         beq     @skip
@@ -207,6 +213,7 @@ ms_win:
 @ann:   jsr     ms_ann
         bra     @skip
 @done:  lda     MSTAB+3,y
+        pha                             ; its own line, or 0: popped at @nx
         jsr     ms_say
         lda     MSTAB+4,y               ; ...and what else it does
         beq     @adv
@@ -230,14 +237,48 @@ ms_win:
 @fin:   ldy     #MS_END_ID
 @nx:    tya
         sta     MSI,x
+        pla                             ; the step's own line, or 0
+        jmp     ms_fin                  ; tail: the wait starts, nothing more this call
 @skip:  dex
         bpl     @trk
         lda     MSI                     ; both finished: the gate
         and     MSI+1
         cmp     #MS_END_ID
         bne     @out
+        lda     MSW                     ; ...once MISSION ACCOMPLISHED has had its second
+        bne     @out
         WCALL   gate_open
 @out:   rts
+
+; ms_fin - a step is done and its track advanced; A = the line it said itself, or 0.
+; The last step of both tracks: MISSION ACCOMPLISHED (the gate follows after the
+; wait). Any other with no line of its own: TASK COMPLETED. Then the wait, so the
+; next goal comes a second later. Keeps X.
+ms_fin: tay
+        lda     MSI
+        and     MSI+1
+        cmp     #MS_END_ID
+        beq     @all
+        tya
+        bne     @wt                     ; it said its own: no TASK COMPLETED
+        lda     #IM_TASK
+        bra     @sy
+@all:   lda     #IM_MISSION
+@sy:    jsr     ms_say
+@wt:    lda     #MS_WAIT
+        sta     MSW
+        lda     MSI,x                   ; this track has no step left: the OTHER track's
+        cmp     #MS_END_ID              ;   goal is said again after the wait (its
+        bne     @r                      ;   timers wound anew by ms_ann)
+        txa
+        eor     #1
+        tax
+        lda     #$FF
+        sta     MST,x
+        txa
+        eor     #1
+        tax
+@r:     rts
 
 ms_t0:  .byte   MS_PERIOD, MS_PERIOD + 7   ; the first reminder: B's is ~30 s behind A's
 
@@ -440,7 +481,8 @@ ms_load:
         lda     TPCNT
         sta     MSTP
         stz     MSEV
-        stz     RSVQ                    ; ...and no wake queued from the last one
+        stz     MSW
+        stz     RSVQ                   ; ...and no wake queued from the last one
         ldx     CURLEV                  ; THE RADAR shows the rocks the WHOLE
         ldy     LVL_MSO,x               ;   mission asks for (the user,
 @rc:    lda     MSTAB,y                 ;   2026-12-01): gate_load took track A's,
@@ -587,4 +629,6 @@ IM_TOWER_S:     .byte   "FIND THE ALIEN TOWER", 0
 IM_TWLOC_S:     .byte   "ALIEN TOWER LOCATED", 0
 IM_DEFBASE_S:   .byte   "DEFEND THE BASE, DESTROY ALL ENEMIES", 0
 IM_BASESEC_S:   .byte   "BASE SECURED", 0
+IM_TASK_S:      .byte   "TASK COMPLETED", 0
+IM_MISSION_S:   .byte   "MISSION ACCOMPLISHED", 0
         .popseg

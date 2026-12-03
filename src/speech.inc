@@ -1309,6 +1309,52 @@ IM_BASESEC_PH:
         .byte   SPK_LONG   | SPK_PH_D
         .byte   $00
 
+; IM_TASK (id 72) - "TASK COMPLETED": 20 phonemes, roughly 80 frames
+IM_TASK_PH:
+        .byte   SPK_NORM   | SPK_PH_CLS   ; TASK   /tAsk/
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_STRESS | SPK_PH_AE
+        .byte   SPK_NORM   | SPK_PH_S
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_K
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLS   ; COMPLETED   /k@m-pli:-tId/
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_SHORT  | SPK_PH_AX
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_STRESS | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_T
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_CLZ
+        .byte   SPK_LONG   | SPK_PH_D
+        .byte   $00
+
+; IM_MISSION (id 73) - "MISSION ACCOMPLISHED": 18 phonemes, roughly 72 frames
+IM_MISSION_PH:
+        .byte   SPK_LONG   | SPK_PH_M   ; MISSION   /mI-S@n/
+        .byte   SPK_STRESS | SPK_PH_IH
+        .byte   SPK_LONG   | SPK_PH_SH
+        .byte   SPK_NORM   | SPK_PH_AX
+        .byte   SPK_LONG   | SPK_PH_N
+        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_SHORT  | SPK_PH_AX   ; ACCOMPLISHED   /@-kVm-plISt/
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_K
+        .byte   SPK_STRESS | SPK_PH_AH
+        .byte   SPK_NORM   | SPK_PH_M
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_NORM   | SPK_PH_P
+        .byte   SPK_NORM   | SPK_PH_L
+        .byte   SPK_SHORT  | SPK_PH_IH
+        .byte   SPK_NORM   | SPK_PH_SH
+        .byte   SPK_NORM   | SPK_PH_CLS
+        .byte   SPK_LONG   | SPK_PH_T
+        .byte   $00
+
 ; The pointer table: one entry per IM_* id, IN ID ORDER, $00 where the
 ; message is not spoken. Read INSIDE the message bank's window (speech.s).
 SPK_LO:
@@ -1384,6 +1430,8 @@ SPK_LO:
         .byte   <IM_DEFBASE_PH  ; 69 DEFEND THE BASE, DESTROY ALL ENEMIES
         .byte   $00             ; 70 DEFEND THE BASE, DESTROY ALL ENEMIES
         .byte   <IM_BASESEC_PH  ; 71 BASE SECURED
+        .byte   <IM_TASK_PH     ; 72 TASK COMPLETED
+        .byte   <IM_MISSION_PH  ; 73 MISSION ACCOMPLISHED
 SPK_HI:
         .byte   $00             ;  0 HULL BREACH
         .byte   >IM_CRITICAL_PH ;  1 WARNING! HULL CRITICAL
@@ -1457,8 +1505,10 @@ SPK_HI:
         .byte   >IM_DEFBASE_PH  ; 69 DEFEND THE BASE, DESTROY ALL ENEMIES
         .byte   $00             ; 70 DEFEND THE BASE, DESTROY ALL ENEMIES
         .byte   >IM_BASESEC_PH  ; 71 BASE SECURED
+        .byte   >IM_TASK_PH     ; 72 TASK COMPLETED
+        .byte   >IM_MISSION_PH  ; 73 MISSION ACCOMPLISHED
 
-SPK_IDS     = 72                 ; ...and how many, for speech.s's assert
+SPK_IDS     = 74                 ; ...and how many, for speech.s's assert
 
 ; The ending's lines (ENDING in mkspeech.py), spoken by gate.s sector_frame.
 ; "SECTOR CLEARED": 15 phonemes
