@@ -326,19 +326,19 @@ L5_ZONE     = 2
 L5_FCAP     = 4
 
 ; level 6 - "6 DEBRIEF"
-L6_N192     = 4
-L6_N128     = 6
+L6_N192     = 5
+L6_N128     = 8
 L6_N64      = 10
 L6_N32      = 12
 L6_N16      = 14
 L6_SEED     = $6F23
-L6_SHX      = $8000
-L6_SHY      = $8000
+L6_SHX      = $E6F8
+L6_SHY      = $E365
 L6_SHHD     = 0
 L6_MISN     = 3
 L6_MPAR     = 1
-L6_GTX      = $8000
-L6_GTY      = $C800
+L6_GTX      = $14D2
+L6_GTY      = $EB73
 L6_BASE_ON  = 1
 L6_BASE_X   = $8000
 L6_BASE_Y   = $5800
@@ -695,6 +695,8 @@ LVL6_FOES:
         .byte   $00, $8C, $00, $48, 0, 0, 0       ; UFO at 35840, 18432, holding its post
         .byte   $00, $30, $00, $A0, 2, 64, 40       ; PULSAR at 12288, 40960, course 64 at 40 px/s
         .byte   $00, $C8, $00, $B0, 2, 0, 0       ; PULSAR at 51200, 45056, holding its post
+        .byte   $6C, $19, $A3, $44, 4, 0, 40       ; FREIGHTER at 6508, 17571, course 0 at 40 px/s
+        .byte   $CF, $CE, $DA, $48, 0, 0, 40       ; UFO at 52943, 18650, course 0 at 40 px/s
 LVL6_FOES_END:
 L6_ROCKN    = (LVL6_ROCKS_END - LVL6_ROCKS) / 6
 L6_FOEN     = (LVL6_FOES_END - LVL6_FOES) / 7

@@ -556,6 +556,9 @@ class LevelEditor(tk.Tk):
         super().__init__()
         self.path = path
         self.title(f"EfS level editor - {path}")
+        # Tk's combobox cycles its value on the mouse wheel: scrolling the side
+        # panel with the pointer over one changed the mission (or the level).
+        self.bind_class("TCombobox", "<MouseWheel>", lambda e: "break")
         self.geometry("1240x800")
         self.configure(bg=BG)
 
