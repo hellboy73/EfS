@@ -532,8 +532,31 @@ hof_frame:
         stz     SCR_T
         rts
 @p5:    cmp     #6
-        bcs     @p6
-        lda     SCR_STATE               ; 5: the gallery's strings...
+        bcc     @p5a
+        jmp     @p6
+@p5a:  lda     GAJ                     ; 5: first, from the gallery, its lines blanked...
+        beq     :+
+        lda     SCR_T
+        lsr     a
+        bcs     @binc
+        tax
+        lda     gal_line,x
+        sta     OS_ARG+1
+        stz     OS_ARG+0
+        stz     OS_ARG+2
+        lda     #<gal_blank
+        sta     OS_ARG+3
+        lda     #>gal_blank
+        sta     OS_ARG+4
+        jsr     API_GPU_VTEXT_BG
+@binc:  inc     SCR_T
+        lda     SCR_T
+        cmp     #2 * 12
+        bcc     @ret
+        stz     GAJ
+        stz     SCR_T
+        rts
+:       lda     SCR_STATE               ; ...the gallery's strings...
         cmp     #SC_GAL
         bne     @hs
         jsr     gal_text
@@ -567,11 +590,12 @@ hof_frame:
 @inc:   inc     SCR_T
         lda     SCR_T
         cmp     #2 * (NUM_HOF + 1)
-        bcc     @ret
-        bra     @next
+        bcc     @r2
+        jmp     @next
+@r2:    rts
 @p6:    bne     @p7
         jsr     @tick                   ; 6
-        bcc     @ret
+        bcc     @r2
         lda     SCR_STATE
         cmp     #SC_HOFENT
         bne     @att
@@ -1003,6 +1027,8 @@ gal_line:
         .repeat 4, I
             .byte   GAL_L0 + GAL_DL * I + 1, GAL_L0 + GAL_DL * I, GAL_L0 + GAL_DL * I + 2   ; the name between its two lines
         .endrepeat
+gal_blank:  .res     37, ' '                 ; blanks a line (VTEXT_BG paints its cells: spaces erase)
+            .byte   0
 gal_n1:     .byte   "UFO", 0
 gal_a1:     .byte   "FAST HUNTER. LOCKS ON", 0
 gal_b1:     .byte   "AND OPENS FIRE.", 0
@@ -1101,10 +1127,12 @@ gal_frame:
         jsr     gal_draw
         jsr     hof_dec                 ; the spell: on to the HALL OF FAME (swapped in
         bne     :+                      ;   as the title is), FIRE starting a game
-        lda     #SC_HOF
-        sta     SCR_STATE
-        stz     SCR_PH
+        lda     #SC_HOF                 ; the same picture is on the background: no clear, no
+        sta     SCR_STATE               ;   swap - straight to the text (phase 5), after the
+        lda     #5                      ;   gallery's lines are blanked (GAJ, free here, flags it)
+        sta     SCR_PH
         stz     SCR_T
+        sta     GAJ
         rts
 :       jmp     title_fire
 
