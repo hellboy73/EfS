@@ -34,7 +34,7 @@ The race for Saturnium begins at once.
 
 A base is raised on the edge of the richest field. Transports begin to run.
 
-Five crewed survey ships stand ready on Titan.
+Three crewed survey ships stand ready on Titan.
 
 ---
 

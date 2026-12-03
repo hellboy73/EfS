@@ -55,7 +55,7 @@ MC_GHOST    = 14                ; ...PAR 0: a ghost rock found out (bumped or hi
 
 ; ACT, what a finished step also does (ms_act, resident)
 MA_FIND     = 1                 ; a FIND leaves the tower for the ship (pickup.s SPT_FIND)
-MA_LIVES    = 2                 ; the ships lost come back: up to 5, at least one more
+MA_LIVES    = 2                 ; the ships lost come back: up to LIVES_START, at least one more
 MA_POD      = 3                 ; MA_FIND, drawn as the escape capsule (EV_POD)
 MA_REPORT   = 4                 ; a FIND leaves the SHIP for the BASE (EV_BASE)
 MA_KLAX     = 5                 ; the discovery klaxon, and TIME STOPPED while it sounds (sfx.s)
@@ -366,14 +366,14 @@ ms_act: tax
 @spawn: lda     #SPT_FIND
         WCALL   pk_spawn
         rts
-@lives: lda     LIVES                   ; up to 5, and at least one
-        cmp     #5
+@lives: lda     LIVES                   ; up to LIVES_START, and at least one
+        cmp     #LIVES_START
         bcc     @five
         cmp     #LIVES_MAX
         bcs     @r
         inc     LIVES
 @r:     rts
-@five:  lda     #5
+@five:  lda     #LIVES_START
         sta     LIVES
         rts
 

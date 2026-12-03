@@ -188,8 +188,8 @@ BRT_WIN:      ; [WIN]
 BRT_FAIL:      ; [FAIL]
         .byte   "MISSION FAILED."
         .res    22, 0
-        .byte   "ALL FIVE SHIPS FROM TITAN ARE LOST."
-        .res    2, 0
+        .byte   "ALL THREE SHIPS FROM TITAN ARE LOST."
+        .res    1, 0
         .byte   "ONLY A CAPSULE DRIFTS AWAY, ALONE."
         .res    3, 0
         .byte   "THE MYSTERY OF SATURN REMAINS"

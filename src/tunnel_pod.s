@@ -45,7 +45,7 @@
 ; as byte offsets), the ones that cross the HUD's frame as LINE16s cut to it.
 ; =============================================================================
 
-TUN_PODS    = 4                 ; the most pods a tunnel flies: the fifth ship lost is CONTINUE
+TUN_PODS    = 4                 ; the most pods a tunnel flies: a game starts with 3 ships, 4+ only after extra ships
 TUN_PODR    = 36                ; a catch: |rel x| and |rel y| both under this, world units
                                 ;   (a rock's hit is 15, a cloud's catch 36; the pod's was 18,
                                 ;   doubled to make it easy - the user, 2026-10-13)

@@ -1830,7 +1830,7 @@ These are settled and should not be re-opened without a reason:
     **391 B left** there after it); 36 B of state under the window behind
     `shield.s`'s; `EA_GATE`'s tables in RODATA (UPPER, 73 B left).
 
-45. **The campaign's shape: 5 levels x 3 sectors, 5 ships, one flow of
+45. **The campaign's shape: 5 levels x 3 sectors, 3 ships, one flow of
     states.** Decided 2026-09-18 (the user); settles `open_questions.md` A3,
     A5 and the structural half of H1. Nothing of it is built beyond what H1
     and 11.44 already list.
@@ -1876,8 +1876,8 @@ These are settled and should not be re-opened without a reason:
     debrief afterwards. This replaces the in-flight HUD line this paragraph
     first decided (2026-09-18); the open parts are `open_questions.md` H5.
 
-    **Lives are the five survey ships**, SRV-T01..T05 (`story_levels.md`);
-    `LIVES_START` is already 5. Losing one hands over to the next callsign
+    **Lives are the three survey ships**, SRV-T01..T03 (`story_levels.md`);
+    `LIVES_START` is 3 (was 5 until 2026-12-03: too easy with the tunnel's pods). Losing one hands over to the next callsign
     (`SRV-T01 LOST - T02 TAKING OVER`, on the message bar; the tunnel's radio
     picks it up in the debrief). A ship lost in a
     sector can be won back in the tunnel that follows it, and only there.
@@ -1888,7 +1888,7 @@ These are settled and should not be re-opened without a reason:
     takes a good game PAST five, up to 9 (`LIVES_MAX`: LIVES is one digit). The
     extra ship is a new ship AND a new pilot: `LVSTART` goes up with it, so the
     tunnel still flies a pod only for the ships lost in the sector. More than four
-    lost in one sector (possible with more than five in hand) still means four pods
+    lost in one sector (possible only with extra ships in hand) still means four pods
     at most (`TUN_PODS`); the rest are gone.
 
     **The TUNNEL follows every sector** and replaces `SC_SECTOR`'s frame. It
@@ -1907,8 +1907,7 @@ These are settled and should not be re-opened without a reason:
     instruments under the window show the Saturnium, the ships, the sector's
     summary (score, time, kills) and the radio text. There are two things to
     catch:
-    * **lifepods**, one for each ship lost in *this* sector (so at most four,
-      since the fifth ship lost goes to CONTINUE instead). Catching one
+    * **lifepods**, one for each ship lost in *this* sector (so at most two from the 3 starting ships; `TUN_PODS` 4 caps it once extra ships are won). Catching one
       returns that ship. A rock hit never takes a caught pod back.
     * **Saturnium**, carried into the next sector (EMP, and later the laser
       and teleport).
@@ -1949,9 +1948,9 @@ These are settled and should not be re-opened without a reason:
 
     **No codes, and every game starts at 1-1.** The MAD-65 has no keyboard,
     so a code could not be entered. What replaces it is CETAS's continue
-    (`CETAS/src/gameover.s`): when the fifth ship is lost, a CONTINUE screen
+    (`CETAS/src/gameover.s`): when the last ship is lost, a CONTINUE screen
     with a countdown offers to **fly the same sector again with everything
-    reset: score 0, five ships, the weapons and the Saturnium back to a new
+    reset: score 0, three ships, the weapons and the Saturnium back to a new
     game's**. The story can be finished that way, and the hiscore table
     stays honest because a continued score starts from zero. Continues are
     **unlimited**, and **FIRE2** takes one (as in CETAS, so that a reflexive

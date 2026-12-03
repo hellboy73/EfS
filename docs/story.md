@@ -20,7 +20,7 @@ story stay in step.
 
 2093. Corporate probes find **SATURNium** in Saturn's rings — a mineral that bends
 electromagnetic and gravitational propagation. Mining begins; sensors start lying;
-ships collide with things that were not there a moment earlier. Five crewed survey
+ships collide with things that were not there a moment earlier. Three crewed survey
 ships launch from the Titan base to investigate the anomaly. You fly one of them. The reveal, never
 stated outright, is that Saturnium was an alien **cloak** — the aliens have been
 hiding at Saturn for a very long time, and mining the mineral is tearing the veil.
@@ -115,9 +115,9 @@ story of the human side told by the radio (a station's crew talks - in the
 tunnel between sectors, where the radio is: 11.45). See
 `design_technical.md` 11.46.
 
-**6. Five crewed ships — they are the lives.** SRV-T01..T05; losing one hands
+**6. Three crewed ships — they are the lives** (three since 2026-12-03; five was too easy). SRV-T01..T03; losing one hands
 over to the next callsign, and the tunnel can bring back a crew lost in that
-sector. Losing the fifth offers a CONTINUE, and declining it is the lost ending
+sector. Losing the last offers a CONTINUE, and declining it is the lost ending
 (`design_technical.md` 11.45).
 
 ---

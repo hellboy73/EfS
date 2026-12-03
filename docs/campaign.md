@@ -150,12 +150,12 @@ joins them, **offered, not decided**:
 3. **The tower holds as many pilots as we lack (decided 2026-11-29, replacing
    "two or three" and then "one").** The aliens took a rescue capsule drifting in
    the wormhole (the picture shows one); its distress signal is followed to the
-   tower. **The number rescued in 3-2 = the lives short of the starting 5 at the
+   tower. **The number rescued in 3-2 = the lives short of the starting 3 at the
    start of 3-1, and never fewer than one.** 3-1's opening text explains the
    picture: the tower may hold one pilot or more. So 3-2 is the chance to
    restore strength before the second half. A player so good that he lost no
    pilot (or picked every lost one up in the tunnel) still gets **one**; and a
-   player who has *more* than 5 (extra ships are won for points) also gets one.
+   player who has *more* than 3 (extra ships are won for points) also gets one.
    Capsules caught in the tunnel (11.45) are a second source of the same thing.
 4. **The tower is not the end (decided).** We go home believing the aliens are
    beaten with their base. It is **one of hundreds** of such towers round
@@ -175,7 +175,7 @@ joins them, **offered, not decided**:
 ## Open questions this raises
 
 1. ~~The capsules and the lives~~ **Decided:** the pilot rescued from
-   tower B adds a life (**as many as are lacking from 5, at least one**, 2026-11-29), **and the rescue is the
+   tower B adds a life (**as many as are lacking from 3, at least one**, 2026-11-29), **and the rescue is the
    sector's goal** - whatever the lives counter says. The game has a cap today, `LIVES_MAX = 9` (`hud_game.s`: LIVES is
    one digit; extra ships and tunnel pods stop there). Whether a pilot beyond the
    cap still counts as rescued (the mission needs it, the counter stays at 9) and

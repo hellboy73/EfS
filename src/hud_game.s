@@ -75,15 +75,15 @@
 ; count of characters.
 ; =============================================================================
 
-LIVES_START  = 5                          ; ships in hand at the start of a game. NINE
-                                ;   while the field is being flown for tuning;
-                                ;   the shipping number is 3. It is a constant so
+LIVES_START  = 3                          ; ships in hand at the start of a game (5 was too easy,
+                                ;   with the tunnel's pods; the user, 2026-12-03).
+                                ;   It is a constant so
                                 ;   that tools/preview.py reads it rather than
                                 ;   hard-coding a digit and going red every time
                                 ;   it is changed. LIVES is one digit, so 9 is as
                                 ;   high as the readout goes.
 LIVES_MAX    = 9                ; ...and so the most ships in hand: an EXTRA SHIP
-                                ;   (score_add) takes a good game past the five it
+                                ;   (score_add) takes a good game past the three it
                                 ;   starts with (the user, 2026-10-15)
 SCORE_SHIP_D = SCORE_DIGITS - 5 ; an extra ship every 20,000 points: whenever the
                                 ;   ten-thousands digit turns over to an EVEN one

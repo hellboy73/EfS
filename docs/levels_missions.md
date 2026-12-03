@@ -91,7 +91,7 @@ skrypcie (2026-11-30).
 |---|---|---|---|---|
 | A | 1 | wszyscy wrogowie | "DEFEND YOURSELF, DESTROY ALL ENEMIES" | — |
 | B | 1 | wieża wyłączona przez EMP (choć chwilowo) | "USE EMP TO DISABLE THE TOWER" | **znajdźka-kapsuła wylatuje z wieży i leci do statku** |
-| B | 2 | kapsuła dotarła (automatycznie) | — | "PILOTS RESCUED"; życia brakujące do 5, minimum jedno |
+| B | 2 | kapsuła dotarła (automatycznie) | — | "PILOTS RESCUED"; życia brakujące do 3, minimum jedno |
 
 ### 3-3 (outer)
 | tor | krok | warunek | komunikat celu | po wykonaniu |

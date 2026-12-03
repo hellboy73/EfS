@@ -112,11 +112,9 @@ normally**.
 
 ---
 
-## The five ships and their callsigns
+## The three ships and their callsigns
 
-The five survey ships that launched from Titan are designated:
+The three survey ships that launched from Titan are designated:
 - SRV-T01 (player's ship)
 - SRV-T02
 - SRV-T03
-- SRV-T04
-- SRV-T05
