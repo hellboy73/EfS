@@ -54,8 +54,8 @@ BRT_3:      ; [2-1]
         .byte   "TOWER ALONE: NOTHING CAN HURT IT."
         .res    4, 0
 BRT_4:      ; [2-2]
-        .byte   "THEY SLEEP INSIDE THE ROCK AND THEY"
-        .res    2, 0
+        .byte   "THEY SLEEP UNDER COVER AND THEY"
+        .res    6, 0
         .byte   "WAKE AS THEIR OWN ARE KILLED."
         .res    8, 0
         .byte   "DESTROY THEM ALL, AND BREAK THE"
@@ -67,10 +67,10 @@ BRT_4:      ; [2-2]
 BRT_5:      ; [2-3]
         .byte   "THEY ARE AT THE BASE ALREADY."
         .res    8, 0
-        .byte   "CLEAR THE ROCKS AND THE UFO FIRST."
-        .res    3, 0
-        .byte   "THEN FLY IN AND DELIVER THE REPORT"
-        .res    3, 0
+        .byte   "CLEAR THE ROCKS BUT FIRST FIGHT THE"
+        .res    2, 0
+        .byte   "ALINES, THEN DELIVER THE REPORT"
+        .res    6, 0
         .byte   "AND THE SAMPLES. WE ARE LISTENING"
         .res    4, 0
         .byte   "FOR A DISTRESS CALL."
@@ -142,16 +142,16 @@ BRT_11:      ; [4-3]
         .byte   "TAKE WHAT FALLS FROM IT."
         .res    13, 0
 BRT_12:      ; [5-1]
-        .byte   "THE MAP SHOWS HUNDREDS OF TOWERS."
-        .res    4, 0
+        .byte   "ALIEN MAP SHOWS HUNDREDS OF TOWERS."
+        .res    2, 0
         .byte   "THEY ARE EVERYWHERE ROUND SATURN."
         .res    4, 0
         .byte   "THIS WAR CANNOT BE WON."
         .res    14, 0
         .byte   "TITAN MUST SEE THIS MAP."
         .res    13, 0
-        .byte   "FIGHT YOUR WAY BACK."
-        .res    17, 0
+        .byte   "FIGHT YOUR WAY BACK PILOT."
+        .res    11, 0
 BRT_13:      ; [5-2]
         .byte   "THE BASE AND FREIGHTERS ARE WRECKS."
         .res    2, 0

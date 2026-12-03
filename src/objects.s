@@ -56,7 +56,22 @@ load_level:
         stz     SHYF
         lda     LVL_SHHD,x
         sta     HEAD
-
+        lda     LVL_ZONE,x              ; SECTOR ZERO, the attract demo's: the
+        cmp     #ZN_DEMO                ;   ship anywhere, facing anywhere - out
+        bne     :+                      ;   of FRAME, which a demo never finds
+        lda     FRAME                   ;   the same twice (demo.s). The field
+        ora     #$01                    ;   itself is the seed's, below, as in
+        sta     PRNGL                   ;   every sector
+        lda     FRAME+1
+        sta     PRNGH
+        jsr     prng
+        sta     SHXH
+        jsr     prng
+        sta     SHYH
+        jsr     prng
+        sta     HEAD
+        ldx     LVLIX
+:
         lda     LVL_SEEDL,x             ; the scatter is random in shape but not
         sta     PRNGL                   ;   in outcome: same level, same field,
         lda     LVL_SEEDH,x             ;   every run — so an arrangement can be

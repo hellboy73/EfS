@@ -140,7 +140,8 @@ GATE_R_PX = 123                         # the gate's reach from its centre, full
 BASE_COLOR = "#ffd25a"
 FF_COLOR = "#c070ff"                    # the force field (ffield.s)
 FF_R = 16384                            # its radius, world units - ffield.s FF_R
-ZONES = ["1  inner - the human base", "2  outer - ghosts", "3  void - the force field"]
+ZONES = ["1  inner - the human base", "2  outer - ghosts", "3  void - the force field",
+         "4  demo - the attract demo (SECTOR ZERO)"]
 FREIGHT = 4                             # freight.s FK_FREIGHT: + GHOST = a wreck
 GHOST_KINDS = 4                         # kinds that can be dormant: UFO, spider,
                                         #   pulsar, mine (ghosts.s, FK_N)
@@ -402,7 +403,8 @@ def render_generated(model):
     out.append(";   SHX   where the ship starts, world 16-bit; SHHD its heading in brad, 0 = +Y")
     out.append(";   MISN  what opens the exit gate (gate.s): 0 = the rocks of classes 0..MPAR")
     out.append(";         are all gone (MPAR 0 = the 192s), 1 = every enemy is dead, 2 = open")
-    out.append(";         from the start")
+    out.append(";         from the start, 3 = both 0 and 1; 6 = MC_EV, event bit MPAR (mission.s)")
+    out.append(";         - SECTOR ZERO's, on a bit nothing sets: the demo's gate never opens")
     out.append(";   GTX   where the gate stands, world 16-bit - fixed, it never moves")
     out.append(";   BASE_ON  whether this sector has a human base (base.s): 0 = none, 1 =")
     out.append(";         built")
@@ -417,7 +419,8 @@ def render_generated(model):
     out.append(";         be there; 2 = OUTER, the farther reaches - the GHOSTS: a rock's")
     out.append(";         TYPE +128 is a ghost rock, a foe's KIND +128 a dormant one, and")
     out.append(";         anywhere else they load as ordinary ones; 3 = VOID, the aliens' own")
-    out.append(";         sectors - the force field may be there")
+    out.append(";         sectors - the force field may be there; 4 = DEMO, SECTOR ZERO's")
+    out.append(";         alone: the attract demo flies itself there (demo.s)")
     out.append(";   FCAP     the enemy cap (ghosts.s, the RESERVE): while fewer than this")
     out.append(";         are alive, one held enemy wakes about once a second - a ghost,")
     out.append(";         or a dormant record (KIND +128) left in ROM. 0 = never")
@@ -529,8 +532,8 @@ def render_generated(model):
     for i, l in enumerate(lv):
         out.append(f'        .assert L{i}_TOTAL <= NOBJ, error, '
                    f'"level {i} ({l.name}) asks for more rocks than NOBJ slots"')
-        out.append(f'        .assert (L{i}_ZONE >= 1) && (L{i}_ZONE <= 3), error, '
-                   f'"level {i} ({l.name}): ZONE is 1 inner, 2 outer or 3 void"')
+        out.append(f'        .assert (L{i}_ZONE >= 1) && (L{i}_ZONE <= 4), error, '
+                   f'"level {i} ({l.name}): ZONE is 1 inner, 2 outer, 3 void or 4 demo"')
         out.append(f'        .assert (!L{i}_BASE_ON) || (L{i}_ZONE = 1), error, '
                    f'"level {i} ({l.name}) has the base outside the inner zone (ZONE 1)"')
         out.append(f'        .assert (!L{i}_FF_ON) || (L{i}_ZONE = 3), error, '

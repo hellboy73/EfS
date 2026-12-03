@@ -29,6 +29,11 @@
         .segment "CODE6"
 
 trainer_tick:
+        lda     JOYPORT                 ; the attract demo plays on a pad that is
+        cmp     #DM_JP                  ;   not a port (demo.s): there is no
+        bne     :+                      ;   "other" pad to read
+        rts
+:
         lda     #JOY2-JOY1              ; the other port's offset from JOY1
         sec
         sbc     JOYPORT

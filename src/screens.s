@@ -95,9 +95,10 @@ PF_LINE     = 1                 ; one below the top line
 PF_COL      = (37 - (pf_text_end - pf_text - 1)) / 2   ; centred: cell 14
 
 ; --- the HALL OF FAME panel -----------------------------------------------------
-; The title shows HOF_TITLE frames, then the board for HOF_HOLD, then the title
-; again, round and round. NO BLINDER (the user, 2026-12-02): the marquee and
-; PUSH FIRE are image layer, so they run on through every swap and the scroll
+; The title shows HOF_TITLE frames, then the board for HOF_HOLD, then the
+; attract DEMO (demo.s, design_technical 11.62), which comes back to the
+; title. NO BLINDER (the user, 2026-12-02): the marquee and PUSH FIRE are
+; image layer, so they run on through every swap and the scroll
 ; never stops; the background is cleared and the next picture streams in under
 ; the running marquee, band by band.
 HOF_TITLE   = 1200              ; 20 s of title...
@@ -187,7 +188,10 @@ GAROW       = BEEPQ + 17
 GAPN        = BEEPQ + 18
 GAJ         = BEEPQ + 19
 GAFIRE      = BEEPQ + 20        ;   and whether the pulsar's beam is lit this frame
-SCR_END     = BEEPQ + 21
+DMODE       = BEEPQ + 21        ; the ATTRACT DEMO (demo.s): 0 none, DM_START to be
+                                ;   flown, DM_RUN flying, DM_BACK on its way back to
+                                ;   the title - whose song then plays on
+SCR_END     = BEEPQ + 22
         .assert (HOF & $FF) = 0, error, "screens.s: hof_qualify takes a record's address low byte for its offset"
         .assert SCR_END <= DEMO_TOP, error, "screens.s: the screens' state runs out of KEEP"
         .assert SC_PLAY = 0, error, "screens.s: cart_frame tests SCR_STATE for zero"
@@ -233,6 +237,7 @@ scr_boot:
         stz     SCR_PH
         stz     JOYPORT                 ; port 1 until a FIRE says otherwise
         stz     SCR_SKIP                ; (LSEL is zeroed by ld_power_on, main.s)
+        stz     DMODE                   ; KEEP holds the CPU OS demo's bytes
         rts
 
 ; -----------------------------------------------------------------------------
@@ -276,8 +281,10 @@ intro_frame:
         lda     #VR_BLIND_ON            ; step 0: hide the OS's boot screen and
         jsr     API_GPU_VREG            ;   clear it off the background
         jsr     API_GPU_CLEARBG
+        lda     DMODE                   ; back from the attract demo: the title
+        bne     :+                      ;   song plays on through it (the user)
         jsr     API_VGM_STOP            ; whatever was playing (back from a demo
-        jmp     @next                   ;   loop: the title song may still be)
+:       jmp     @next                   ;   loop: the title song may still be)
 
 @p1:    cmp     #1                      ; step 1: the clear's replay lands, then
         bne     @p2                     ;   the logo's rectangle is armed
@@ -392,8 +399,11 @@ tload_frame:
         bcc     @ret                    ;   - it is shown, and the song starts
         lda     #VR_BLIND_OFF
         jsr     API_GPU_VREG
+        lda     DMODE                   ; back from the attract demo: the song
+        bne     :+                      ;   never stopped - not from the top
         jsr     API_VGM_STOP            ; the jingle's silence, or its chord if
         jsr     music_start             ;   FIRE cut the intro short (music.s)
+:       stz     DMODE
         lda     #<SC_MSG                ; the marquee from the top of its text
         sta     SC_PTRL
         lda     #>SC_MSG
@@ -617,16 +627,18 @@ hof_frame:
         cmp     #SC_HOF
         bne     @ent7
         jsr     hof_dec
-        beq     @back
+        beq     @demo
         jmp     title_fire
+@demo:  lda     #DM_START               ; the board's hold is over: the ATTRACT
+        sta     DMODE                   ;   DEMO (demo.s) - a new game of SECTOR
+        lda     #DM_JP                  ;   ZERO, flown by the pilot's stick and
+        sta     JOYPORT                 ;   not a port's, the title song still
+        ldx     #FE_NEWGAME             ;   playing. A tail JMP: this is UICODE
+        jmp     set_state_field         ;   (title_fire says why)
 @ent7:  cmp     #SC_GAL
         bne     @ent8
         jmp     gal_frame
 @ent8:  jmp     hof_entry_frame
-@back:  lda     #ART_TITLE
-        sta     HOFPIC
-        stz     SCR_PH
-        stz     SCR_T
 @tick:  inc     SCR_T                   ; C SET once SETTLE frames have passed
         lda     SCR_T
         cmp     #SETTLE

@@ -1666,6 +1666,8 @@ frame_body:
         .include "ffield.s"             ; the force field: the slots' other tenant
         .include "ghosts.s"             ; the ghosts, enemies and rocks: the slots'
                                         ;   third tenant, the far zone
+        .include "demo.s"               ; the attract demo's pilot: the slots'
+                                        ;   fourth tenant, SECTOR ZERO's alone
         .include "pickup.s"             ; the laser, the shield and the EMP,
                                         ; dropped by a kill and homing like
                                         ; Saturnium. CODE6, its art in SPRART

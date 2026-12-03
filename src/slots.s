@@ -48,7 +48,8 @@
 ;             others jump straight to foe_think
 ;
 ; WHO CHOOSES: the sector's ZONE (levels.s, the user 2026-11-26) - 1 inner:
-; the base, 2 outer: the ghosts, 3 void: the field. The loader's ws_zone, the
+; the base, 2 outer: the ghosts, 3 void: the field; 4, SECTOR ZERO's alone: the
+; attract demo's pilot (demo.s, the user 2026-12-03). The loader's ws_zone, the
 ; step of level_begin after ff_load, writes WSKIND (WK_*) out of it -
 ; and ld_enter (loader.s) calls ws_sync once the
 ; loader is out of the window, which copies the tenant in if it is not the one
@@ -61,14 +62,19 @@
         .import __FFFRAME_LOAD__, __FFFRAME_RUN__, __FFFRAME_SIZE__
         .import __GHWALL_LOAD__,  __GHWALL_RUN__,  __GHWALL_SIZE__
         .import __GHFRAME_LOAD__, __GHFRAME_RUN__, __GHFRAME_SIZE__
+        .import __DMWALL_LOAD__,  __DMWALL_RUN__,  __DMWALL_SIZE__
+        .import __DMFRAME_LOAD__, __DMFRAME_RUN__, __DMFRAME_SIZE__
 
 WK_BASE     = 0                 ; WSKIND: the human base and its freighters
 WK_FIELD    = 1                 ; ...the force field (ffield.s)
 WK_GHOST    = 2                 ; ...the ghosts (ghosts.s)
+WK_DEMO     = 3                 ; ...the attract demo's pilot (demo.s)
 
 ZN_INNER    = 1                 ; levels.s ZONE: the near neighbourhood - the base
 ZN_OUTER    = 2                 ;   and freighters; the farther reaches - things in
 ZN_VOID     = 3                 ;   camouflage; the aliens' own sectors - the field
+ZN_DEMO     = 4                 ; ...and SECTOR ZERO, the attract demo's: no base,
+                                ;   no field, no ghosts - the slots hold its pilot
 
 BSWALL_BANK  = 7                ; must match cart.cfg's MEMORY order (ROMn = bank n)
 BSFRAME_BANK = 2
@@ -76,6 +82,8 @@ FFWALL_BANK  = 2
 FFFRAME_BANK = 2
 GHWALL_BANK  = 7
 GHFRAME_BANK = 7
+DMWALL_BANK  = 12               ; behind UICODE
+DMFRAME_BANK = 12
 
 ; STROBE_LIT - A = a strobe's timer, nonzero (frames left, out of FF_FLASH) ->
 ; Z SET: lit this frame. Every other frame while fresh, one in four as it dies
@@ -165,9 +173,40 @@ ws_tab_gh:
         jmp     foe_think               ; WS_THINK
         .assert * - ws_tab_gh = WS_TAB_N, error, "slots.s: the ghosts' vector table is not the base's length"
 
+        .segment "DMFRAME"
+ws_tab_dm:
+        jmp     dm_frame                ; WS_FRAME: the pilot (demo.s)
+        rts                             ; WS_ROCK: no walls in SECTOR ZERO
+        .res    2
+        rts                             ; WS_FOE
+        .res    2
+        rts                             ; WS_BRAKE
+        .res    2
+        clc                             ; WS_SHOTP: carry CLEAR, no wall
+        rts
+        .res    1
+        clc                             ; WS_SHOTF
+        rts
+        .res    1
+        rts                             ; WS_EMP
+        .res    2
+        rts                             ; WS_GROCK: no ghost rocks
+        .res    2
+        rts                             ; WS_GHIT
+        .res    2
+        clc                             ; WS_GFOE: nobody in camouflage
+        rts
+        .res    1
+        rts                             ; WS_LASER
+        .res    2
+        jmp     foe_think               ; WS_THINK
+        .assert * - ws_tab_dm = WS_TAB_N, error, "slots.s: the demo's vector table is not the base's length"
+
         .assert ws_tab_ff = ws_tab_bs, lderror, "slots.s: the two tenants' vector tables are not at one address"
         .assert ws_tab_gh = ws_tab_bs, lderror, "slots.s: the ghosts' vector table is not at the others' address"
         .assert ws_tab_gh = __GHFRAME_RUN__, lderror, "slots.s: the ghosts' vector table is not first in slot B"
+        .assert ws_tab_dm = ws_tab_bs, lderror, "slots.s: the demo's vector table is not at the others' address"
+        .assert ws_tab_dm = __DMFRAME_RUN__, lderror, "slots.s: the demo's vector table is not first in slot B"
         .assert ws_tab_bs = __BSFRAME_RUN__, lderror, "slots.s: the base's vector table is not first in slot B"
         .assert ws_tab_ff = __FFFRAME_RUN__, lderror, "slots.s: the field's vector table is not first in slot B"
         .popseg
@@ -204,8 +243,8 @@ ws_zone:
         lda     ZONE_WK - ZN_INNER,y
         sta     WSKIND
         rts
-ZONE_WK:    .byte   WK_BASE, WK_GHOST, WK_FIELD     ; inner, outer, void
-        .assert ZN_OUTER = ZN_INNER + 1 && ZN_VOID = ZN_INNER + 2, error, "slots.s: ZONE_WK is in zone order"
+ZONE_WK:    .byte   WK_BASE, WK_GHOST, WK_FIELD, WK_DEMO    ; inner, outer, void, demo
+        .assert ZN_OUTER = ZN_INNER + 1 && ZN_VOID = ZN_INNER + 2 && ZN_DEMO = ZN_INNER + 3, error, "slots.s: ZONE_WK is in zone order"
 ; -----------------------------------------------------------------------------
 ; ws_sync - ld_enter, after the loader: bring WSKIND's tenant into the slots if
 ; it is not there. Both rows are copied into RAM (overlay.s) - ld_pump reads
@@ -266,6 +305,12 @@ ws_rows:
         .byte   GHFRAME_BANK
         .word   __GHFRAME_LOAD__, __GHFRAME_RUN__, __GHFRAME_SIZE__
         .byte   $FF
-        .assert * - ws_rows = 48, error, "slots.s: ws_sync indexes 16 bytes a tenant"
+        .byte   DMWALL_BANK
+        .word   __DMWALL_LOAD__, __DMWALL_RUN__, __DMWALL_SIZE__
+        .byte   $FF
+        .byte   DMFRAME_BANK
+        .word   __DMFRAME_LOAD__, __DMFRAME_RUN__, __DMFRAME_SIZE__
+        .byte   $FF
+        .assert * - ws_rows = 64, error, "slots.s: ws_sync indexes 16 bytes a tenant"
 
         .popseg

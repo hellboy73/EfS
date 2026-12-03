@@ -361,7 +361,23 @@ lg_head:
         rol     LSRHAVE                 ;   gives it (the user, 2026-12-01): the
         cmp     #LV_FIRST + 7           ;   laser is taken in 2-2, so from 2-3 on
         rol     EMPHAVE                 ;   it is in hand; the EMP in 3-1, so
-        rts                             ;   from 3-2 on. A = CURLEV; C = past it
+                                        ;   from 3-2 on. A = CURLEV; C = past it
+        lda     DMODE                   ; THE ATTRACT DEMO (demo.s): SECTOR ZERO,
+        cmp     #DM_START               ;   the laser and the EMP in hand, and the
+        bne     @ret                    ;   pilot's stick at rest
+        lda     #LV_DEMO
+        sta     CURLEV
+        lda     #1
+        sta     LSRHAVE
+        sta     EMPHAVE
+        stz     z:DM_ZP
+        stz     z:DM_ZP+1
+        stz     z:DM_ZP+2
+        lda     #BGTEXT_HOLD + 1        ; ...and the background text layer
+        sta     BGTEXT_GAP              ;   busy over the first frame: its
+                                        ;   hud_reset winds row 1 to paint at
+                                        ;   once, and in the demo there is no HUD
+@ret:   rts
 
 ; -----------------------------------------------------------------------------
 ; level_begin - a sector from its first frame: the ship, the field, the enemies

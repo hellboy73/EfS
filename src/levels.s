@@ -161,7 +161,8 @@ NLEVELS     = 16
 ;   SHX   where the ship starts, world 16-bit; SHHD its heading in brad, 0 = +Y
 ;   MISN  what opens the exit gate (gate.s): 0 = the rocks of classes 0..MPAR
 ;         are all gone (MPAR 0 = the 192s), 1 = every enemy is dead, 2 = open
-;         from the start
+;         from the start, 3 = both 0 and 1; 6 = MC_EV, event bit MPAR (mission.s)
+;         - SECTOR ZERO's, on a bit nothing sets: the demo's gate never opens
 ;   GTX   where the gate stands, world 16-bit - fixed, it never moves
 ;   BASE_ON  whether this sector has a human base (base.s): 0 = none, 1 =
 ;         built
@@ -176,23 +177,24 @@ NLEVELS     = 16
 ;         be there; 2 = OUTER, the farther reaches - the GHOSTS: a rock's
 ;         TYPE +128 is a ghost rock, a foe's KIND +128 a dormant one, and
 ;         anywhere else they load as ordinary ones; 3 = VOID, the aliens' own
-;         sectors - the force field may be there
+;         sectors - the force field may be there; 4 = DEMO, SECTOR ZERO's
+;         alone: the attract demo flies itself there (demo.s)
 ;   FCAP     the enemy cap (ghosts.s, the RESERVE): while fewer than this
 ;         are alive, one held enemy wakes about once a second - a ghost,
 ;         or a dormant record (KIND +128) left in ROM. 0 = never
 ; -----------------------------------------------------------------------------
 ; level 0 - "SECTOR ZERO"
-L0_N192     = 8
-L0_N128     = 8
-L0_N64      = 15
-L0_N32      = 15
-L0_N16      = 15
+L0_N192     = 6
+L0_N128     = 12
+L0_N64      = 12
+L0_N32      = 24
+L0_N16      = 30
 L0_SEED     = $3CA5
 L0_SHX      = $8000
 L0_SHY      = $8000
 L0_SHHD     = 0
-L0_MISN     = 3
-L0_MPAR     = 0
+L0_MISN     = 6
+L0_MPAR     = 8
 L0_GTX      = $B046
 L0_GTY      = $5130
 L0_BASE_ON  = 0
@@ -202,7 +204,7 @@ L0_FF_ON    = 0
 L0_FF_X     = $8000
 L0_FF_Y     = $8000
 L0_FF_VIS   = 1
-L0_ZONE     = 1
+L0_ZONE     = 4
 L0_FCAP     = 0
 
 ; level 1 - "1 PERIMETER"
@@ -576,6 +578,7 @@ LVL0_ROCKS:
         .byte   $B1, $69, $CE, $3D, 3, 0       ; 32A at 27057, 15822
         .byte   $FD, $DD, $B1, $E9, 3, 0       ; 32A at 56829, 59825
         .byte   $56, $CB, $09, $E6, 3, 0       ; 32A at 52054, 58889
+        .byte   $B0, $78, $17, $50, 0, 0       ; 192A at 30896, 20503
 LVL0_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL0_FOES:
@@ -585,6 +588,11 @@ LVL0_FOES:
         .byte   $04, $D3, $94, $D5, 2, 192, 40       ; PULSAR at 54020, 54676, course 192 at 40 px/s
         .byte   $2F, $20, $71, $1D, 3, 0, 0       ; EMP MINE at 8239, 7537, holding its post
         .byte   $A5, $E1, $45, $9F, 3, 0, 0       ; EMP MINE at 57765, 40773, holding its post
+        .byte   $12, $CC, $59, $6D, 1, 0, 0       ; SPIDER at 52242, 27993, holding its post
+        .byte   $00, $A0, $00, $A8, 0, 96, 50       ; UFO at 40960, 43008, course 96 at 50 px/s
+        .byte   $00, $60, $00, $B0, 0, 160, 50       ; UFO at 24576, 45056, course 160 at 50 px/s
+        .byte   $F1, $15, $25, $89, 2, 0, 0       ; PULSAR at 5617, 35109, holding its post
+        .byte   $ED, $42, $2F, $E0, 2, 32, 45       ; PULSAR at 17133, 57391, course 32 at 45 px/s
 LVL0_FOES_END:
 L0_ROCKN    = (LVL0_ROCKS_END - LVL0_ROCKS) / 6
 L0_FOEN     = (LVL0_FOES_END - LVL0_FOES) / 7
@@ -994,8 +1002,8 @@ LVL15_ROCKS:
         .byte   $00, $58, $00, $C0, 0, 0       ; 192A at 22528, 49152
         .byte   $00, $CC, $00, $68, 0, 1       ; 192B at 52224, 26624
         .byte   $00, $30, $00, $CC, 0, 2       ; 192C at 12288, 52224
-        .byte   $00, $70, $00, $50, 1, 1       ; 128D at 28672, 20480
-        .byte   $00, $C4, $00, $90, 1, 2       ; 128E at 50176, 36864
+        .byte   $00, $70, $00, $50, 1, 1       ; 128B at 28672, 20480
+        .byte   $00, $C4, $00, $90, 1, 2       ; 128C at 50176, 36864
 LVL15_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL15_FOES:
@@ -1129,82 +1137,82 @@ LVL_FOEHI:  .byte   >LVL0_FOES, >LVL1_FOES, >LVL2_FOES, >LVL3_FOES, >LVL4_FOES, 
 ; The one thing a level cannot be allowed to get wrong, checked by the
 ; assembler rather than discovered in the simulator.
         .assert L0_TOTAL <= NOBJ, error, "level 0 (SECTOR ZERO) asks for more rocks than NOBJ slots"
-        .assert (L0_ZONE >= 1) && (L0_ZONE <= 3), error, "level 0 (SECTOR ZERO): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L0_ZONE >= 1) && (L0_ZONE <= 4), error, "level 0 (SECTOR ZERO): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L0_BASE_ON) || (L0_ZONE = 1), error, "level 0 (SECTOR ZERO) has the base outside the inner zone (ZONE 1)"
         .assert (!L0_FF_ON) || (L0_ZONE = 3), error, "level 0 (SECTOR ZERO) has the force field outside the void (ZONE 3)"
         .assert L0_FCAP <= FOE_MAX, error, "level 0 (SECTOR ZERO): FCAP is more than FOE_MAX enemy slots"
         .assert L1_TOTAL <= NOBJ, error, "level 1 (1 PERIMETER) asks for more rocks than NOBJ slots"
-        .assert (L1_ZONE >= 1) && (L1_ZONE <= 3), error, "level 1 (1 PERIMETER): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L1_ZONE >= 1) && (L1_ZONE <= 4), error, "level 1 (1 PERIMETER): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L1_BASE_ON) || (L1_ZONE = 1), error, "level 1 (1 PERIMETER) has the base outside the inner zone (ZONE 1)"
         .assert (!L1_FF_ON) || (L1_ZONE = 3), error, "level 1 (1 PERIMETER) has the force field outside the void (ZONE 3)"
         .assert L1_FCAP <= FOE_MAX, error, "level 1 (1 PERIMETER): FCAP is more than FOE_MAX enemy slots"
         .assert L2_TOTAL <= NOBJ, error, "level 2 (2 FREIGHT LANE) asks for more rocks than NOBJ slots"
-        .assert (L2_ZONE >= 1) && (L2_ZONE <= 3), error, "level 2 (2 FREIGHT LANE): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L2_ZONE >= 1) && (L2_ZONE <= 4), error, "level 2 (2 FREIGHT LANE): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L2_BASE_ON) || (L2_ZONE = 1), error, "level 2 (2 FREIGHT LANE) has the base outside the inner zone (ZONE 1)"
         .assert (!L2_FF_ON) || (L2_ZONE = 3), error, "level 2 (2 FREIGHT LANE) has the force field outside the void (ZONE 3)"
         .assert L2_FCAP <= FOE_MAX, error, "level 2 (2 FREIGHT LANE): FCAP is more than FOE_MAX enemy slots"
         .assert L3_TOTAL <= NOBJ, error, "level 3 (3 THE FALSE ROCK) asks for more rocks than NOBJ slots"
-        .assert (L3_ZONE >= 1) && (L3_ZONE <= 3), error, "level 3 (3 THE FALSE ROCK): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L3_ZONE >= 1) && (L3_ZONE <= 4), error, "level 3 (3 THE FALSE ROCK): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L3_BASE_ON) || (L3_ZONE = 1), error, "level 3 (3 THE FALSE ROCK) has the base outside the inner zone (ZONE 1)"
         .assert (!L3_FF_ON) || (L3_ZONE = 3), error, "level 3 (3 THE FALSE ROCK) has the force field outside the void (ZONE 3)"
         .assert L3_FCAP <= FOE_MAX, error, "level 3 (3 THE FALSE ROCK): FCAP is more than FOE_MAX enemy slots"
         .assert L4_TOTAL <= NOBJ, error, "level 4 (4 UNDER THE FIELD) asks for more rocks than NOBJ slots"
-        .assert (L4_ZONE >= 1) && (L4_ZONE <= 3), error, "level 4 (4 UNDER THE FIELD): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L4_ZONE >= 1) && (L4_ZONE <= 4), error, "level 4 (4 UNDER THE FIELD): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L4_BASE_ON) || (L4_ZONE = 1), error, "level 4 (4 UNDER THE FIELD) has the base outside the inner zone (ZONE 1)"
         .assert (!L4_FF_ON) || (L4_ZONE = 3), error, "level 4 (4 UNDER THE FIELD) has the force field outside the void (ZONE 3)"
         .assert L4_FCAP <= FOE_MAX, error, "level 4 (4 UNDER THE FIELD): FCAP is more than FOE_MAX enemy slots"
         .assert L5_TOTAL <= NOBJ, error, "level 5 (5 WAKING) asks for more rocks than NOBJ slots"
-        .assert (L5_ZONE >= 1) && (L5_ZONE <= 3), error, "level 5 (5 WAKING): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L5_ZONE >= 1) && (L5_ZONE <= 4), error, "level 5 (5 WAKING): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L5_BASE_ON) || (L5_ZONE = 1), error, "level 5 (5 WAKING) has the base outside the inner zone (ZONE 1)"
         .assert (!L5_FF_ON) || (L5_ZONE = 3), error, "level 5 (5 WAKING) has the force field outside the void (ZONE 3)"
         .assert L5_FCAP <= FOE_MAX, error, "level 5 (5 WAKING): FCAP is more than FOE_MAX enemy slots"
         .assert L6_TOTAL <= NOBJ, error, "level 6 (6 DEBRIEF) asks for more rocks than NOBJ slots"
-        .assert (L6_ZONE >= 1) && (L6_ZONE <= 3), error, "level 6 (6 DEBRIEF): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L6_ZONE >= 1) && (L6_ZONE <= 4), error, "level 6 (6 DEBRIEF): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L6_BASE_ON) || (L6_ZONE = 1), error, "level 6 (6 DEBRIEF) has the base outside the inner zone (ZONE 1)"
         .assert (!L6_FF_ON) || (L6_ZONE = 3), error, "level 6 (6 DEBRIEF) has the force field outside the void (ZONE 3)"
         .assert L6_FCAP <= FOE_MAX, error, "level 6 (6 DEBRIEF): FCAP is more than FOE_MAX enemy slots"
         .assert L7_TOTAL <= NOBJ, error, "level 7 (7 MINES) asks for more rocks than NOBJ slots"
-        .assert (L7_ZONE >= 1) && (L7_ZONE <= 3), error, "level 7 (7 MINES): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L7_ZONE >= 1) && (L7_ZONE <= 4), error, "level 7 (7 MINES): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L7_BASE_ON) || (L7_ZONE = 1), error, "level 7 (7 MINES) has the base outside the inner zone (ZONE 1)"
         .assert (!L7_FF_ON) || (L7_ZONE = 3), error, "level 7 (7 MINES) has the force field outside the void (ZONE 3)"
         .assert L7_FCAP <= FOE_MAX, error, "level 7 (7 MINES): FCAP is more than FOE_MAX enemy slots"
         .assert L8_TOTAL <= NOBJ, error, "level 8 (8 THE TOWER) asks for more rocks than NOBJ slots"
-        .assert (L8_ZONE >= 1) && (L8_ZONE <= 3), error, "level 8 (8 THE TOWER): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L8_ZONE >= 1) && (L8_ZONE <= 4), error, "level 8 (8 THE TOWER): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L8_BASE_ON) || (L8_ZONE = 1), error, "level 8 (8 THE TOWER) has the base outside the inner zone (ZONE 1)"
         .assert (!L8_FF_ON) || (L8_ZONE = 3), error, "level 8 (8 THE TOWER) has the force field outside the void (ZONE 3)"
         .assert L8_FCAP <= FOE_MAX, error, "level 8 (8 THE TOWER): FCAP is more than FOE_MAX enemy slots"
         .assert L9_TOTAL <= NOBJ, error, "level 9 (9 THE WAY BACK) asks for more rocks than NOBJ slots"
-        .assert (L9_ZONE >= 1) && (L9_ZONE <= 3), error, "level 9 (9 THE WAY BACK): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L9_ZONE >= 1) && (L9_ZONE <= 4), error, "level 9 (9 THE WAY BACK): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L9_BASE_ON) || (L9_ZONE = 1), error, "level 9 (9 THE WAY BACK) has the base outside the inner zone (ZONE 1)"
         .assert (!L9_FF_ON) || (L9_ZONE = 3), error, "level 9 (9 THE WAY BACK) has the force field outside the void (ZONE 3)"
         .assert L9_FCAP <= FOE_MAX, error, "level 9 (9 THE WAY BACK): FCAP is more than FOE_MAX enemy slots"
         .assert L10_TOTAL <= NOBJ, error, "level 10 (10 SIEGE) asks for more rocks than NOBJ slots"
-        .assert (L10_ZONE >= 1) && (L10_ZONE <= 3), error, "level 10 (10 SIEGE): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L10_ZONE >= 1) && (L10_ZONE <= 4), error, "level 10 (10 SIEGE): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L10_BASE_ON) || (L10_ZONE = 1), error, "level 10 (10 SIEGE) has the base outside the inner zone (ZONE 1)"
         .assert (!L10_FF_ON) || (L10_ZONE = 3), error, "level 10 (10 SIEGE) has the force field outside the void (ZONE 3)"
         .assert L10_FCAP <= FOE_MAX, error, "level 10 (10 SIEGE): FCAP is more than FOE_MAX enemy slots"
         .assert L11_TOTAL <= NOBJ, error, "level 11 (11 OPEN GROUND) asks for more rocks than NOBJ slots"
-        .assert (L11_ZONE >= 1) && (L11_ZONE <= 3), error, "level 11 (11 OPEN GROUND): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L11_ZONE >= 1) && (L11_ZONE <= 4), error, "level 11 (11 OPEN GROUND): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L11_BASE_ON) || (L11_ZONE = 1), error, "level 11 (11 OPEN GROUND) has the base outside the inner zone (ZONE 1)"
         .assert (!L11_FF_ON) || (L11_ZONE = 3), error, "level 11 (11 OPEN GROUND) has the force field outside the void (ZONE 3)"
         .assert L11_FCAP <= FOE_MAX, error, "level 11 (11 OPEN GROUND): FCAP is more than FOE_MAX enemy slots"
         .assert L12_TOTAL <= NOBJ, error, "level 12 (12 GROUND ZERO) asks for more rocks than NOBJ slots"
-        .assert (L12_ZONE >= 1) && (L12_ZONE <= 3), error, "level 12 (12 GROUND ZERO): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L12_ZONE >= 1) && (L12_ZONE <= 4), error, "level 12 (12 GROUND ZERO): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L12_BASE_ON) || (L12_ZONE = 1), error, "level 12 (12 GROUND ZERO) has the base outside the inner zone (ZONE 1)"
         .assert (!L12_FF_ON) || (L12_ZONE = 3), error, "level 12 (12 GROUND ZERO) has the force field outside the void (ZONE 3)"
         .assert L12_FCAP <= FOE_MAX, error, "level 12 (12 GROUND ZERO): FCAP is more than FOE_MAX enemy slots"
         .assert L13_TOTAL <= NOBJ, error, "level 13 (13 RETREAT) asks for more rocks than NOBJ slots"
-        .assert (L13_ZONE >= 1) && (L13_ZONE <= 3), error, "level 13 (13 RETREAT): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L13_ZONE >= 1) && (L13_ZONE <= 4), error, "level 13 (13 RETREAT): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L13_BASE_ON) || (L13_ZONE = 1), error, "level 13 (13 RETREAT) has the base outside the inner zone (ZONE 1)"
         .assert (!L13_FF_ON) || (L13_ZONE = 3), error, "level 13 (13 RETREAT) has the force field outside the void (ZONE 3)"
         .assert L13_FCAP <= FOE_MAX, error, "level 13 (13 RETREAT): FCAP is more than FOE_MAX enemy slots"
         .assert L14_TOTAL <= NOBJ, error, "level 14 (14 THE RUINS) asks for more rocks than NOBJ slots"
-        .assert (L14_ZONE >= 1) && (L14_ZONE <= 3), error, "level 14 (14 THE RUINS): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L14_ZONE >= 1) && (L14_ZONE <= 4), error, "level 14 (14 THE RUINS): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L14_BASE_ON) || (L14_ZONE = 1), error, "level 14 (14 THE RUINS) has the base outside the inner zone (ZONE 1)"
         .assert (!L14_FF_ON) || (L14_ZONE = 3), error, "level 14 (14 THE RUINS) has the force field outside the void (ZONE 3)"
         .assert L14_FCAP <= FOE_MAX, error, "level 14 (14 THE RUINS): FCAP is more than FOE_MAX enemy slots"
         .assert L15_TOTAL <= NOBJ, error, "level 15 (15 THE RINGS) asks for more rocks than NOBJ slots"
-        .assert (L15_ZONE >= 1) && (L15_ZONE <= 3), error, "level 15 (15 THE RINGS): ZONE is 1 inner, 2 outer or 3 void"
+        .assert (L15_ZONE >= 1) && (L15_ZONE <= 4), error, "level 15 (15 THE RINGS): ZONE is 1 inner, 2 outer, 3 void or 4 demo"
         .assert (!L15_BASE_ON) || (L15_ZONE = 1), error, "level 15 (15 THE RINGS) has the base outside the inner zone (ZONE 1)"
         .assert (!L15_FF_ON) || (L15_ZONE = 3), error, "level 15 (15 THE RINGS) has the force field outside the void (ZONE 3)"
         .assert L15_FCAP <= FOE_MAX, error, "level 15 (15 THE RINGS): FCAP is more than FOE_MAX enemy slots"

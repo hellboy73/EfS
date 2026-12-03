@@ -2954,3 +2954,48 @@ These are settled and should not be re-opened without a reason:
       centres any of them. Checked in headless madsim: the select, the text
       screen (and FIRE skipping it), the picture and the HUD for levels 5
       and 13.
+
+62. **The attract DEMO: SECTOR ZERO flown by a simple AI, in a fourth zone.**
+    Built 2026-12-03 (the user's plan, replacing H1's recorded play). After the
+    HALL OF FAME board the title does not come back: `hof_frame` starts the
+    demo (`DMODE = DM_START`, `JOYPORT = DM_JP`, `set_state_field
+    FE_NEWGAME`), the normal staged load runs level `LV_DEMO` = 0, and after
+    `DM_LEN` = 1810 frames (30 s) the demo goes back through `SC_INTRO`
+    skipped -> TLOAD -> TITLE. One title / scroller / HOF / demo cycle is
+    ~4,560 frames (~75 s); the scroller always ends before the demo.
+    * **ZONE 4, the demo zone (`ZN_DEMO`, `WK_DEMO` = 3).** Its wall-slot
+      tenant is the demo's code: `DMWALL` (slot A, 1,130 of 1,440 B - the AI)
+      and `DMFRAME` (slot B, 245 of 1,208 B - the WS_* table, the frame hook,
+      PUSH FIRE), both loaded from ROM 12. No base, field or ghosts there, so
+      nothing else wants the slots. Level 0: lots of rocks, every enemy kind,
+      two UFOs; its MISN is MC_EV on a bit nothing sets, so the gate never
+      opens. Only the SPAWN is random (`load_level`: FRAME seeds the PRNG for
+      SHXH/SHYH/HEAD); the field is the level's own seed as always.
+    * **The input is a fake joystick, not a new reader.** `JOYPORT` = `DM_JP`
+      points `input.s` at three zero-page bytes (`DM_ZP` = `EXPTR` $F2..$F4,
+      shots.s's scratch, rewritten by `do_explosions` before use) that
+      `dm_frame` (WS_FRAME) fills - held/prev/press, one frame late. A real
+      FIRE on either port ends the demo into the SECTOR SELECT, that port
+      becoming `JOYPORT`.
+    * **No new resident code for the screen rules:** every frame `dm_frame`
+      sets `SHIPINV` = 7 (no damage; `ship_hidden` blinks only on bit 3),
+      `HUD_PHASE` = 0 (`hud_tick` paints nothing: no HUD but the radar, no
+      top-line messages, no speech) and kills the rumble; `lg_head` sets
+      `BGTEXT_GAP` past the hold so the SHIPS row never claims the line.
+      The music is not stopped or restarted (`DMODE` gates `API_VGM_STOP` /
+      `music_start` in INTRO and TLOAD). Saturnium: each +`SATN_ADD` in the
+      demo gets `DM_SATB` = 128 on top, so the smallest rock is half a tank.
+    * **The AI (`demo.s`) shows a kill with each weapon in turn** (the user,
+      2026-12-03): gun on rocks (class 3-4) until the tank is full, fighting
+      a UFO that comes within 16 pages and running from other enemies near
+      it; full -> the gun HUNTS until it has killed; then the laser until it
+      has killed; then, if there is time, the tank topped up on rocks and the
+      EMP fired with an enemy within 24 pages (its reach is 62), so it takes
+      somebody; after that the laser SWEEPS - lit up to 16 brad off the target
+      and the turn held one way through the 20-frame beam. A jump (double
+      FIRE2) at least once, at 18 s at the latest. A kill = the targeted slot
+      found dead (FOEST). Steering by `foe_atan`, speed tier by distance.
+    * **DEMO MODE** stands centred on background line 48 (the SCORE row's),
+      laid again every 16 frames; PUSH FIRE blinks on the top line.
+      Measured: gun kill 7 s, laser kill 9 s, EMP 12 s (two enemies), 0
+      overrun frames; AI 1,130 B, frame 245 B.

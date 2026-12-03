@@ -408,8 +408,8 @@ EN_TRANSPORTER_S0: .byte     9,    45,    30,   <-35,    30,   <-48,     0,   <-
                .byte    15,    45,    15
 
 ; ---- TRANSPORTER_DAMAGED ----
-EN_TRANSPORTER_DAMAGED_PN     = 2      ; parts, the same in every frame
-EN_TRANSPORTER_DAMAGED_PW     = 2      ; ...of which the LEADING ones become wreck pieces
+EN_TRANSPORTER_DAMAGED_PN     = 1      ; parts, the same in every frame
+EN_TRANSPORTER_DAMAGED_PW     = 1      ; ...of which the LEADING ones become wreck pieces
 EN_TRANSPORTER_DAMAGED_FN     = 1      ; authored frames
 EN_TRANSPORTER_DAMAGED_AN     = 1      ; playlist steps - any number
 EN_TRANSPORTER_DAMAGED_AHOLD  = 8      ; game frames one step lasts
@@ -420,9 +420,6 @@ EN_TRANSPORTER_DAMAGED_ABASE  = 33      ; ...and its first step in EN_ANIM
 EN_TRANSPORTER_DAMAGED_S0: .byte    11,    45,    30,   <-35,    30,   <-48,     0,    20
                .byte   <-15,   <-39,   <-24,   <-33,   <-38,    47,   <-27,    45
                .byte   <-12,    40,   <-12,    40,    15,    45,    15
-; f0p1
-EN_TRANSPORTER_DAMAGED_S1: .byte   132,   <-39,   <-4,     1,    30,    40,    15,    20
-               .byte   <-15
 
 ; ---- ALIEN_TOWER ----
 EN_ALIEN_TOWER_PN     = 2      ; parts, the same in every frame
@@ -431,7 +428,7 @@ EN_ALIEN_TOWER_FN     = 1      ; authored frames
 EN_ALIEN_TOWER_AN     = 1      ; playlist steps - any number
 EN_ALIEN_TOWER_AHOLD  = 8      ; game frames one step lasts
 EN_ALIEN_TOWER_R      = 33      ; collision circle, collision units: radius 66 full-res px
-EN_ALIEN_TOWER_RBASE  = 128      ; its first row in EN_PLO/EN_PHI...
+EN_ALIEN_TOWER_RBASE  = 127      ; its first row in EN_PLO/EN_PHI...
 EN_ALIEN_TOWER_ABASE  = 34      ; ...and its first step in EN_ANIM
 ; f0p0
 EN_ALIEN_TOWER_S0: .byte   134,   <-75,     0,     0,   <-75,    75,     0,   <-75
@@ -504,7 +501,7 @@ EN_PLO:        .byte <EN_UFO_S0, <EN_UFO_S1, <EN_UFO_S2, <EN_UFO_S3, <EN_UFO_S4,
                .byte <EN_BASE_S4, <EN_BASE_S5, <EN_BASE_S6, <EN_BASE_S1, <EN_BASE_S2, <EN_BASE_S3
                .byte <EN_BASE_S10, <EN_BASE_S5, <EN_BASE_S6, <EN_BASE_S1, <EN_BASE_S2, <EN_BASE_S3
                .byte <EN_BASE_S4, <EN_BASE_S11, <EN_EMP_MINE_S0, <EN_EMP_MINE_S1, <EN_EMP_MINE_S2, <EN_TRANSPORTER_S0
-               .byte <EN_TRANSPORTER_DAMAGED_S0, <EN_TRANSPORTER_DAMAGED_S1, <EN_ALIEN_TOWER_S0, <EN_ALIEN_TOWER_S1
+               .byte <EN_TRANSPORTER_DAMAGED_S0, <EN_ALIEN_TOWER_S0, <EN_ALIEN_TOWER_S1
 EN_PHI:        .byte >EN_UFO_S0, >EN_UFO_S1, >EN_UFO_S2, >EN_UFO_S3, >EN_UFO_S4, >EN_UFO_S0
                .byte >EN_UFO_S1, >EN_UFO_S5, >EN_UFO_S6, >EN_UFO_S4, >EN_UFO_S0, >EN_UFO_S1
                .byte >EN_UFO_S7, >EN_UFO_S8, >EN_UFO_S4, >EN_UFO_S0, >EN_UFO_S1, >EN_UFO_S9
@@ -526,7 +523,7 @@ EN_PHI:        .byte >EN_UFO_S0, >EN_UFO_S1, >EN_UFO_S2, >EN_UFO_S3, >EN_UFO_S4,
                .byte >EN_BASE_S4, >EN_BASE_S5, >EN_BASE_S6, >EN_BASE_S1, >EN_BASE_S2, >EN_BASE_S3
                .byte >EN_BASE_S10, >EN_BASE_S5, >EN_BASE_S6, >EN_BASE_S1, >EN_BASE_S2, >EN_BASE_S3
                .byte >EN_BASE_S4, >EN_BASE_S11, >EN_EMP_MINE_S0, >EN_EMP_MINE_S1, >EN_EMP_MINE_S2, >EN_TRANSPORTER_S0
-               .byte >EN_TRANSPORTER_DAMAGED_S0, >EN_TRANSPORTER_DAMAGED_S1, >EN_ALIEN_TOWER_S0, >EN_ALIEN_TOWER_S1
+               .byte >EN_TRANSPORTER_DAMAGED_S0, >EN_ALIEN_TOWER_S0, >EN_ALIEN_TOWER_S1
 ; === END GENERATED ===
 
         .popseg
