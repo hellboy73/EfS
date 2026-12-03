@@ -208,10 +208,12 @@ ms_win:
         sta     MSV,x
         lda     MSTAB+2,y               ; the goal...
         beq     @skip
+        phy                             ; (the step's offset, for ms_goal)
         ldy     MSV,x                   ; ...as it is, or its silent twin
-        bne     @say
+        bne     :+
         inc     a
-@say:   jsr     ms_say
+:       ply
+        jsr     ms_goal
         bra     @skip
 @ann:   jsr     ms_ann
         bra     @skip
@@ -292,12 +294,28 @@ ms_t0:  .byte   MS_PERIOD, MS_PERIOD + 7   ; the first reminder: B's is ~30 s be
 ; message in two parts (the user, 2026-12-01), queued together so that nothing
 ; comes between them. Keeps X and Y.
 ms_ann: lda     MSTAB+2,y
-        jsr     ms_say
+        jsr     ms_goal
         lda     ms_t0,x
         sta     MST,x
         lda     #1                      ; the next reminder is the silent one
         sta     MSV,x
         rts
+
+; ms_goal - A = a step's goal line, said. A MC_BOTH step has two goals: the rocks'
+; (its record's) and the enemies', IM_DEFEAT, the same voice or silent twin: A + 2.
+; Preserves X and Y.
+ms_goal:
+        pha
+        jsr     ms_say
+        lda     MSTAB,y
+        eor     #MC_BOTH
+        beq     @both
+        pla
+        rts
+@both:  pla
+        clc
+        adc     #IM_DEFEAT - IM_ROCKS
+        ; falls into ms_say
 
 ; ms_say - A = a message id, 0 = none. Preserves X and Y.
 ms_say: beq     @r

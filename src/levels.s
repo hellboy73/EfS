@@ -380,8 +380,8 @@ L8_N64      = 4
 L8_N32      = 8
 L8_N16      = 12
 L8_SEED     = $8B32
-L8_SHX      = $8000
-L8_SHY      = $2C00
+L8_SHX      = $C925
+L8_SHY      = $0C6F
 L8_SHHD     = 128
 L8_MISN     = 1
 L8_MPAR     = 0
@@ -398,14 +398,14 @@ L8_ZONE     = 3
 L8_FCAP     = 3
 
 ; level 9 - "9 THE WAY BACK"
-L9_N192     = 4
-L9_N128     = 6
+L9_N192     = 8
+L9_N128     = 8
 L9_N64      = 12
 L9_N32      = 12
 L9_N16      = 12
 L9_SEED     = $9C33
-L9_SHX      = $8000
-L9_SHY      = $8000
+L9_SHX      = $E3D7
+L9_SHY      = $CC12
 L9_SHHD     = 0
 L9_MISN     = 1
 L9_MPAR     = 0
@@ -419,17 +419,17 @@ L9_FF_X     = $8000
 L9_FF_Y     = $8000
 L9_FF_VIS   = 1
 L9_ZONE     = 2
-L9_FCAP     = 5
+L9_FCAP     = 8
 
 ; level 10 - "10 SIEGE"
-L10_N192    = 0
-L10_N128    = 2
-L10_N64     = 6
-L10_N32     = 8
+L10_N192    = 1
+L10_N128    = 9
+L10_N64     = 12
+L10_N32     = 10
 L10_N16     = 10
 L10_SEED    = $AD41
-L10_SHX     = $8000
-L10_SHY     = $A800
+L10_SHX     = $80BB
+L10_SHY     = $B075
 L10_SHHD    = 0
 L10_MISN    = 1
 L10_MPAR    = 0
@@ -443,19 +443,19 @@ L10_FF_X    = $8000
 L10_FF_Y    = $8000
 L10_FF_VIS  = 1
 L10_ZONE    = 1
-L10_FCAP    = 5
+L10_FCAP    = 10
 
 ; level 11 - "11 OPEN GROUND"
-L11_N192    = 6
+L11_N192    = 2
 L11_N128    = 10
 L11_N64     = 16
 L11_N32     = 16
 L11_N16     = 16
 L11_SEED    = $BE42
-L11_SHX     = $8000
-L11_SHY     = $8000
+L11_SHX     = $23D7
+L11_SHY     = $EE43
 L11_SHHD    = 0
-L11_MISN    = 1
+L11_MISN    = 3
 L11_MPAR    = 0
 L11_GTX     = $8000
 L11_GTY     = $2000
@@ -467,7 +467,7 @@ L11_FF_X    = $8000
 L11_FF_Y    = $8000
 L11_FF_VIS  = 1
 L11_ZONE    = 2
-L11_FCAP    = 5
+L11_FCAP    = 6
 
 ; level 12 - "12 GROUND ZERO"
 L12_N192    = 0
@@ -742,6 +742,8 @@ LVL8_ROCKS:
         .byte   $00, $80, $00, $64, 2, 2       ; 64C at 32768, 25600
         .byte   $00, $6C, $00, $7C, 3, 0       ; 32A at 27648, 31744
         .byte   $00, $90, $00, $9C, 3, 1       ; 32B at 36864, 39936
+        .byte   $9A, $D9, $4B, $43, 0, 3       ; 192D at 55706, 17227
+        .byte   $CB, $1B, $FA, $3B, 1, 2       ; 128C at 7115, 15354
 LVL8_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL8_FOES:
@@ -753,6 +755,7 @@ LVL8_FOES:
         .byte   $00, $28, $00, $D0, 128, 0, 0       ; GHOST UFO at 10240, 53248, holding its post
         .byte   $00, $E0, $00, $80, 130, 0, 0       ; GHOST PULSAR at 57344, 32768, holding its post
         .byte   $00, $1C, $00, $80, 128, 0, 0       ; GHOST UFO at 7168, 32768, holding its post
+        .byte   $B2, $DA, $ED, $42, 1, 0, 0       ; SPIDER at 55986, 17133, holding its post
 LVL8_FOES_END:
 L8_ROCKN    = (LVL8_ROCKS_END - LVL8_ROCKS) / 6
 L8_FOEN     = (LVL8_FOES_END - LVL8_FOES) / 7
@@ -762,7 +765,7 @@ L8_TOTAL    = L8_N192 + L8_N128 + L8_N64 + L8_N32 + L8_N16 + L8_ROCKN
 ; rocks: XL, XH, YL, YH, class, type - 6 bytes each, class 0..4 = 192..16
 LVL9_ROCKS:
         .byte   $00, $C0, $00, $40, 0, 0       ; 192A at 49152, 16384
-        .byte   $00, $40, $00, $C0, 1, 128       ; 128A ghost at 16384, 49152
+        .byte   $00, $40, $00, $C0, 1, 0       ; 128A at 16384, 49152
 LVL9_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL9_FOES:
@@ -780,6 +783,8 @@ LVL9_FOES:
         .byte   $00, $18, $00, $18, 128, 0, 0       ; GHOST UFO at 6144, 6144, holding its post
         .byte   $00, $E8, $00, $18, 130, 0, 0       ; GHOST PULSAR at 59392, 6144, holding its post
         .byte   $00, $18, $00, $E8, 128, 0, 0       ; GHOST UFO at 6144, 59392, holding its post
+        .byte   $E7, $BE, $F0, $64, 0, 32, 15       ; UFO at 48871, 25840, course 32 at 15 px/s
+        .byte   $1D, $54, $0F, $EA, 0, 32, 15       ; UFO at 21533, 59919, course 32 at 15 px/s
 LVL9_FOES_END:
 L9_ROCKN    = (LVL9_ROCKS_END - LVL9_ROCKS) / 6
 L9_FOEN     = (LVL9_FOES_END - LVL9_FOES) / 7
@@ -801,6 +806,16 @@ LVL10_FOES:
         .byte   $00, $40, $00, $58, 128, 0, 0       ; GHOST UFO at 16384, 22528, holding its post
         .byte   $00, $80, $00, $20, 128, 0, 0       ; GHOST UFO at 32768, 8192, holding its post
         .byte   $00, $B0, $00, $28, 130, 0, 0       ; GHOST PULSAR at 45056, 10240, holding its post
+        .byte   $1C, $23, $C8, $D9, 0, 32, 15       ; UFO at 8988, 55752, course 32 at 15 px/s
+        .byte   $BE, $E2, $58, $DC, 0, 192, 15       ; UFO at 58046, 56408, course 192 at 15 px/s
+        .byte   $68, $17, $A4, $90, 4, 0, 15       ; FREIGHTER at 5992, 37028, course 0 at 15 px/s
+        .byte   $6B, $79, $F0, $C4, 130, 32, 15       ; GHOST PULSAR at 31083, 50416, course 32 at 15 px/s
+        .byte   $72, $6E, $4E, $C5, 130, 32, 15       ; GHOST PULSAR at 28274, 50510, course 32 at 15 px/s
+        .byte   $4B, $83, $F0, $C4, 130, 32, 15       ; GHOST PULSAR at 33611, 50416, course 32 at 15 px/s
+        .byte   $88, $8D, $92, $C4, 130, 32, 15       ; GHOST PULSAR at 36232, 50322, course 32 at 15 px/s
+        .byte   $8E, $11, $DB, $16, 128, 32, 15       ; GHOST UFO at 4494, 5851, course 32 at 15 px/s
+        .byte   $AE, $C7, $B4, $AB, 132, 32, 0       ; WRECKED FREIGHTER at 51118, 43956, holding its post
+        .byte   $F9, $0A, $2D, $0F, 132, 112, 0       ; WRECKED FREIGHTER at 2809, 3885, holding its post
 LVL10_FOES_END:
 L10_ROCKN    = (LVL10_ROCKS_END - LVL10_ROCKS) / 6
 L10_FOEN     = (LVL10_FOES_END - LVL10_FOES) / 7
@@ -811,13 +826,17 @@ L10_TOTAL    = L10_N192 + L10_N128 + L10_N64 + L10_N32 + L10_N16 + L10_ROCKN
 LVL11_ROCKS:
         .byte   $00, $B4, $00, $58, 0, 128       ; 192A ghost at 46080, 22528
         .byte   $00, $4C, $00, $A8, 0, 129       ; 192B ghost at 19456, 43008
-        .byte   $00, $A8, $00, $C0, 1, 130       ; 128C ghost at 43008, 49152
+        .byte   $00, $A8, $00, $C0, 0, 130       ; 192C ghost at 43008, 49152
 LVL11_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL11_FOES:
         .byte   $00, $B4, $00, $58, 129, 0, 0       ; GHOST SPIDER at 46080, 22528, holding its post
         .byte   $00, $4C, $00, $A8, 129, 0, 0       ; GHOST SPIDER at 19456, 43008, holding its post
         .byte   $00, $A8, $00, $C0, 129, 0, 0       ; GHOST SPIDER at 43008, 49152, holding its post
+        .byte   $F0, $24, $E9, $CF, 128, 112, 0       ; GHOST UFO at 9456, 53225, holding its post
+        .byte   $55, $1A, $46, $D0, 128, 112, 0       ; GHOST UFO at 6741, 53318, holding its post
+        .byte   $74, $1F, $F0, $C4, 128, 112, 0       ; GHOST UFO at 8052, 50416, holding its post
+        .byte   $CA, $2A, $F0, $C4, 128, 112, 0       ; GHOST UFO at 10954, 50416, holding its post
         .byte   $00, $98, $00, $68, 2, 64, 40       ; PULSAR at 38912, 26624, course 64 at 40 px/s
         .byte   $00, $60, $00, $9C, 2, 192, 40       ; PULSAR at 24576, 39936, course 192 at 40 px/s
         .byte   $00, $68, $00, $60, 0, 0, 60       ; UFO at 26624, 24576, course 0 at 60 px/s
@@ -827,6 +846,10 @@ LVL11_FOES:
         .byte   $00, $30, $00, $D0, 128, 0, 0       ; GHOST UFO at 12288, 53248, holding its post
         .byte   $00, $80, $00, $E0, 130, 0, 0       ; GHOST PULSAR at 32768, 57344, holding its post
         .byte   $00, $E4, $00, $80, 130, 0, 0       ; GHOST PULSAR at 58368, 32768, holding its post
+        .byte   $42, $5D, $9F, $3D, 128, 112, 0       ; GHOST UFO at 23874, 15775, holding its post
+        .byte   $B5, $3C, $B4, $6B, 0, 112, 0       ; UFO at 15541, 27572, holding its post
+        .byte   $2C, $BE, $C3, $95, 0, 112, 0       ; UFO at 48684, 38339, holding its post
+        .byte   $9A, $19, $8B, $0F, 0, 112, 0       ; UFO at 6554, 3979, holding its post
 LVL11_FOES_END:
 L11_ROCKN    = (LVL11_ROCKS_END - LVL11_ROCKS) / 6
 L11_FOEN     = (LVL11_FOES_END - LVL11_FOES) / 7
