@@ -626,6 +626,7 @@ hof_frame:
 @p7:    lda     SCR_STATE               ; 7: the hold (the sign-up's and the gallery's own frames)
         cmp     #SC_HOF
         bne     @ent7
+        jsr     hof_ufo
         jsr     hof_dec
         beq     @demo
         jmp     title_fire
@@ -1297,6 +1298,116 @@ gal_beams:
         sta     OS_ARG+1
         jmp     API_GPU_DOTPOLYGON
 
+; -----------------------------------------------------------------------------
+; hof_ufo - a UFO's fly-by over the board's hold (the user, 2026-12-03): in from
+; the left, a figure eight in the gap between the table and the marquee, then
+; off at the top right corner. tools/hof_ufo_path.py draws the path - curves
+; only, the speed never constant - and samples it every 8 frames into hu_k;
+; here a straight line runs from key to key. The clock is the hold's own
+; (hof_dec counts HOFT down from HOF_HOLD), so it keeps no byte of state. It
+; banks with the way it goes across. Uses T0-T3 (the camera's T2/T3 are free
+; off the field).
+; -----------------------------------------------------------------------------
+HU_SCALE    = 96                ; its size: 128 is the gallery's 1:1 (the user: smaller)
+hof_ufo:
+        sec                             ; frames held: the key, and f within it
+        lda     #<HOF_HOLD
+        sbc     HOFTL
+        sta     T0
+        and     #7
+        sta     T2
+        lda     #>HOF_HOLD
+        sbc     HOFTH
+        .repeat 3
+        lsr     a
+        ror     T0
+        .endrepeat
+        ldx     T0
+        cpx     #HU_N - 1
+        bcs     @r                      ; flown off
+        jsr     hu_ax                   ; x: fb_y = 299 - x
+        sta     T0
+        sty     T1
+        sec
+        lda     #<299
+        sbc     T0
+        sta     PBUF+2
+        lda     #>299
+        sbc     T1
+        sta     PBUF+3
+        lda     T3                      ; the bank: the step across
+        sta     PBUF+4
+        lda     #HU_SCALE
+        sta     PBUF+5
+        txa                             ; y: fb_x = y
+        clc
+        adc     #HU_N
+        tax
+        jsr     hu_ax
+        sta     PBUF+0
+        sty     PBUF+1
+        lda     FRAME                   ; its lights, as in the gallery: 4 frames a step
+        lsr     a
+        lsr     a
+        and     #3
+        tax
+        lda     #EA_UFO
+        jmp     gal_draw
+@r:     rts
+
+; hu_ax - X = a key in hu_k, T2 = f: A/Y = the coordinate, p = (8*b0 + d*f)/4 - 40
+; for d = b1 - b0 (left in T3) - the key's b = (p + 40)/2, f/8 of the way on.
+hu_ax:  lda     hu_k+1,x
+        sec
+        sbc     hu_k,x
+        sta     T3
+        stz     T1
+        lda     hu_k,x
+        .repeat 3
+        asl     a
+        rol     T1
+        .endrepeat
+        ldy     T2
+        beq     @div
+@add:   clc                             ; + d, signed, f times
+        adc     T3
+        bcc     :+
+        inc     T1
+:       bit     T3
+        bpl     :+
+        dec     T1
+:       dey
+        bne     @add
+@div:   lsr     T1
+        ror     a
+        lsr     T1
+        ror     a
+        sec
+        sbc     #40
+        pha
+        lda     T1
+        sbc     #0
+        tay
+        pla
+        rts
+
+; tools/hof_ufo_path.py's output, as it printed it
+HU_N        = 74                ; keys, 8 frames each: 577 frames of flight from the hold's start
+hu_k:
+; x
+            .byte   0, 0, 0, 0, 0, 0, 12, 24, 35, 46, 56, 65, 74, 83, 91, 98
+            .byte   105, 111, 118, 124, 129, 134, 138, 141, 143, 145, 145, 144, 143, 140, 137, 133
+            .byte   128, 122, 116, 110, 103, 96, 89, 82, 75, 69, 64, 58, 54, 50, 48, 46
+            .byte   45, 45, 46, 48, 51, 55, 60, 65, 71, 77, 84, 91, 98, 106, 116, 126
+            .byte   136, 146, 154, 162, 168, 173, 178, 182, 185, 185
+; y
+            .byte   188, 188, 188, 188, 188, 188, 192, 194, 196, 197, 197, 197, 196, 194, 192, 190
+            .byte   188, 187, 185, 184, 184, 184, 185, 186, 188, 189, 191, 193, 195, 196, 197, 198
+            .byte   198, 197, 196, 195, 193, 191, 189, 188, 186, 185, 184, 184, 184, 185, 187, 188
+            .byte   190, 192, 194, 196, 197, 198, 198, 198, 197, 196, 194, 192, 190, 188, 184, 177
+            .byte   168, 156, 141, 124, 105, 84, 60, 35, 8, 5
+        .assert HOF_HOLD < 2048, error, "screens.s: hof_ufo's key is a byte of HOF_HOLD / 8"
+
 .if LSEL_ON
 ; -----------------------------------------------------------------------------
 ; lsel_frame - LEVEL SELECT: the five chapters and their fifteen levels, the
@@ -1954,19 +2065,16 @@ marquee:
         lda     SC_PTRH
         sta     T1
         ldy     #0
-@cp:    lda     (T0)
-        cmp     #SC_TERM
+@cp:    lda     (T0)                    ; past the end of the text the window
+        cmp     #SC_TERM                ;   is blank: it runs ONCE a title (the
+        beq     @sp                     ;   user - the demo would cut a second
+        inc     T0                      ;   round short), T0 staying on SC_TERM
         bne     @put
-        lda     #<SC_MSG                ; the window runs over the end of the
-        sta     T0                      ;   text and on round to its start
-        lda     #>SC_MSG
-        sta     T1
-        lda     (T0)
-@put:   sta     SC_BUF,y
-        inc     T0
-        bne     :+
         inc     T1
-:       iny
+        .byte   $2C                     ; (bit abs: over the space)
+@sp:    lda     #' '
+@put:   sta     SC_BUF,y
+        iny
         cpy     #SC_WIN
         bne     @cp
         lda     #0
@@ -1990,20 +2098,16 @@ marquee:
         bcc     @st
         sbc     #8                      ; (C is set - no borrow)
         pha
-        inc     SC_PTRL
-        bne     :+
-        inc     SC_PTRH
-:       lda     SC_PTRL
+        lda     SC_PTRL
         sta     T0
         lda     SC_PTRH
         sta     T1
         lda     (T0)
         cmp     #SC_TERM
+        beq     @nw                     ; at the end it stays there: all blank
+        inc     SC_PTRL
         bne     @nw
-        lda     #<SC_MSG
-        sta     SC_PTRL
-        lda     #>SC_MSG
-        sta     SC_PTRH
+        inc     SC_PTRH
 @nw:    pla
 @st:    sta     SC_SCRL
         rts

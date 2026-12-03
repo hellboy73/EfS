@@ -184,9 +184,9 @@ NLEVELS     = 16
 ;         or a dormant record (KIND +128) left in ROM. 0 = never
 ; -----------------------------------------------------------------------------
 ; level 0 - "SECTOR ZERO"
-L0_N192     = 6
+L0_N192     = 9
 L0_N128     = 12
-L0_N64      = 12
+L0_N64      = 24
 L0_N32      = 24
 L0_N16      = 30
 L0_SEED     = $3CA5
@@ -593,6 +593,11 @@ LVL0_FOES:
         .byte   $00, $60, $00, $B0, 0, 160, 50       ; UFO at 24576, 45056, course 160 at 50 px/s
         .byte   $F1, $15, $25, $89, 2, 0, 0       ; PULSAR at 5617, 35109, holding its post
         .byte   $ED, $42, $2F, $E0, 2, 32, 45       ; PULSAR at 17133, 57391, course 32 at 45 px/s
+        .byte   $00, $80, $00, $80, 0, 32, 50       ; UFO at 32768, 32768, course 32 at 50 px/s
+        .byte   $00, $C0, $00, $38, 0, 200, 55       ; UFO at 49152, 14336, course 200 at 55 px/s
+        .byte   $00, $B8, $00, $E8, 0, 128, 45       ; UFO at 47104, 59392, course 128 at 45 px/s
+        .byte   $00, $E8, $00, $48, 2, 0, 0       ; PULSAR at 59392, 18432, holding its post
+        .byte   $00, $40, $00, $98, 1, 0, 0       ; SPIDER at 16384, 38912, holding its post
 LVL0_FOES_END:
 L0_ROCKN    = (LVL0_ROCKS_END - LVL0_ROCKS) / 6
 L0_FOEN     = (LVL0_FOES_END - LVL0_FOES) / 7

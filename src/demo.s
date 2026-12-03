@@ -43,7 +43,11 @@
 ;      its price, the hunt again, and the chord once an enemy is within
 ;      DM_EMPR - well inside the ring's reach, so it takes somebody with it.
 ;   5. after the EMP the laser SWEEPS: lit with the nose up to DM_SWE off the
-;      target and turning, the turn held one way through the whole beam.
+;      target and turning, the turn held one way through the whole beam - and
+;      every kill from then on swaps the weapon (DF_ALT): some gun, some beam.
+;   always: a rock in the way (the nearest EDGE within DM_OBR pages, its
+;   middle DM_OBE brad either side of the nose) is aimed at and shot, not
+;   flown into - even with the target far beyond the weapon's reach.
 ;   and a teleport, once: toward an enemy far ahead (DM_TPD) with the laser
 ;   chosen - or from DM_TPT on, whatever else, with the price in the hold.
 ; A kill is the target enemy's slot found dead (FOEST), put down to the
@@ -90,6 +94,19 @@ DM_GUNE     = 3                 ; ...with the nose this many brad off it...
 DM_LSRE     = 6                 ; ...or this many: the turn sweeps the beam across
 DM_SWE      = 16                ; ...or, after the EMP, this many: a real sweep
 DM_HARD     = 40                ; brad off: a hard turn, taken slowly
+;   HUMAN, NOT PERFECT (the user, 2026-12-03: it played too well) - the rate
+;   of fire a third of the first cut's, and reflexes: a new target is looked
+;   at for DM_REACT frames before the stick answers, and the nose must sit on
+;   the mark for DM_AIMT frames before the trigger goes.
+DM_GCD      = 12                ; frames between gun shots (was 4)
+DM_LCD      = 66                ; frames from beam to beam (was ~22: the beam's
+                                ;   20 and the edge)
+DM_REACT    = 15                ; frames: a quarter second to react
+DM_AIMT     = 6                 ; frames on the mark before a shot
+DM_OBR      = 5                 ; pages: a rock's EDGE this near...
+DM_OBE      = 32                ; ...its middle this many brad off the nose: in
+                                ;   the way (a 192 at arm's length is 28 brad
+                                ;   wide either side of its middle)
 
 DT_ROCK     = 1                 ; DMTK: what the target is
 DT_FOE      = 2
@@ -99,6 +116,7 @@ DF_TP       = $02
 DF_EMP      = $04
 DF_GK       = $08               ; an enemy killed by the gun...
 DF_LK       = $10               ; ...and by the laser
+DF_ALT      = $20               ; after the EMP: the gun, flipped at every kill
         .assert DF_LK = DF_GK << 1, error, "demo.s: dm_think shifts DF_GK into DF_LK"
 
         .assert DM_SATB <= SATN_MAX && DM_SATB > SATN_ADD, error, "demo.s: a rock's bonus is the Saturnium past what satn_kill paid"
@@ -151,7 +169,17 @@ dm_frame:
         lda     #DM_BACK
         sta     DMODE
         lda     #SC_INTRO
-@leave: sta     SCR_STATE               ; FIELD -> SCREEN is this and nothing
+@leave: pha                             ; the effects PSG hushed: the screech's
+        ldy     #2                      ;   and the EMP's programs are in CODE6,
+:       phy                             ;   which the screens' code is about to
+        lda     #<dm_qp                 ;   overwrite - the sequencer would play
+        ldx     #>dm_qp                 ;   it as notes, for good. Tone voices
+        jsr     API_SFX_PLAY_PTR        ;   2..0 get a frame of silence here,
+        ply                             ;   which UICODE does not reach
+        dey
+        bpl     :-
+        pla
+        sta     SCR_STATE               ; FIELD -> SCREEN is this and nothing
         stz     SCR_PH                  ;   else (overlay.s): frame_body swaps
         stz     SCR_T                   ;   on the next frame
         rts
@@ -208,6 +236,9 @@ dm_arg: sta     OS_ARG+0                ; A = the cell, X = the line, Y = the
         lda     #>dm_mmt
         sta     OS_ARG+4
         rts
+dm_qp:      .byte   $00, 1, 45, 0, $FF  ; a tone, a frame, volume 0
+        .assert VOICE_GUN = 0 && VOICE_ROCK = 1 && VOICE_SHIP = 2, error, "demo.s: @leave hushes tone voices 2..0"
+        .assert __UICODE_RUN__ + __UICODE_SIZE__ <= dm_qp, error, "demo.s: UICODE now reaches dm_qp - the hush must live elsewhere"
 dm_mmt:     .byte   "DEMO MODE", 0
 dm_pft:     .byte   "PUSH FIRE", 0
         .assert >dm_mmt = >(dm_pft + 9), error, "demo.s: dm_arg wants both strings in one page"
@@ -224,6 +255,11 @@ DMPRV:      .res    1           ; ...and last frame
 DMSAT:      .res    1           ; SATN as last seen
 DMFLG:      .res    1           ; DF_*
 DMSW:       .res    1           ; the turn a sweeping beam holds
+DMCD:       .res    1           ; frames until the trigger is free again
+DMON:       .res    1           ; frames the nose has been on the mark
+DMRT:       .res    1           ; frames of reaction left on a new target
+DMOI:       .res    1           ; the nearest rock, any size...
+DMOD:       .res    1           ;   ...and its distance in pages
 DMMP:       .res    1           ; the macro: its next pair in dm_mac, 0 = none...
 DMMN:       .res    1           ;   frames left of the pair running...
 DMMB:       .res    1           ;   and its buttons
@@ -260,6 +296,7 @@ dm_init:
         sta     DMED
         sta     DMHD
         sta     DMRD
+        sta     DMOD
         lda     SATN
         sta     DMSAT
         rts
@@ -304,6 +341,16 @@ dm_think:
         beq     :+
         asl     a                       ; DF_LK
 :       tsb     DMFLG
+        lda     #DF_EMP                 ; the script done: every kill swaps
+        bit     DMFLG
+        beq     :+
+        eor     DMFLG                   ; (A = DF_EMP, set: DMFLG ^ DF_EMP ^
+        eor     #DF_EMP | DF_ALT        ;   DF_EMP ^ DF_ALT)
+        sta     DMFLG
+:       lda     DMT                     ; the rocks round the ship, every 4th
+        and     #3                      ;   frame
+        bne     :+
+        jsr     dm_near
 :       lda     DMT
         and     #15
         beq     @pick
@@ -311,6 +358,14 @@ dm_think:
         bcs     @keep
 @pick:  jsr     dm_pick
 @keep:  jsr     dm_decide
+        lda     DMRT                    ; a new target: a moment to see it, the
+        beq     :+                      ;   stick left as it was, no trigger
+        dec     DMRT
+        lda     DMPRV
+        and     #<~(JOY_FIRE | JOY_FIRE2)
+        sta     DMHLD
+        jmp     @btn
+:
         lda     DMFLG                   ; filling the hold: a hazard near is fled
         and     #DF_FULL
         ora     WEAPON
@@ -327,7 +382,23 @@ dm_think:
         lda     #9
         jsr     dm_tier
         bra     @btn
-@tgt:   lda     DMTK
+@tgt:   lda     DMOD                    ; a rock in the way: that first
+        cmp     #DM_OBR
+        bcs     @aim
+        ldx     DMOI
+        lda     #DT_ROCK
+        jsr     dm_bear
+        lda     FEANG
+        sec
+        sbc     HEAD
+        bpl     :+
+        eor     #$FF
+        inc     a
+:       cmp     #DM_OBE
+        bcs     @aim
+        lda     FEANG
+        bra     @go
+@aim:   lda     DMTK
         bne     :+
         lda     #8                      ; nothing to go for: on, straight
         jsr     dm_tier
@@ -335,7 +406,7 @@ dm_think:
 :       ldx     DMTI
         jsr     dm_bear
         lda     FEANG
-        jsr     dm_steer
+@go:    jsr     dm_steer
         lda     LSRN                    ; a beam burning after the EMP: the turn
         beq     :+                      ;   it was lit with, held through
         lda     #DF_EMP
@@ -410,32 +481,43 @@ dm_tier:
 
 ; dm_shoot - the weapon chosen, at the target, when the nose is on it.
 dm_shoot:
+        lda     DMCD                    ; a trigger finger, not a machine's: a
+        beq     :+                      ;   cool-down after every shot...
+        dec     DMCD
+:       ldy     #DM_GUNE                ; ...and the nose held on the mark for
+        lda     WEAPON                  ;   DM_AIMT frames first: the gun's
+        beq     @on                     ;   window, the beam's, or after the EMP
+        ldy     #DM_LSRE                ;   a sweep's
+        lda     #DF_EMP
+        bit     DMFLG
+        beq     @on
+        ldy     #DM_SWE
+@on:    cpy     DMAE
+        bcs     :+
+        stz     DMON                    ; off it: the aim starts over
+        rts
+:       inc     DMON
+        bne     :+
+        dec     DMON
+:       lda     DMON
+        cmp     #DM_AIMT
+        bcc     @r
+        lda     DMCD
+        bne     @r
+        ldy     #DM_GCD
         lda     WEAPON
         bne     @lsr
-        lda     DMAE
-        cmp     #DM_GUNE + 1
-        bcs     @r
         lda     DMDL
         cmp     #<DM_GUNR
         lda     DMDH
         sbc     #>DM_GUNR
         bcs     @r
-        lda     DMT                     ; an edge every fourth frame
-        and     #3
-        bne     @r
         bra     @fire
 @lsr:   lda     LSRN                    ; one beam at a time, and an edge
         bne     @r
         lda     DMPRV
         and     #JOY_FIRE
         bne     @r
-        ldy     #DM_LSRE                ; on target - or, after the EMP, a sweep
-        lda     #DF_EMP                 ;   away
-        bit     DMFLG
-        beq     :+
-        ldy     #DM_SWE
-:       cpy     DMAE
-        bcc     @r
         lda     DMDL
         cmp     #<DM_LSRR
         lda     DMDH
@@ -449,7 +531,9 @@ dm_shoot:
         bpl     :+
         lda     #JOY_LEFT
 :       sta     DMSW
-@fire:  lda     #JOY_FIRE
+        ldy     #DM_LCD
+@fire:  sty     DMCD
+        lda     #JOY_FIRE
         tsb     DMHLD
 @r:     rts
 
@@ -473,10 +557,12 @@ dm_decide:
         lda     #DF_FULL
         trb     DMFLG
 :       lda     DMFLG
-        and     #DF_FULL | DF_GK        ; the laser: full, and the gun has killed
-        cmp     #DF_FULL | DF_GK        ; C = both
+        and     #DF_FULL | DF_GK | DF_ALT  ; the laser: full, the gun has killed,
+        eor     #DF_FULL | DF_GK        ;   and not the gun's turn (DF_ALT)
+        cmp     #1                      ; C = not all that
         lda     #0
         rol     a
+        eor     #1
         cmp     WEAPON
         beq     @tp
         ldx     #M_WPN
@@ -677,10 +763,41 @@ dm_pick:
         sta     DMSKIP
 @none:  stz     DMTK
 @r:     rts
-@new:   sta     DMTI
+@new:   ldx     #DM_REACT
+        stx     DMRT
+        sta     DMTI
         sty     DMTK
         stz     DMTT
         rts
+
+; dm_near - the nearest live rock of any size, for the one in the way: by its
+; EDGE, the middle's distance less the radius (physics.s BODY_R, in pages) -
+; a 192's middle is 5 pages off when the ship is already against it.
+dm_near:
+        lda     #$FF
+        sta     DMOD
+        ldx     #0
+@l:     lda     OBJSHP,x
+        cmp     #SHP_DEAD
+        beq     @n
+        lda     OBJXH,x
+        ldy     OBJYH,x
+        jsr     dm_pg
+        ldy     OBJSHP,x
+        sec
+        sbc     dm_orad,y
+        bcs     :+
+        lda     #0                      ; inside the circle (the metric errs)
+:       cmp     DMOD
+        bcs     @n
+        sta     DMOD
+        stx     DMOI
+@n:     inx
+        cpx     #NOBJ
+        bne     @l
+        rts
+
+dm_orad:    .byte   (39*32+128)/256, (26*32+128)/256, (13*32+128)/256, (7*32+128)/256, (3*32+128)/256
 
 ; dm_pg - A / Y = a position's high bytes -> A = its distance from the ship in
 ; pages, max + min/2 (192 at most). X kept.

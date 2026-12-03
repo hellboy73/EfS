@@ -2962,7 +2962,9 @@ These are settled and should not be re-opened without a reason:
     FE_NEWGAME`), the normal staged load runs level `LV_DEMO` = 0, and after
     `DM_LEN` = 1810 frames (30 s) the demo goes back through `SC_INTRO`
     skipped -> TLOAD -> TITLE. One title / scroller / HOF / demo cycle is
-    ~4,560 frames (~75 s); the scroller always ends before the demo.
+    ~4,560 frames (~75 s); the scroller always ends before the demo, and it
+    runs ONCE a title - past its end the line stays blank, no second round
+    for the demo to cut (the user, 2026-12-03); the title restarts it.
     * **ZONE 4, the demo zone (`ZN_DEMO`, `WK_DEMO` = 3).** Its wall-slot
       tenant is the demo's code: `DMWALL` (slot A, 1,130 of 1,440 B - the AI)
       and `DMFRAME` (slot B, 245 of 1,208 B - the WS_* table, the frame hook,
@@ -2992,10 +2994,27 @@ These are settled and should not be re-opened without a reason:
       has killed; then, if there is time, the tank topped up on rocks and the
       EMP fired with an enemy within 24 pages (its reach is 62), so it takes
       somebody; after that the laser SWEEPS - lit up to 16 brad off the target
-      and the turn held one way through the 20-frame beam. A jump (double
+      and the turn held one way through the 20-frame beam; from then on
+      every kill swaps the weapon (gun <-> laser). Always: the nearest rock
+      whose EDGE is within 5 pages (the middle less BODY_R) and whose middle
+      is within 32 brad of the nose is aimed at and shot rather than rammed. Level 0 has 16 enemies (every slot). A jump (double
       FIRE2) at least once, at 18 s at the latest. A kill = the targeted slot
       found dead (FOEST). Steering by `foe_atan`, speed tier by distance.
+    * **Leaving the demo hushes the effects PSG** (tone voices 0-2 get a
+      one-frame silent program from DMFRAME): the screech's and the EMP's
+      programs live in CODE6, which UICODE overwrites, and a sequencer still
+      walking one played the screens' code as notes on the title.
     * **DEMO MODE** stands centred on background line 48 (the SCORE row's),
       laid again every 16 frames; PUSH FIRE blinks on the top line.
       Measured: gun kill 7 s, laser kill 9 s, EMP 12 s (two enemies), 0
       overrun frames; AI 1,130 B, frame 245 B.
+
+63. **A UFO flies over the HALL OF FAME board.** 2026-12-03 (the user): in
+    from the left, a figure eight in the gap between the table and the
+    marquee, then off over the board to the top right corner - curves only,
+    the speed never constant. `tools/hof_ufo_path.py` draws the path (Bezier
+    legs walked with a ramped speed, a lemniscate run evenly in its
+    parameter) and samples it every 8 frames into `hu_k` (148 B); screens.s
+    `hof_ufo` runs straight lines between the keys off the hold's own
+    countdown (no state) and draws the gallery's UFO with `gal_draw`, banked
+    by the step across. ~10 s of the 12 s hold; UICODE +302 B.
