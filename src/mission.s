@@ -606,7 +606,7 @@ MS_S8   = * - MSTAB                     ; 2-1: into the field, a look at the tow
         MSTEP   MC_EV,     EV_TOWER, IM_TOWER, IM_TWLOC, MA_CAP | 8  ; the UFO by the exit
         MSEND
 MS_S9   = * - MSTAB                     ; 5-2: the report wakes them (FCAP 0 until then)
-        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_CAP | 10
+        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_CAP | 12
         MSEND
         .assert * - MSTAB < 255, error, "mission.s: an offset into MSTAB is a byte"
 

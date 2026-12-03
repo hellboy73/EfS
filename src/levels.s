@@ -524,8 +524,8 @@ L14_N64     = 6
 L14_N32     = 10
 L14_N16     = 12
 L14_SEED    = $E152
-L14_SHX     = $8000
-L14_SHY     = $A800
+L14_SHX     = $55B4
+L14_SHY     = $E8FD
 L14_SHHD    = 0
 L14_MISN    = 1
 L14_MPAR    = 0
@@ -940,22 +940,47 @@ L13_TOTAL    = L13_N192 + L13_N128 + L13_N64 + L13_N32 + L13_N16 + L13_ROCKN
 ; level 14 - "14 THE RUINS"
 ; rocks: XL, XH, YL, YH, class, type - 6 bytes each, class 0..4 = 192..16
 LVL14_ROCKS:
+        .byte   $00, $38, $00, $50, 1, 0       ; 128A at 14336, 20480
+        .byte   $00, $C4, $00, $78, 1, 1       ; 128B at 50176, 30720
 LVL14_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL14_FOES:
-        .byte   $00, $80, $50, $65, 132, 128, 0       ; WRECKED FREIGHTER at 32768, 25936, holding its post
-        .byte   $00, $94, $00, $70, 132, 0, 0       ; WRECKED FREIGHTER at 37888, 28672, holding its post
-        .byte   $00, $60, $00, $88, 3, 0, 0       ; EMP MINE at 24576, 34816, holding its post
+        .byte   $00, $80, $F9, $74, 132, 128, 0       ; WRECKED FREIGHTER at 32768, 29945, holding its post
+        .byte   $C6, $98, $0B, $71, 132, 0, 0       ; WRECKED FREIGHTER at 39110, 28939, holding its post
+        .byte   $3A, $67, $C4, $73, 3, 0, 0       ; EMP MINE at 26426, 29636, holding its post
         .byte   $00, $A0, $00, $88, 3, 0, 0       ; EMP MINE at 40960, 34816, holding its post
         .byte   $00, $58, $00, $50, 3, 0, 0       ; EMP MINE at 22528, 20480, holding its post
-        .byte   $00, $A8, $00, $50, 3, 0, 0       ; EMP MINE at 43008, 20480, holding its post
-        .byte   $00, $80, $00, $C0, 3, 0, 0       ; EMP MINE at 32768, 49152, holding its post
+        .byte   $3C, $A1, $1D, $50, 3, 0, 0       ; EMP MINE at 41276, 20509, holding its post
+        .byte   $B3, $7F, $1A, $CE, 3, 0, 0       ; EMP MINE at 32691, 52762, holding its post
         .byte   $00, $40, $00, $B0, 3, 0, 0       ; EMP MINE at 16384, 45056, holding its post
+        .byte   $00, $A0, $00, $88, 0, 64, 80       ; UFO at 40960, 34816, course 64 at 80 px/s
+        .byte   $00, $60, $00, $78, 0, 192, 80       ; UFO at 24576, 30720, course 192 at 80 px/s
+        .byte   $00, $C0, $00, $B0, 0, 128, 60       ; UFO at 49152, 45056, course 128 at 60 px/s
+        .byte   $00, $50, $70, $94, 2, 0, 40       ; PULSAR at 20480, 38000, course 0 at 40 px/s
+        .byte   $00, $B0, $00, $68, 2, 64, 40       ; PULSAR at 45056, 26624, course 64 at 40 px/s
+        .byte   $00, $38, $00, $50, 1, 0, 0       ; SPIDER at 14336, 20480, holding its post
+        .byte   $00, $C4, $00, $78, 1, 0, 0       ; SPIDER at 50176, 30720, holding its post
         .byte   $00, $80, $00, $38, 128, 0, 0       ; GHOST UFO at 32768, 14336, holding its post
         .byte   $00, $C0, $00, $60, 128, 0, 0       ; GHOST UFO at 49152, 24576, holding its post
         .byte   $00, $40, $00, $68, 130, 0, 0       ; GHOST PULSAR at 16384, 26624, holding its post
         .byte   $00, $C4, $00, $B8, 128, 0, 0       ; GHOST UFO at 50176, 47104, holding its post
         .byte   $00, $30, $00, $30, 130, 0, 0       ; GHOST PULSAR at 12288, 12288, holding its post
+        .byte   $00, $80, $00, $20, 128, 0, 0       ; GHOST UFO at 32768, 8192, holding its post
+        .byte   $00, $28, $00, $58, 128, 0, 0       ; GHOST UFO at 10240, 22528, holding its post
+        .byte   $00, $D8, $00, $58, 128, 0, 0       ; GHOST UFO at 55296, 22528, holding its post
+        .byte   $00, $28, $00, $B0, 128, 0, 0       ; GHOST UFO at 10240, 45056, holding its post
+        .byte   $00, $D8, $00, $B0, 128, 0, 0       ; GHOST UFO at 55296, 45056, holding its post
+        .byte   $00, $60, $00, $30, 128, 0, 0       ; GHOST UFO at 24576, 12288, holding its post
+        .byte   $00, $A0, $00, $30, 128, 0, 0       ; GHOST UFO at 40960, 12288, holding its post
+        .byte   $00, $80, $70, $94, 128, 0, 0       ; GHOST UFO at 32768, 38000, holding its post
+        .byte   $00, $40, $00, $40, 130, 0, 0       ; GHOST PULSAR at 16384, 16384, holding its post
+        .byte   $00, $C0, $00, $40, 130, 0, 0       ; GHOST PULSAR at 49152, 16384, holding its post
+        .byte   $00, $20, $00, $88, 130, 0, 0       ; GHOST PULSAR at 8192, 34816, holding its post
+        .byte   $00, $E0, $00, $88, 130, 0, 0       ; GHOST PULSAR at 57344, 34816, holding its post
+        .byte   $00, $50, $00, $C4, 130, 0, 0       ; GHOST PULSAR at 20480, 50176, holding its post
+        .byte   $00, $B0, $00, $C4, 130, 0, 0       ; GHOST PULSAR at 45056, 50176, holding its post
+        .byte   $00, $70, $00, $70, 130, 0, 0       ; GHOST PULSAR at 28672, 28672, holding its post
+        .byte   $00, $90, $00, $70, 130, 0, 0       ; GHOST PULSAR at 36864, 28672, holding its post
 LVL14_FOES_END:
 L14_ROCKN    = (LVL14_ROCKS_END - LVL14_ROCKS) / 6
 L14_FOEN     = (LVL14_FOES_END - LVL14_FOES) / 7
