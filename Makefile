@@ -60,41 +60,8 @@ $(CART): $(DEPS)
 tunnel.bin: $(DEPS)
 	cl65 -g -t none -C cart.cfg -o $@ -Ln tunnel.lbl --asm-define TUNTEST=1 $(UNITS)
 
-# THE FORCE FIELD'S TEST LEVEL: a third image whose new game starts in level 2,
-# FORCE FIELD TEST (levels.s) - the trainer's FIRE2 on the other pad turns the
-# field visible / invisible. `make run-fftest`.
-fftest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln fftest.lbl --asm-define TUNTEST=0 --asm-define FFTEST=1 $(UNITS)
-
-run-fftest: fftest.bin
-	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart fftest.bin
-
-# THE GHOSTS' TEST LEVEL: a new game starts in level 3, GHOST TEST (levels.s) -
-# ghost rocks round the start and four dormant enemies ahead; the trainer's FIRE2
-# on the other pad wakes them (ghosts.s). `make run-ghtest`.
-ghtest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln ghtest.lbl --asm-define TUNTEST=0 --asm-define GHTEST=1 $(UNITS)
-
-run-ghtest: ghtest.bin
-	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart ghtest.bin
-
-# THE WRECKS' TEST LEVEL: a new game starts in level 4, WRECK TEST (levels.s) - the
-# human base wrecked (a segment gone, sparking), two wrecked freighters and a live
-# one going by. `make run-wrtest`.
-wrtest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln wrtest.lbl --asm-define TUNTEST=0 --asm-define WRTEST=1 $(UNITS)
-
-run-wrtest: wrtest.bin
-	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart wrtest.bin
-
-# THE SIEGE'S TEST LEVEL: level 5, SIEGE TEST - three UFOs round the human base go
-# for it while the ship is farther off (base.s bs_think); the ship starts to the
-# south. `make run-sgtest`.
-sgtest.bin: $(DEPS)
-	cl65 -g -t none -C cart.cfg -o $@ -Ln sgtest.lbl --asm-define TUNTEST=0 --asm-define SGTEST=1 $(UNITS)
-
-run-sgtest: sgtest.bin
-	./madsim.exe --tate --gpu roms/gpu_os.bin --cpu1 roms/cpu_os.bin --cart sgtest.bin
+# (The test levels' images - run-fftest, -ghtest, -wrtest, -sgtest - went with the
+# test levels, 2026-12-03.)
 
 # The tunnel's own bench (tools/tunnel_bench.py): seconds, on the tunnel image.
 tunnel-test: tunnel.bin

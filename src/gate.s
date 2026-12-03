@@ -668,7 +668,7 @@ sector_frame:
         sta     JOY1_PRESS,x            ;   on the next sector's first frame
         ldx     CURLEV                  ; the next sector - and after 5-3 round
         inx                             ;   to 1-1, the campaign's first
-        cpx     #NLEVELS                ;   (levels.s LV_FIRST)
+        cpx     #LV_END                 ;   (levels.s LV_FIRST)
         bcc     :+
         ldx     #LV_FIRST
 :       stx     CURLEV

@@ -528,7 +528,7 @@ ms_load:
 .endmacro
 
 MSTAB:
-        MSAREC  L0_MISN,  L0_MPAR
+        MSAREC  L0_MISN,  L0_MPAR           ; SECTOR ZERO
         MSAREC  L1_MISN,  L1_MPAR
         MSAREC  L2_MISN,  L2_MPAR
         MSAREC  L3_MISN,  L3_MPAR
@@ -538,20 +538,15 @@ MSTAB:
         MSAREC  L7_MISN,  L7_MPAR
         MSAREC  L8_MISN,  L8_MPAR
         MSAREC  L9_MISN,  L9_MPAR
-        MSAREC  L10_MISN, L10_MPAR
+        MSTEP   MC_FOES, L10_MPAR, IM_DEFBASE, IM_BASESEC, 0 ; 4-1: the base under siege
+                                        ;   says so, and BASE SECURED comes before
+                                        ;   EXIT GATE OPEN (the same pass opens it)
+        .assert L10_MISN = MS_FOES, error, "mission.s: 4-1's own track A record is MC_FOES"
         MSAREC  L11_MISN, L11_MPAR
         MSAREC  L12_MISN, L12_MPAR
         MSAREC  L13_MISN, L13_MPAR
         MSAREC  L14_MISN, L14_MPAR
-        MSTEP   MC_FOES, L15_MPAR, IM_DEFBASE, IM_BASESEC, 0 ; 4-1: the base under siege
-                                        ;   says so, and BASE SECURED comes before
-                                        ;   EXIT GATE OPEN (the same pass opens it)
-        .assert L15_MISN = MS_FOES, error, "mission.s: 4-1's own track A record is MC_FOES"
-        MSAREC  L16_MISN, L16_MPAR
-        MSAREC  L17_MISN, L17_MPAR
-        MSAREC  L18_MISN, L18_MPAR
-        MSAREC  L19_MISN, L19_MPAR
-        MSAREC  L20_MISN, L20_MPAR
+        MSAREC  L15_MISN, L15_MPAR
         .assert * - MSTAB = NLEVELS * MS_STEP, error, "mission.s: MSAREC is not one record a level"
 
 MS_S0   = * - MSTAB                     ; no track B
@@ -598,7 +593,7 @@ MS_S9   = * - MSTAB                     ; 5-2: the report wakes them (FCAP 0 unt
         .assert * - MSTAB < 255, error, "mission.s: an offset into MSTAB is a byte"
 
 ; LVL_MSO: the script of each level, by CURLEV (0..NLEVELS-1)
-LVL_MSO:    .byte   MS_S0, MS_S0, MS_S0, MS_S0, MS_S0, MS_S0    ; the test levels
+LVL_MSO:    .byte   MS_S0                                       ; SECTOR ZERO
             .byte   MS_S0, MS_S1, MS_S7                         ; 1-1 .. 1-3
             .byte   MS_S8, MS_S2, MS_S3                         ; 2-1 .. 2-3
             .byte   MS_S4, MS_S5, MS_S0                         ; 3-1 .. 3-3

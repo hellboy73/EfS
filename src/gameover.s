@@ -270,7 +270,7 @@ over_wait:
         lda     #0
 :       inc     a
         sta     HOFLV
-        lda     #NLEVELS + 1            ;   gone) - then MISSION FAILED: brief_frame's
+        lda     #LV_END + 1             ;   gone) - then MISSION FAILED: brief_frame's
         sta     CURLEV                  ;   17th picture, as the WIN is its 16th. FIRE
         stz     BRFNEW                  ;   there goes back to the title (screens.s)
         lda     #SC_BRIEF

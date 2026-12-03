@@ -133,30 +133,10 @@ NOBJ        = 255               ; asteroid SLOTS. How many rocks a level puts
                                 ;   whole pages. Going past it means widening
                                 ;   every index in do_objects, physics.s and the
                                 ;   grid to 16 bits.
-.ifndef FFTEST
-FFTEST        = 0               ; 1: a new game starts in the force field's test
-.endif                          ;   level (make run-fftest)
-.ifndef GHTEST
-GHTEST        = 0               ; 1: ...in the ghosts' test level (make run-ghtest)
-.endif
-.ifndef WRTEST
-WRTEST        = 0               ; 1: ...in the wrecks' test level (make run-wrtest)
-.endif
-.ifndef SGTEST
-SGTEST        = 0               ; 1: ...in the siege's test level (make run-sgtest)
-.endif
-.if FFTEST
-START_LEVEL = 2                 ; FORCE FIELD TEST (levels.s)
-.elseif GHTEST
-START_LEVEL = 3                 ; GHOST TEST (levels.s)
-.elseif WRTEST
-START_LEVEL = 4                 ; WRECK TEST (levels.s)
-.elseif SGTEST
-START_LEVEL = 5                 ; SIEGE TEST (levels.s)
-.else
-START_LEVEL = 0                 ; MINING ZONE
-.endif
-LSEL_ON = (!(FFTEST || GHTEST || WRTEST || SGTEST))
+; The test levels (FFTEST, GHTEST, WRTEST, SGTEST) are gone, 2026-12-03.
+START_LEVEL = 0                 ; SECTOR ZERO, the demo's (levels.s LV_DEMO) - read
+                                ;   only by a build without the select
+LSEL_ON = 1
                                 ; 1: the title's FIRE opens the SECTOR SELECT
                                 ;   (screens.s) and a new game starts in the
                                 ;   sector picked there - START_LEVEL is then

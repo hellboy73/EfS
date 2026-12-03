@@ -3545,7 +3545,7 @@ tunnel_frame:
         stz     SCR_T                   ;   flies the sector
         rts
 .else
-        cpx     #NLEVELS
+        cpx     #LV_END
         bcc     :+
         ldx     #LV_FIRST               ; after 5-3, 1-1 (levels.s)
 :       stx     CURLEV
