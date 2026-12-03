@@ -356,8 +356,8 @@ L7_N64      = 12
 L7_N32      = 12
 L7_N16      = 12
 L7_SEED     = $7A31
-L7_SHX      = $8000
-L7_SHY      = $8000
+L7_SHX      = $88C7
+L7_SHY      = $ECFC
 L7_SHHD     = 0
 L7_MISN     = 1
 L7_MPAR     = 0
@@ -371,7 +371,7 @@ L7_FF_X     = $8000
 L7_FF_Y     = $8000
 L7_FF_VIS   = 1
 L7_ZONE     = 2
-L7_FCAP     = 4
+L7_FCAP     = 6
 
 ; level 8 - "8 THE TOWER"
 L8_N192     = 0
@@ -706,6 +706,8 @@ L6_TOTAL    = L6_N192 + L6_N128 + L6_N64 + L6_N32 + L6_N16 + L6_ROCKN
 ; rocks: XL, XH, YL, YH, class, type - 6 bytes each, class 0..4 = 192..16
 LVL7_ROCKS:
         .byte   $00, $C4, $00, $C4, 0, 128       ; 192A ghost at 50176, 50176
+        .byte   $00, $A0, $00, $30, 0, 0       ; 192A at 40960, 12288
+        .byte   $0C, $88, $09, $C6, 1, 0       ; 128A at 34828, 50697
 LVL7_ROCKS_END:
 ; enemies: XL, XH, YL, YH, kind, heading, speed - 7 bytes each
 LVL7_FOES:
@@ -719,6 +721,10 @@ LVL7_FOES:
         .byte   $00, $28, $00, $D8, 130, 0, 0       ; GHOST PULSAR at 10240, 55296, holding its post
         .byte   $00, $28, $00, $28, 128, 0, 0       ; GHOST UFO at 10240, 10240, holding its post
         .byte   $00, $E0, $00, $E0, 128, 0, 0       ; GHOST UFO at 57344, 57344, holding its post
+        .byte   $00, $A0, $00, $30, 1, 0, 0       ; SPIDER at 40960, 12288, holding its post
+        .byte   $69, $88, $66, $C6, 1, 0, 0       ; SPIDER at 34921, 50790, holding its post
+        .byte   $D7, $E3, $42, $7D, 0, 0, 0       ; UFO at 58327, 32066, holding its post
+        .byte   $92, $24, $8B, $CF, 0, 0, 0       ; UFO at 9362, 53131, holding its post
 LVL7_FOES_END:
 L7_ROCKN    = (LVL7_ROCKS_END - LVL7_ROCKS) / 6
 L7_FOEN     = (LVL7_FOES_END - LVL7_FOES) / 7
