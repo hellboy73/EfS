@@ -1200,6 +1200,21 @@ them once rather than the game-over one alone.
   times, so a recording desyncs silently on the next tune. It wants a
   re-record tool, and a `preview.py` check that a replay still ends where it
   was recorded to.
+* **Plan, not built (the user, 2026-12-03): the attract DEMO is a short play of
+  the game with no player, and it gets a level of its own.** An extra *demo
+  level* in a special fourth ZONE, the **demo zone**: no base, no tower, no
+  ghosts, so the code and data those cost are free for the demo's own code.
+  In it the **rocks pay extremely well** - say 50% of the Saturnium tank a rock -
+  so jumps, the laser and the EMP can all be shown in a few seconds. **Every
+  enemy type is in it.** Two ways to fly it: (a) a **recording** (the scripted
+  replay above) or (b) **simple AI for the ship**, which plays by itself.
+  **Leaning to (b):** if the level has non-deterministic rocks a recording
+  will not hold, and (a) also desyncs on every physics tune (see the catch
+  above). **Screen of the demo level:** no HUD (no score, ships, HP), but the
+  **radar stays**; no speech and no messages in the top line - PUSH FIRE stays
+  there instead. **Open:** the AI's rules (what it shoots, when it jumps/EMPs,
+  how it avoids a rock) and its code size in the demo zone's room. Nothing is
+  built; settle when the attract panels are finished.
 * **The screens' code is not resident** — the run area and upper RAM have a few
   hundred bytes between them. The plan is CETAS's overlay (`states.s`
   `load_uicode`): screen code in its own banks, copied to `DEMO_RAM` at a
