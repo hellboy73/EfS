@@ -123,10 +123,10 @@ TW_DOWN     = 253               ; frames the EMP takes it down with rocks inside
                                 ;   4.2 s - the most a byte below TW_OFF holds
 TW_OFF      = $FE               ; TWST: off for good (no rock inside at the EMP) -
                                 ;   and only now can it be hurt (the user)
-TW_HP       = SPD_HP            ; ...its hit points then: a spider's, in TWSP
-TW_HSC      = 4 * SCORE_FOE_HIT ; the pay: four times a spider's (the user) - a
-TW_LSC      = 4 * LSR_FOE_SCORE ;   bullet's hit, a beam's frame, and the kill,
-TW_KSC      = 2 * SCORE_FOE_KILL ;  paid twice
+TW_HP       = 20*HIT_HP         ; 200 - twenty bullets (the user, 2026-12-04; was a spider's 150), in TWSP
+TW_HSC      = SCORE_FOE_HIT     ; the pay: any enemy's (the user, 2026-12-04; was four
+TW_LSC      = LSR_FOE_SCORE     ;   times a spider's) - a bullet's hit, a beam's
+TW_KSC      = SCORE_FOE_KILL    ;   frame, and the kill, once. The mission pays the rest
         .assert TW_DOWN < TW_OFF && TW_HP < 256 && TW_HSC < 256 && TW_KSC < 256, error, "ffield.s: the tower's numbers outgrew a byte"
 TW_SPK0     = 15                ; frames between sparks, dead: TW_SPK0 + 0..31,
 TW_SPKJ     = 31                ;   about half a second, irregular
@@ -1448,8 +1448,6 @@ tw_hit:
         lda     #$01
         sta     TWSP                    ; the first spark next frame
         tya
-        jsr     score_add
-        lda     #TW_KSC
         jsr     score_add
         lda     #TW_KSC
         jsr     score_add

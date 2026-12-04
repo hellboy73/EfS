@@ -1883,7 +1883,7 @@ These are settled and should not be re-opened without a reason:
     sector can be won back in the tunnel that follows it, and only there.
     Ships lost in earlier sectors come back only as **a ship for points** (an
     extra life at score thresholds). ~~The count never goes above five~~ -
-    superseded 2026-10-15 (the user): **an EXTRA SHIP every 20,000 points**
+    superseded 2026-10-15 (the user): **an EXTRA SHIP every 25,000 points (20,000 until 2026-12-04; `score_key`)**
     (`score_add`, hud_game.s), with `EXTRA SHIP BONUS` on the bar, spoken, and it
     takes a good game PAST five, up to 9 (`LIVES_MAX`: LIVES is one digit). The
     extra ship is a new ship AND a new pilot: `LVSTART` goes up with it, so the
@@ -2549,13 +2549,13 @@ These are settled and should not be re-opened without a reason:
         (`TW_OFF`, the user, 2026-11-28) - dotted, the whole shape, the field
         gone for the sector - and only now can it be HURT.
       - **Off for good, it is a target** with a spider's hit points (`TW_HP` =
-        `SPD_HP`, 150, kept in `TWSP`): a player's bullet takes `SHOT_DMG` (in
+        `SPD_HP`, 200 since 2026-12-04, kept in `TWSP`): a player's bullet takes `SHOT_DMG` (in
         `ff_shot_p`, where the bullet already ends on it), the laser `LSR_DMG` a
         frame (`WS_LASER`, a tenth vector, from `lsr_foes`: its circle on the
         screen against the beam, `lsr_hit`). Each hit is the rock tap and pays
-        four times a spider's (`TW_HSC` 200 a bullet, `TW_LSC` 80 a beam frame);
-        the last one kills it: `TW_KSC` twice (400, four times
-        `SCORE_FOE_KILL`), the flash, the break shake and `SE_TWDIE_N`. DEAD
+        an enemy's (`TW_HSC` 50 a bullet, `TW_LSC` 20 a beam frame - the user, 2026-12-04;
+        it was four times a spider's); the last one kills it: `TW_KSC` once (100,
+        `SCORE_FOE_KILL`; the mission pays the rest), the flash, the break shake and `SE_TWDIE_N`. DEAD
         (`$FF`): dotted without its last part (`TW_MASK`), a blaster's puff
         (`expl_at`) every 15-46 frames from that part's middle (`TW_GAP`,
         `TW_SR`), turning with it. Still a wall in every state.

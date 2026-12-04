@@ -14,7 +14,8 @@
 ; A STEP is MS_STEP bytes: COND (one of MC_*), PAR (its parameter), GOAL (an id:
 ; announced when the step begins and repeated every minute until it is done;
 ; 0 = none), DONE (an id said when it is done; 0 = none) and ACT (what happens
-; besides - RESERVED, nothing reads it yet: the flying finds, a wake-up).
+; besides - the flying finds, a wake-up) and REW (the pay, in HUNDREDS of points, 0 =
+; none: score_add, paid once when the step is done - the user, 2026-12-04).
 ;
 ; THE VOICE: a goal is SPOKEN when it begins; its reminders come every
 ; MS_PERIOD ticks (a tick is 256 frames, ~59 s) and only every second one is
@@ -61,6 +62,7 @@ MA_REPORT   = 4                 ; a FIND leaves the SHIP for the BASE (EV_BASE)
 MA_KLAX     = 5                 ; the discovery klaxon, and TIME STOPPED while it sounds (sfx.s)
 MA_CAP      = $80               ; + n: the enemy cap (ghosts.s FCAP) becomes n - a
                                 ;   sector held at FCAP 0 starts waking its reserve
+MA_CAPK     = $40               ; ...+ this: and the discovery klaxon too (n is then under 64)
 
 ; the event bits the hooks set in MSEV
 EV_FIND     = 1                 ; a find reached the ship (pickup.s pk_arrive)
@@ -71,7 +73,7 @@ EV_POD      = $40               ; not an event: the find is drawn as a capsule (
 EV_BASE     = $80               ; not an event: the find flies to the base (pk_aim,
                                 ;   BIT's N)
 
-MS_STEP     = 5
+MS_STEP     = 6
 MS_PERIOD   = 14                ; ticks between reminders: 14 * 256 / 60.317 = 59 s
 MS_END_ID   = $FF               ; a script's terminator; an offset: the track is finished
 MS_WAIT     = 7                 ; after a step: 7 skipped calls, the 8th acts = 64 frames, ~1 s
@@ -227,8 +229,13 @@ ms_win:
         jsr     ms_act
         ply
         plx
-@adv:
-        lda     #$FF
+@adv:   lda     MSTAB+5,y               ; the pay, hundreds
+        beq     :+
+        phx
+        tax
+        jsr     ms_pay
+        plx
+:       lda     #$FF
         sta     MST,x                   ; the next step announces itself
         txa
         beq     @fin                    ; track A has the one step
@@ -324,12 +331,26 @@ ms_say: beq     @r
         plx
 @r:     rts
 
+; ms_pay - X = hundreds of points onto the score. WCALL: score_add may queue EXTRA
+; SHIP BONUS, and indicate_msg is under the window. Keeps Y; clobbers A and X.
+ms_pay: lda     #100
+        WCALL   score_add
+        dex
+        bne     ms_pay
+        rts
+
 ; ms_act - A = MA_*, a finished step's action. Clobbers A, X, Y.
 ms_act: tax
         bpl     :+
         and     #$7F                    ; MA_CAP + n
+        pha
+        and     #$3F
         sta     FCAP
-        rts
+        pla
+        and     #MA_CAPK                ; MA_CAPK: the klaxon as well (5-2: the wreck seen)
+        beq     @cr
+        jmp     klx_start               ; tail
+@cr:    rts
 :       cmp     #MA_KLAX
         bne     :+
         jmp     klx_start               ; tail
@@ -489,11 +510,11 @@ mev_no: clc
 ; -----------------------------------------------------------------------------
 ms_load:
         lda     CURLEV
-        sta     MSI
-        asl     a                       ; track A's record: five bytes a level
-        asl     a
+        asl     a                       ; track A's record: MS_STEP (6) bytes a level
         adc     CURLEV
+        asl     a
         sta     MSI
+        .assert MS_STEP = 6, error, "mission.s: ms_load computes CURLEV * 6"
         ldx     CURLEV
         ldy     LVL_MSO,x               ; track B's script, if the level has one
         lda     MSTAB,y
@@ -535,78 +556,78 @@ ms_load:
 ; then the scripts of track B - MSTEP rows ending in MSEND - and LVL_MSO, which
 ; says which script a level has. Offsets are bytes: MSTAB must stay under 255.
 ; =============================================================================
-.macro  MSTEP   cond, par, goal, done, act
-        .byte   cond, par, goal, done, act
+.macro  MSTEP   cond, par, goal, done, act, rew
+        .byte   cond, par, goal, done, act, rew
 .endmacro
 .macro  MSEND
         .byte   MS_END_ID
 .endmacro
-.macro  MSAREC  m, p                    ; track A: the mission as one step. The goal says
-        .byte   m, p, ((m = MS_ROCKS) | (m = MS_BOTH)) * IM_ROCKS + (m = MS_FOES) * IM_DEFEAT, 0, 0
+.macro  MSAREC  m, p, rew               ; track A: the mission as one step. The goal says
+        .byte   m, p, ((m = MS_ROCKS) | (m = MS_BOTH)) * IM_ROCKS + (m = MS_FOES) * IM_DEFEAT, 0, 0, rew
 .endmacro
 
 MSTAB:
-        MSAREC  L0_MISN,  L0_MPAR           ; SECTOR ZERO
-        MSAREC  L1_MISN,  L1_MPAR
-        MSAREC  L2_MISN,  L2_MPAR
-        MSAREC  L3_MISN,  L3_MPAR
-        MSAREC  L4_MISN,  L4_MPAR
-        MSAREC  L5_MISN,  L5_MPAR
-        MSAREC  L6_MISN,  L6_MPAR
-        MSAREC  L7_MISN,  L7_MPAR
-        MSAREC  L8_MISN,  L8_MPAR
-        MSAREC  L9_MISN,  L9_MPAR
-        MSTEP   MC_FOES, L10_MPAR, IM_DEFBASE, IM_BASESEC, 0 ; 4-1: the base under siege
+        MSAREC  L0_MISN,  L0_MPAR, 0           ; SECTOR ZERO
+        MSAREC  L1_MISN,  L1_MPAR, 10
+        MSAREC  L2_MISN,  L2_MPAR, 5
+        MSAREC  L3_MISN,  L3_MPAR, 5
+        MSAREC  L4_MISN,  L4_MPAR, 5
+        MSAREC  L5_MISN,  L5_MPAR, 5
+        MSAREC  L6_MISN,  L6_MPAR, 10
+        MSAREC  L7_MISN,  L7_MPAR, 5
+        MSAREC  L8_MISN,  L8_MPAR, 5
+        MSAREC  L9_MISN,  L9_MPAR, 10
+        MSTEP   MC_FOES, L10_MPAR, IM_DEFBASE, IM_BASESEC, 0, 15 ; 4-1: the base under siege
                                         ;   says so, and BASE SECURED comes before
                                         ;   EXIT GATE OPEN (the same pass opens it)
         .assert L10_MISN = MS_FOES, error, "mission.s: 4-1's own track A record is MC_FOES"
-        MSAREC  L11_MISN, L11_MPAR
-        MSAREC  L12_MISN, L12_MPAR
-        MSAREC  L13_MISN, L13_MPAR
-        MSAREC  L14_MISN, L14_MPAR
-        MSAREC  L15_MISN, L15_MPAR
+        MSAREC  L11_MISN, L11_MPAR, 10
+        MSAREC  L12_MISN, L12_MPAR, 5
+        MSAREC  L13_MISN, L13_MPAR, 10
+        MSAREC  L14_MISN, L14_MPAR, 5
+        MSAREC  L15_MISN, L15_MPAR, 10
         .assert * - MSTAB = NLEVELS * MS_STEP, error, "mission.s: MSAREC is not one record a level"
 
 MS_S0   = * - MSTAB                     ; no track B
         MSEND
 MS_S1   = * - MSTAB                     ; 1-2: the teleport
-        MSTEP   MC_SATN,   0, IM_SMALL, IM_TPAV, 0
-        MSTEP   MC_TELEP,  0, IM_TPDO,  0,       0
+        MSTEP   MC_SATN,   0, IM_SMALL, IM_TPAV, 0, 2
+        MSTEP   MC_TELEP,  0, IM_TPDO,  0,       0, 2
         MSEND
 MS_S2   = * - MSTAB                     ; 2-2: the laser
-        MSTEP   MC_LSR,    0, IM_PULSAR, 0, 0
-        MSTEP   MC_LSRUSE, 0, IM_LSRUSE, 0, 0
+        MSTEP   MC_LSR,    0, IM_PULSAR, 0, 0, 2
+        MSTEP   MC_LSRUSE, 0, IM_LSRUSE, 0, 0, 2
         MSEND
 MS_S3   = * - MSTAB                     ; 2-3: the report to the base
-        MSTEP   MC_FOES,   0, IM_DEFEAT, 0, 0
-        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_REPORT  ; the report leaves the ship...
-        MSTEP   MC_EV,     EV_FIND, 0, IM_DELIV, 0     ; ...and lands in the base
+        MSTEP   MC_FOES,   0, IM_DEFEAT, 0, 0, 0
+        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_REPORT, 0  ; the report leaves the ship...
+        MSTEP   MC_EV,     EV_FIND, 0, IM_DELIV, 0, 5     ; ...and lands in the base
         MSEND
 MS_S4   = * - MSTAB                     ; 3-1: the EMP
-        MSTEP   MC_EMP,    0, IM_MINE, 0, 0
-        MSTEP   MC_EMPUSE, 0, IM_EMPUSE, 0, 0
+        MSTEP   MC_EMP,    0, IM_MINE, 0, 0, 2
+        MSTEP   MC_EMPUSE, 0, IM_EMPUSE, 0, 0, 2
         MSEND
 MS_S5   = * - MSTAB                     ; 3-2: the tower gives up its pilots
-        MSTEP   MC_TWDOWN, 0, IM_TWOFF, 0, MA_POD
-        MSTEP   MC_EV,     EV_FIND, 0, IM_PILOTS, MA_LIVES
+        MSTEP   MC_TWDOWN, 0, IM_TWOFF, 0, MA_POD, 5
+        MSTEP   MC_EV,     EV_FIND, 0, IM_PILOTS, MA_LIVES, 5
         MSEND
 MS_S6   = * - MSTAB                     ; 4-3: the tower's data
-        MSTEP   MC_ROCKS,  2, IM_BIGROCK, 0, 0
-        MSTEP   MC_TWDOWN, 0, IM_TWOFF, IM_TWDIS, 0
-        MSTEP   MC_TWDEAD, 0, IM_TWKILL, 0, MA_FIND
-        MSTEP   MC_EV,     EV_FIND, 0, IM_DATA, 0
+        MSTEP   MC_ROCKS,  2, IM_BIGROCK, 0, 0, 5
+        MSTEP   MC_TWDOWN, 0, IM_TWOFF, IM_TWDIS, 0, 5
+        MSTEP   MC_TWDEAD, 0, IM_TWKILL, 0, MA_FIND, 10
+        MSTEP   MC_EV,     EV_FIND, 0, IM_DATA, 0, 5
         MSEND
 MS_S7   = * - MSTAB                     ; 1-3: the ghost rocks
-        MSTEP   MC_GHOST,  0, IM_ANOM, IM_ANFND, MA_KLAX   ; found: the klaxon, time stands, THEN the line
-        MSTEP   MC_GHOST,  1, IM_GHROCK, 0, 0
+        MSTEP   MC_GHOST,  0, IM_ANOM, IM_ANFND, MA_KLAX, 5   ; found: the klaxon, time stands, THEN the line
+        MSTEP   MC_GHOST,  1, IM_GHROCK, 0, 0, 5
         MSEND
 MS_S8   = * - MSTAB                     ; 2-1: into the field, a look at the tower
-        MSTEP   MC_EV,     EV_FFHIT, IM_EXPLORE, 0, MA_KLAX  ; the field touched: klaxon, time stands, no TASK COMPLETED
-        MSTEP   MC_NEAR,   $80 | 44, IM_TPFF, 0, 0     ; inside: the square in R's circle
-        MSTEP   MC_EV,     EV_TOWER, IM_TOWER, IM_TWLOC, MA_CAP | 8  ; the UFO by the exit
+        MSTEP   MC_EV,     EV_FFHIT, IM_EXPLORE, 0, MA_KLAX, 2  ; the field touched: klaxon, time stands, no TASK COMPLETED
+        MSTEP   MC_NEAR,   $80 | 44, IM_TPFF, 0, 0, 5     ; inside: the square in R's circle
+        MSTEP   MC_EV,     EV_TOWER, IM_TOWER, IM_TWLOC, MA_CAP | 8, 0  ; the UFO by the exit
         MSEND
 MS_S9   = * - MSTAB                     ; 5-2: the report wakes them (FCAP 0 until then)
-        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_CAP | 12
+        MSTEP   MC_NEAR,  12, IM_REPORT, 0, MA_CAP | MA_CAPK | 12, 5
         MSEND
         .assert * - MSTAB < 255, error, "mission.s: an offset into MSTAB is a byte"
 

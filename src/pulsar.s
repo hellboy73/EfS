@@ -60,7 +60,7 @@
 ; =============================================================================
 
 ; --- tunables - physics.md 11 --------------------------------------------------
-PLS_HP      = 5*HIT_HP          ; five bullets - and it jumps away from each
+PLS_HP      = 6*HIT_HP          ; 60 - six bullets (the user, 2026-12-04; was 5) - and it jumps away from each
 PLS_SPIN    = $0080             ; brad a frame, 8.8: half a brad, a turn in
                                 ;   ~8.5 s
 PLS_FRAMES  = 10                ; game frames one shot burns, its animation

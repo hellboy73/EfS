@@ -410,7 +410,7 @@ Integration is every frame for every UFO.
 | name | meaning | value |
 |---|---|---|
 | `FOE_R` | the UFO's collision radius, collision units | **9** (18 full-res px) **(TBM)**; the shape is 1.25x the first one — at 1x (radius 7) it was too small next to the ship to hit, at 1.5x (11) too big |
-| `FOE_HP` | hit points | **30** = 3 × `HIT_HP`: three bullets, or 15 frames of laser |
+| `FOE_HP` | hit points | **40** = 4 × `HIT_HP`: four bullets, or 10 frames of laser (a press of 20 frames takes 80) |
 | `FSH_DMG` | what its bullet takes off the ship or a rock | **10** = `HIT_HP`, one ordinary hit |
 | `FOE_SEE` | sight | **6400** world units — the resting screen's height |
 | `FOE_LOSE` | it gives up the chase past this | **12800** — twice the sight |
@@ -598,7 +598,7 @@ against it, and now the gun drives it away while the laser finishes it.
 
 | name | meaning | value |
 |---|---|---|
-| `PLS_HP` | hit points | **50** — five bullets **(TBM)** |
+| `PLS_HP` | hit points | **60** — six bullets **(TBM)** |
 | `PLS_SPIN` | spin, brad a frame, 8.8 | **$0080** — half a brad, a turn in ~8.5 s **(TBM)** |
 | `PLS_ARM` | full-res px from the centre to each end of the frame-0 bar | **15** — `EN_PULSAR_S0` |
 | `PLS_AIM` | full-res px added to the ship's circle for the decision to fire | **24** **(TBM)** |
@@ -668,7 +668,7 @@ mover keeps the side its centre was on before its step.
 | `TW_PM` | pages from the centre, both axes, inside which `ff_f` measures the tower | 12 |
 | `TW_SPIN` | frames a brad of the tower's turn (a turn in 17 s) | 4 |
 | `TW_DOWN` | frames the EMP takes the tower and the field down with a rock inside (TBM) | 253 (4.2 s) |
-| `TW_HP` | the tower's hit points once the EMP has switched it off for good: a spider's (`SPD_HP`) | 150 |
+| `TW_HP` | the tower's hit points once the EMP has switched it off for good: **20 × `HIT_HP`** (was a spider's 150) | 200 |
 | `TW_SPK0` + 0..`TW_SPKJ` | frames between a dead tower's sparks | 15 + 0..31 |
 
 The ship's response is the EMP mine's: `P = 1.75 vn` against an immovable

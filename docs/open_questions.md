@@ -1525,7 +1525,7 @@ the Saturnium collected in this passage, never a pod. Open:
   L1 clean ice, L2 a silhouette that flickers and is gone, L3 wrecks of SRVs, L4 shadows
   pacing the ship, L5 the tunnel folding back on itself.
 * Its music (none now; the effects stay as they are).
-* ~~The ship for points~~ - settled 2026-10-15: every 20,000 points, up to 9 ships (11.45).
+* ~~The ship for points~~ - settled 2026-10-15: every 25,000 points (20,000 until 2026-12-04), up to 9 ships (11.45).
 * **Built 2026-10-13: the tunnel flies (`src/tunnel.s`, TUNCODE bank 10 -> TUNRAM, the third DEMO_RAM tenant).**
   Entered by flying into the exit gate, `make run-tunnel` / `run_tunnel.bat` boots straight into it
   (TUNTEST=1, FIRE skips to the rush), `make tunnel-test` = `tools/tunnel_bench.py` is its own bench (minutes

@@ -54,7 +54,7 @@
 ; =============================================================================
 
 ; --- tunables, TBM - the user's first guess, all in one place to retune ------
-EMPM_HP       = 60              ; ordinary hits before it drops the pickup
+EMPM_HP       = 60              ; HIT POINTS (not hits): 6 bullets, before it drops the pickup
                                  ;   instead of ever going off
 EMPM_DMG      = 25              ; hull cost of a hit, FLAT - ship_hurt_raw
                                  ;   (physics.s) skips the Saturnium armour

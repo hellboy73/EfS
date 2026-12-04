@@ -85,8 +85,8 @@ LIVES_START  = 3                          ; ships in hand at the start of a game
 LIVES_MAX    = 9                ; ...and so the most ships in hand: an EXTRA SHIP
                                 ;   (score_add) takes a good game past the three it
                                 ;   starts with (the user, 2026-10-15)
-SCORE_SHIP_D = SCORE_DIGITS - 5 ; an extra ship every 20,000 points: whenever the
-                                ;   ten-thousands digit turns over to an EVEN one
+SCORE_SHIP_D = SCORE_DIGITS - 5 ; an extra ship every 25,000 points (the user, 2026-12-04;
+                                ;   was 20,000): the ten-thousands digit, in score_key
 HUD_ROW1     = 46               ; LIVES and the hull bar
 HUD_ROW2     = 48               ; LEVEL and SCORE
 IND_ROW      = 2                ; the message bar - third text row from the top,
@@ -190,7 +190,7 @@ IM_TUN_POD4  = 22               ;   was lost), the rocks to avoid, the dust to
 IM_TUN_ROCKS = 23               ;   collect...
 IM_TUN_DUST  = 24
 IM_TUN_CLEAN = 25               ; ...and, in the rush, the bonus for no rock hit
-IM_EXTRA     = 26               ; an extra ship for 20,000 points (score_add)
+IM_EXTRA     = 26               ; an extra ship for 25,000 points (score_add)
 IM_NO_SATN   = 27               ; a teleport with too little Saturnium (satn.s)
 IM_ROCKS     = 28               ; THE SECTOR'S GOALS (mission.s): every one is said
 IM_ROCKS_Q   = 29               ;   when its step begins, and repeated each minute with
@@ -863,16 +863,39 @@ indicate_msg:
                                         ;  cold - one call per weapon change)
 
 ; -----------------------------------------------------------------------------
-; score_ship - score_add saw the ten-thousands digit turn over: an extra ship,
+; score_key - A = which 25,000 the score is in: 4 * the hundred-thousands digit (as
+; ASCII, so offset by a constant) + the quarter inside that 100,000. The quarter
+; is (2 * the ten-thousands digit + (the thousands digit >= 5)) div 5, i.e.
+; (the score in 5,000s) div 5, so no multiply and no binary score. Clobbers X.
+; -----------------------------------------------------------------------------
+score_key:
+        lda     SCORE + SCORE_SHIP_D - 1
+        asl     a
+        asl     a
+        tax                             ; X = 4 * the digit: the count starts there
+        lda     SCORE + SCORE_SHIP_D + 1
+        cmp     #'5'                    ; C = the thousands digit is 5 or more
+        lda     SCORE + SCORE_SHIP_D
+        rol     a                       ; 2 * ('0' + d) + C = $60 + 2d + C
+        sec
+        sbc     #$60
+:       cmp     #5
+        bcc     :+
+        sbc     #5                      ; (C set by the compare)
+        inx
+        bra     :-
+:       txa
+        rts
+
+; -----------------------------------------------------------------------------
+; score_ship - score_add saw the score pass a multiple of 25,000 (score_key's
+; value changed): an extra ship,
 ; while LIVES has a digit for it, and EXTRA SHIP BONUS. LVSTART goes up with it:
 ; a new ship and pilot, so the tunnel's pods still count only the ships lost.
 ; CODE4 runs above the tunnel's footprint in the run area, so the tunnel's own
 ; score_add calls reach it too. Clobbers A/X/Y (score_add restores them).
 ; -----------------------------------------------------------------------------
 score_ship:
-        lda     SCORE + SCORE_SHIP_D    ; only on 20,000s: the new digit even
-        lsr     a
-        bcs     @r
         lda     LIVES
         cmp     #LIVES_MAX
         bcs     @r
@@ -1108,10 +1131,9 @@ ind_build:
 ; Past 999,999 the score wraps. Six digits is what row 3 has room for beside the
 ; radar, and at 10 a hit and 50 a break that is a very long game.
 ;
-; AN EXTRA SHIP every 20,000 points (the user, 2026-10-15; 10,000 was too many):
-; when an add turns the ten-thousands digit over (one add is at most 255, so at
-; most once) to an even digit (score_ship: '0' is $30, so the ASCII's bit 0 is the
-; digit's), LIVES goes up
+; AN EXTRA SHIP every 25,000 points (the user, 2026-12-04; 20,000 from 2026-10-15,
+; 10,000 was too many): when an add changes score_key (one add is at most 255, so
+; it passes at most one multiple of 25,000), LIVES goes up
 ; to LIVES_MAX with EXTRA SHIP BONUS on the bar. LVSTART goes up with it, so the
 ; tunnel still flies a lifepod for every ship LOST in the sector - the extra ship
 ; is a new ship and a new pilot, not a rescue.
@@ -1120,7 +1142,7 @@ score_add:
         phx
         phy
         sta     HUD_N                   ; HUD_N = the carry into this digit
-        lda     SCORE + SCORE_SHIP_D    ; (the ten-thousands digit, before)
+        jsr     score_key               ; (which 25,000 it is in, before)
         pha
         ldx     #SCORE_DIGITS-1
 @dig:   lda     SCORE,x
@@ -1151,8 +1173,10 @@ score_add:
         sta     SCORE,x
         dex
         bpl     @dig
-        pla                             ; the ten-thousands digit turned over?
-        cmp     SCORE + SCORE_SHIP_D
+        jsr     score_key               ; a new 25,000?
+        sta     HUD_N
+        pla
+        cmp     HUD_N
         beq     @ret
         jsr     score_ship              ; (CODE4: bank 1 is full)
 @ret:   ply

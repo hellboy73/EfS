@@ -101,7 +101,7 @@ FOE_R       = 9                 ; the UFO's circle, collision units (32 world
                                 ;   Rounded UP from 8.75: it was 7 with a shape
                                 ;   0.8 of this one, too small next to the ship
                                 ;   to hit; 1.5x that was too big, so 1.25x
-FOE_HP      = 3*HIT_HP          ; three bullets' worth (main.s HIT_HP)
+FOE_HP      = 4*HIT_HP          ; 40 - four bullets (the user, 2026-12-04; was 3)
 FSH_DMG     = HIT_HP            ; what a UFO's bullet takes off whatever it hits,
                                 ;   the ship or a rock - one ordinary hit
 FOE_SEE     = 400*16            ; sees within this: the resting screen's
