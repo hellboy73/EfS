@@ -79,21 +79,21 @@ ARE HERE. KEEP MOVING.
 
 # --- CHAPTER 4: SIEGE ------------------------------------------------------
 
-[4-1] SIEGE                             (picture: a laser kills a transport)
+[4-1] REPRISAL                           (picture: a laser kills a transport)
 THEY STRIKE OUR BASE. DEFEND IT.
 UFOS AND PULSARS ARE ON US, AND SOME
 OF THEM FLEE THROUGH THE GATE.
 LET THEM GO IF YOU MUST, BUT DO NOT
 LET THEM FINISH THE JOB.
 
-[4-2] OPEN GROUND                       (picture: our laser kills a driller)
+[4-2] COUNTERSTRIKE                     (picture: our laser kills a driller)
 NOW WE HIT BACK. THEY SIT IN ROCKS
 OUT HERE AS WELL AS IN THE VOID.
 THE WAVES ARE BACK, EACH KILL
 REPLACED BY ANOTHER WAKING UP.
 FIND A WAY THROUGH.
 
-[4-3] GROUND ZERO                       (picture: two mines, Saturn)
+[4-3] THE SOURCE                     (picture: two mines, Saturn)
 THE SOURCE IS RINGED WITH MINES AND
 GUARDED BY MANY OF THEM.
 CLEAR THE ROCKS INSIDE THE FIELD,
@@ -116,7 +116,7 @@ OUT WHEN YOU FIND THE WRECKAGE.
 THERE IS NOTHING TO RETURN TO.
 GET OUT OF THE RINGS, TO TITAN.
 
-[5-3] THE RINGS                         (picture: eight UFOs over the rings)
+[5-3] BREAKOUT                       (picture: eight UFOs over the rings)
 THIS IS ALL THEY HAVE.
 WAVE AFTER WAVE, ALL WAKING, ALL
 BETWEEN YOU AND THE EXIT.

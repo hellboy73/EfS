@@ -2865,7 +2865,7 @@ These are settled and should not be re-opened without a reason:
       were left (LEVELS 2,383 B); with the loader's tag code, 142 B.
     * **Numbering:** in the game "1-1" .. "5-3" (the select and the HUD,
       `LEVEL 1-1`); in the level editor the names are "11 PERIMETER" ..
-      "53 THE RINGS" (the user, 2026-11-30). The HUD's left field is cells
+      "53 BREAKOUT" (the user, 2026-11-30). The HUD's left field is cells
       0..9 (`C_RIGHT` 10), so the label is cut to `LEVEL` and the tag is cells
       5..8 - written once a sector by the loader (`gameover.s` `lb_state`,
       bank 8) into `HUD_L2`, never by `hud_build_row2`, because bank 1 had

@@ -424,12 +424,12 @@ IM_TUN_POD4_PH:
 
 ; IM_TUN_ROCKS (id 23) - "AVOID THE ROCKS": 15 phonemes, roughly 60 frames
 IM_TUN_ROCKS_PH:
-        .byte   SPK_SHORT  | SPK_PH_AX   ; AVOID   /@-vOId/
-        .byte   SPK_NORM   | SPK_PH_V
+        .byte   SPK_NORM   | SPK_PH_AX   ; AVOID   /@-vOId/
+        .byte   SPK_LONG   | SPK_PH_V
         .byte   SPK_STRESS | SPK_PH_AO
-        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_IH   ;   /I/ as in DESTROY: the glide of /OI/ is IH, not I
         .byte   SPK_NORM   | SPK_PH_CLZ
-        .byte   SPK_NORM   | SPK_PH_D
+        .byte   SPK_LONG   | SPK_PH_D
         .byte   SPK_NORM   | SPK_PH_PAU
         .byte   SPK_NORM   | SPK_PH_TH   ; THE
         .byte   SPK_SHORT  | SPK_PH_AX

@@ -85,12 +85,12 @@ alive; in the outer zone the first four are drawn ghosts.
 | 7 (3-1) | MINES | outer | foes | - | four mines in the open, two UFOs, a 192 ghost rock; four dormant | 4 |
 | 8 (3-2) | THE TOWER | void | foes | field | inside: 192s with drillers, 128s, 64s and 32s for the EMP + jump out; two UFOs outside; four dormant | 3 |
 | 9 (3-3) | THE WAY BACK | outer | foes | - | every kind: drillers on two rocks, UFO, pulsar, two mines; eight dormant | 5 |
-| 10 (4-1) | SIEGE | inner | foes | base under siege | no freighters; four UFOs round the base, two pulsars; four dormant | 5 |
-| 11 (4-2) | OPEN GROUND | outer | foes | - | denser rock (6/10/16/16/16), three ghost rocks with driller passengers; pulsar-heavy - unlike 33 | 5 |
-| 12 (4-3) | GROUND ZERO | void | foes | field | only 32s and 16s outside; big rocks inside with four drillers; a ring of six mines round the field; four dormant | 5 |
+| 10 (4-1) | REPRISAL | inner | foes | base under siege | no freighters; four UFOs round the base, two pulsars; four dormant | 5 |
+| 11 (4-2) | COUNTERSTRIKE | outer | foes | - | denser rock (6/10/16/16/16), three ghost rocks with driller passengers; pulsar-heavy - unlike 33 | 5 |
+| 12 (4-3) | THE SOURCE | void | foes | field | only 32s and 16s outside; big rocks inside with four drillers; a ring of six mines round the field; four dormant | 5 |
 | 13 (5-1) | RETREAT | outer | foes | - | three UFOs, a pulsar, two mines, a ghost rock; six dormant | 5 |
 | 14 (5-2) | THE RUINS | inner | foes | base wreck | two wrecked freighters, six mines; five dormant aliens | 4 |
-| 15 (5-3) | THE RINGS | outer | foes | - | the biggest pool: driller, three UFOs, two pulsars, two mines; eight dormant | 5 |
+| 15 (5-3) | BREAKOUT | outer | foes | - | the biggest pool: driller, three UFOs, two pulsars, two mines; eight dormant | 5 |
 
 To change: `tools/level_editor.py` (positions, seeds) or the numbers by hand.
 Bank 8 has 3,756 B left since the tunnel's picture moved out (`design_technical.md` 60).

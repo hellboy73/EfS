@@ -1629,12 +1629,12 @@ ls_l6:      .byte   "LEVEL 6: DEBRIEF", 0
 ls_l7:      .byte   "LEVEL 7: MINES", 0
 ls_l8:      .byte   "LEVEL 8: THE TOWER", 0
 ls_l9:      .byte   "LEVEL 9: THE WAY BACK", 0
-ls_l10:     .byte   "LEVEL 10: SIEGE", 0
-ls_l11:     .byte   "LEVEL 11: OPEN GROUND", 0
-ls_l12:     .byte   "LEVEL 12: GROUND ZERO", 0
+ls_l10:     .byte   "LEVEL 10: REPRISAL", 0
+ls_l11:     .byte   "LEVEL 11: COUNTERSTRIKE", 0
+ls_l12:     .byte   "LEVEL 12: THE SOURCE", 0
 ls_l13:     .byte   "LEVEL 13: RETREAT", 0
 ls_l14:     .byte   "LEVEL 14: THE RUINS", 0
-ls_l15:     .byte   "LEVEL 15: THE RINGS", 0
+ls_l15:     .byte   "LEVEL 15: BREAKOUT", 0
 ls_c1:      .byte   "CHAPTER 1: SENSOR ANOMALY", 0
 ls_c2:      .byte   "CHAPTER 2: CONTACT", 0
 ls_c3:      .byte   "CHAPTER 3: RESCUE", 0

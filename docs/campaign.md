@@ -31,7 +31,7 @@ moves between them. That settles the question left open in design_technical 52.
 | 4 | SIEGE | they come for the base; we go for the source | defending the base; the tower as a target | (HUNT's pursuit folded in) |
 | 5 | ESCAPE | nothing to return to; out of the rings, to Titan | nothing new — everything at once | ESCAPE |
 
-Alternatives, if a name does not sit right: 4 = REPRISAL or SOURCE; 3 = THE
+Sector names 4-1..4-3 and 5-3 were renamed 2026-12-04 (REPRISAL, COUNTERSTRIKE, THE SOURCE, BREAKOUT). Alternatives for the chapter: 4 = REPRISAL or SOURCE; 3 = THE
 TOWER. HUNT is retired as a chapter name: its mechanic (they find you and give
 chase) is what waves and sieges are in chapters 3-5.
 
@@ -105,9 +105,9 @@ design check, not code).
 
 | sector | zone | what happens | mission | working title |
 |---|---|---|---|---|
-| 4-1 | inner | **The aliens attack our base and we defend it.** Some flee through the gate. UFOs and pulsars here. | defend / foes | SIEGE |
-| 4-2 | outer | The way back, again: waves, each kill replaced, enemies waking from camouflage. | foes (waves) | OPEN GROUND |
-| 4-3 | void | **Third visit (tower C): the attempt to beat them at the source.** Mines round the field and many enemies. **Destroy the tower with the EMP, but first remove the rocks from inside** (so the EMP puts it off for good, and it can be shot) — there are drillers on them. **An artefact falls from the tower**: the map. It shows the aliens' numbers far beyond anything we can fight, so the war is lost and the only way is out. | tower dead, then the map picked up (the gate stays shut without it) | GROUND ZERO |
+| 4-1 | inner | **The aliens attack our base and we defend it.** Some flee through the gate. UFOs and pulsars here. | defend / foes | REPRISAL |
+| 4-2 | outer | The way back, again: waves, each kill replaced, enemies waking from camouflage. | foes (waves) | COUNTERSTRIKE |
+| 4-3 | void | **Third visit (tower C): the attempt to beat them at the source.** Mines round the field and many enemies. **Destroy the tower with the EMP, but first remove the rocks from inside** (so the EMP puts it off for good, and it can be shot) — there are drillers on them. **An artefact falls from the tower**: the map. It shows the aliens' numbers far beyond anything we can fight, so the war is lost and the only way is out. | tower dead, then the map picked up (the gate stays shut without it) | THE SOURCE |
 
 Needs: the base's scripted fall (A_KILLBASE) or defended-for-N-seconds
 (F10 `A_CLOCK`); enemies that flee through the visible gate (Open 5);
@@ -122,7 +122,7 @@ Needs: the base's scripted fall (A_KILLBASE) or defended-for-N-seconds
 |---|---|---|---|---|
 | 5-1 | outer | Fighting on the way back. | foes (waves) | RETREAT |
 | 5-2 | inner | **The bases and the transports are found destroyed, the area mined**, and the aliens appear once the wreckage is discovered. There is nothing to return to: **get out of Saturn's rings, to Titan.** | survive / reach the gate | THE RUINS |
-| 5-3 | outer | **The hardest fight**: many waves of aliens one after another, waking from sleep. The last sector. | foes (waves) → ENDING | THE RINGS |
+| 5-3 | outer | **The hardest fight**: many waves of aliens one after another, waking from sleep. The last sector. | foes (waves) → ENDING | BREAKOUT |
 
 Needs: base as a wreck (built for 4-3's fall; one more state of the same
 object); a mined zone-1 sector; the largest wave pool in 5-3 within the
