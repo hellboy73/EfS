@@ -2043,7 +2043,7 @@ These are settled and should not be re-opened without a reason:
       `make run-tunnel` (TUNTEST).
     * **THE ORDERS on the bar above the window**, shown and spoken as the blinder comes off,
       in this order: `BLASTER DISABLED`, `RESCUE THE LIFEPOD` / `RESCUE 2|3|4 LIFEPODS`
-      (none when no ship was lost), `AVOID THE ROCKS`, `COLLECT SATURNIUM DUST` - the
+      (none when no ship was lost), `MIND THE ROCKS`, `COLLECT SATURNIUM DUST` - the
       bar's whole queue (`IND_QMAX` 4); the first pod is born no sooner than 7.9 s in, after
       them. The ids are `IM_TUN_*` (hud_game.s), the voice `tools/mkspeech.py`; the tables
       `IND_LO`/`IND_HI` moved into the message bank (MSGDATA) to make room, so a new

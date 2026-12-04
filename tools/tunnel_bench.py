@@ -914,7 +914,7 @@ check("a lifepod gone past: PILOT LOST IN SPACE (after the line before it has ha
 cpu_mem[LIVES_A] = 5
 clear_rocks()
 # the orders as the blinder comes off, in order; one RESCUE line per pod count, none for no pod
-ORD = ["BLASTER DISABLED", "RESCUE 3 LIFEPODS", "AVOID THE ROCKS", "COLLECT SATURNIUM DUST"]
+ORD = ["BLASTER DISABLED", "RESCUE 3 LIFEPODS", "MIND THE ROCKS", "COLLECT SATURNIUM DUST"]
 def orders(pods):
     clear_rocks()
     call(cpu, LBL["indicate_reset"])

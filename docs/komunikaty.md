@@ -39,7 +39,7 @@ Stan: 2026-12-01. Źródła: `src/hud_game.s` (ids `IM_*`, kolejka), `tools/mksp
 | 17 IM_PILOT_LOST | PILOT LOST IN SPACE | **tak** | zwykły | tunnel.s | tunel |
 | 18 IM_TUN_GUN | BLASTER DISABLED | **tak** | zwykły | tunnel_hud.s | start tunelu, 1. rozkaz |
 | 19-22 IM_TUN_POD1-4 | RESCUE THE LIFEPOD / RESCUE 2-4 LIFEPODS | **tak** | zwykły | tunnel_hud.s | wg liczby; brak, gdy nie stracono statku |
-| 23 IM_TUN_ROCKS | AVOID THE ROCKS | **tak** | zwykły | tunnel_hud.s | |
+| 23 IM_TUN_ROCKS | MIND THE ROCKS | **tak** | zwykły | tunnel_hud.s | |
 | 24 IM_TUN_DUST | COLLECT SATURNIUM DUST | **tak** | zwykły | tunnel_hud.s | |
 | 25 IM_TUN_CLEAN | CLEAN RUN BONUS | **tak** | zwykły | tunnel_hud.s | tylko rush |
 | 26 IM_EXTRA | EXTRA SHIP BONUS | **tak** | zwykły | hud_game.s score_add | 20 000 pkt |

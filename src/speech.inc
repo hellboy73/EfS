@@ -422,18 +422,18 @@ IM_TUN_POD4_PH:
         .byte   SPK_LONG   | SPK_PH_Z
         .byte   $00
 
-; IM_TUN_ROCKS (id 23) - "AVOID THE ROCKS": 15 phonemes, roughly 60 frames
+; IM_TUN_ROCKS (id 23) - "MIND THE ROCKS": 15 phonemes, roughly 60 frames
 IM_TUN_ROCKS_PH:
-        .byte   SPK_NORM   | SPK_PH_AX   ; AVOID   /@-vOId/
-        .byte   SPK_LONG   | SPK_PH_V
-        .byte   SPK_STRESS | SPK_PH_AO
-        .byte   SPK_NORM   | SPK_PH_IH   ;   /I/ as in DESTROY: the glide of /OI/ is IH, not I
+        .byte   SPK_NORM   | SPK_PH_M   ; MIND   /maInd/
+        .byte   SPK_STRESS | SPK_PH_AA   ;   /aI/
+        .byte   SPK_NORM   | SPK_PH_I
+        .byte   SPK_NORM   | SPK_PH_N
         .byte   SPK_NORM   | SPK_PH_CLZ
         .byte   SPK_LONG   | SPK_PH_D
         .byte   SPK_NORM   | SPK_PH_PAU
-        .byte   SPK_NORM   | SPK_PH_TH   ; THE
-        .byte   SPK_SHORT  | SPK_PH_AX
-        .byte   SPK_NORM   | SPK_PH_PAU
+        .byte   SPK_NORM   | SPK_PH_CLZ   ; THE   (TH is faint on this synth: a soft D, a full schwa, no gap before ROCKS)
+        .byte   SPK_SHORT  | SPK_PH_D
+        .byte   SPK_NORM   | SPK_PH_AX
         .byte   SPK_NORM   | SPK_PH_R   ; ROCKS
         .byte   SPK_STRESS | SPK_PH_AA
         .byte   SPK_NORM   | SPK_PH_CLS
@@ -1381,7 +1381,7 @@ SPK_LO:
         .byte   <IM_TUN_POD2_PH ; 20 RESCUE 2 LIFEPODS
         .byte   <IM_TUN_POD3_PH ; 21 RESCUE 3 LIFEPODS
         .byte   <IM_TUN_POD4_PH ; 22 RESCUE 4 LIFEPODS
-        .byte   <IM_TUN_ROCKS_PH; 23 AVOID THE ROCKS
+        .byte   <IM_TUN_ROCKS_PH; 23 MIND THE ROCKS
         .byte   <IM_TUN_DUST_PH ; 24 COLLECT SATURNIUM DUST
         .byte   <IM_TUN_CLEAN_PH; 25 CLEAN RUN BONUS
         .byte   <IM_EXTRA_PH    ; 26 EXTRA SHIP BONUS
@@ -1456,7 +1456,7 @@ SPK_HI:
         .byte   >IM_TUN_POD2_PH ; 20 RESCUE 2 LIFEPODS
         .byte   >IM_TUN_POD3_PH ; 21 RESCUE 3 LIFEPODS
         .byte   >IM_TUN_POD4_PH ; 22 RESCUE 4 LIFEPODS
-        .byte   >IM_TUN_ROCKS_PH; 23 AVOID THE ROCKS
+        .byte   >IM_TUN_ROCKS_PH; 23 MIND THE ROCKS
         .byte   >IM_TUN_DUST_PH ; 24 COLLECT SATURNIUM DUST
         .byte   >IM_TUN_CLEAN_PH; 25 CLEAN RUN BONUS
         .byte   >IM_EXTRA_PH    ; 26 EXTRA SHIP BONUS

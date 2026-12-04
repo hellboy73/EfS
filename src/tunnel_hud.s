@@ -52,7 +52,7 @@
 ;
 ; THE ORDERS: as the blinder comes off the bar says (and the voice reads) what the
 ; flight is for - BLASTER DISABLED, RESCUE n LIFEPODS (only when a ship was lost),
-; AVOID THE ROCKS, COLLECT SATURNIUM DUST - the four the queue holds (IND_QMAX).
+; MIND THE ROCKS, COLLECT SATURNIUM DUST - the four the queue holds (IND_QMAX).
 ; =============================================================================
 
 TUN_HUDROW0 = HUD_ROW2          ; the SATURNIUM row: line 48, the sector's LEVEL + SCORE
@@ -107,7 +107,7 @@ IM_TUN_POD1_S:   .byte   "RESCUE THE LIFEPOD", 0
 IM_TUN_POD2_S:   .byte   "RESCUE 2 LIFEPODS", 0
 IM_TUN_POD3_S:   .byte   "RESCUE 3 LIFEPODS", 0
 IM_TUN_POD4_S:   .byte   "RESCUE 4 LIFEPODS", 0
-IM_TUN_ROCKS_S:  .byte   "AVOID THE ROCKS", 0
+IM_TUN_ROCKS_S:  .byte   "MIND THE ROCKS", 0
 IM_TUN_DUST_S:   .byte   "COLLECT SATURNIUM DUST", 0
 IM_TUN_CLEAN_S:  .byte   "CLEAN RUN BONUS", 0      ; ...and the rush's
         .assert C_HPBAR = 10, error, "tunnel_hud.s: STR_SATN fills the cells before the bar"
